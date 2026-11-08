@@ -763,7 +763,7 @@ the duel then only sets that ship's crew to 0, whichever side won it
 (`0x1807D–0x18093`), and the battle goes on. That branch skips the code that
 records a lost duel, so losing to an assisting commodore does not end the
 game and costs the player nothing. With its flagship now crewless, the rest of
-the assisting fleet turns to flee under the [morale rule](#morale). The protagonist can challenge either enemy flagship: the offer at
+the assisting fleet turns to flee under the [morale rule](#morale). This branch runs only when the player is the challenger (`0x1807B`): when an assisting commodore challenges the player by boarding (`0x13D0E` tests only that the attacker is its side's flagship), the duel takes the path at `0x18099` and sets code 6 or 7 like any other, so losing it ends the game. The protagonist can challenge either enemy flagship: the offer at
 `0x1005B` accepts the flagship of the main enemy fleet or of the assisting
 fleet.
 
