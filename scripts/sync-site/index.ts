@@ -204,6 +204,11 @@ export async function run(): Promise<void> {
   for (const file of await readdir(seaSource))
     await copyFile(join(seaSource, file), join(seaImages, file));
 
+  const fleetImages = await fresh(join(site, "public/images/fleet"));
+  const fleetSource = join(repoRoot, "scripts/fleet-screen/output");
+  for (const file of await readdir(fleetSource))
+    await copyFile(join(fleetSource, file), join(fleetImages, file));
+
   const duelImages = await fresh(join(site, "public/images/duels"));
   const duelSource = join(repoRoot, "scripts/duel-screen/output");
   for (const file of await readdir(duelSource))

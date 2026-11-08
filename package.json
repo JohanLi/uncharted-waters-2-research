@@ -35,6 +35,7 @@
     "extract-dialog": "node --import tsx dialog-system/scripts/index.ts",
     "query-dialog": "node --import tsx dialog-system/scripts/query.ts",
     "extract-all": "node --import tsx scripts/extract-all.ts",
+    "draw-fleet-screen": "node --import tsx scripts/fleet-screen/index.ts",
     "draw-duel-screen": "node --import tsx scripts/duel-screen/index.ts",
     "sync-site": "node --import tsx scripts/sync-site/index.ts",
     "format": "prettier --write \"scripts/**/*.ts\" \"dialog-system/scripts/**/*.ts\" \"save-editor/**/*.{ts,js,css,html,md}\" \"game-details/**/*.md\" \"strategy/**/*.md\" \"*.{json,md}\"",
