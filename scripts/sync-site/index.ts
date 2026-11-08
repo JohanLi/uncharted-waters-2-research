@@ -204,6 +204,11 @@ export async function run(): Promise<void> {
   for (const file of await readdir(seaSource))
     await copyFile(join(seaSource, file), join(seaImages, file));
 
+  const duelImages = await fresh(join(site, "public/images/duels"));
+  const duelSource = join(repoRoot, "scripts/duel-screen/output");
+  for (const file of await readdir(duelSource))
+    await copyFile(join(duelSource, file), join(duelImages, file));
+
   // Each item's picture, by item name, cut from the 48 × 48 strip the
   // items share (several items use the same picture).
   const itemImages = await fresh(join(site, "public/images/items"));
