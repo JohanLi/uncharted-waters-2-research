@@ -282,19 +282,23 @@ The command routines occupy `MAIN.EXE 0x2E846–0x2EB42`.
 
 The conversation in which an unhappy mate asks to remain in town belongs to
 ordinary **Harbor entry**, not to the Lodge. It is checked before the Harbor's
-normal greeting and menu, and only when all of these conditions hold:
+normal greeting and menu, on every entry to a regular port's Harbor, for each
+mate returned by the list at `0x18229`, which holds mates with a duty above 2
+and so no ship's captains (`0x2E643–0x2E763`). A mate asks when all of these
+hold:
 
-- the current port is a regular port rather than a supply port;
-- it is no later than 6:00 AM or at least 6:00 PM;
-- an initial one-in-three random gate succeeds;
-- a nation, rather than Piracy, controls the port;
-- that nation is blockading the protagonist's current nation; and
-- an employed mate has Loyalty below 30 and a current monthly wage below 190
-  gold, so it can still be raised by one stored wage step.
+- Loyalty is below 30 (`0x2E66E`);
+- `random(4 − P) = 0`, with `P` the mate's low two personality bits, giving
+  probabilities of 1/4, 1/3, 1/2, or 1 (`0x2E677–0x2E689`); and
+- the stored wage is below 19, a monthly wage below 190 gold (`0x2E6A9`).
 
-Each eligible mate then has a personality-dependent chance to trigger. Using
-the mate's low two personality bits `P`, the game requires `random(4 − P) =
-0`, giving probabilities of 1/4, 1/3, 1/2, or 1.
+The tests before it at `0x2E58F–0x2E5DD` (the hour, `random(3)`, the port's
+controlling nation blockading the protagonist's) don't gate this check. Every
+one of them jumps to `0x2E643` on failure, and they only guard the block at
+`0x2E5DF–0x2E641`, which rewrites the town's actor slots at `DS:0x0E4C` from the
+building positions, the way port entry does (`0xDFEA–0xE06D`). The hostile-port
+guards themselves are placed at `0xE070–0xE0FC`, only from 4:00 AM to 8:00 PM
+(`0xB49A`).
 
 The mate says, “Commodore, I'm not very happy working for you. I think I'll
 stay in this town.” Declining to intervene, or refusing the requested raise,
