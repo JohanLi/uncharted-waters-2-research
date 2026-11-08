@@ -115,6 +115,13 @@ The pirates' Guild Profit therefore rises and falls with the nations', and it
 drives their fleet refills like any nation's
 ([Fleet regeneration](fleets.md#refilling-ships)).
 
+Readers treat this word as signed. The monthly sum sign-extends each nation's
+value before adding it (`cdq`, `0x1CD4F`), and a fleet's treasury divides it
+with `cdq`/`idiv` (`0x1D947`, `0x3995E`). A nation above 32,767 therefore counts
+as negative: its fleets' treasuries wrap to about 62,000, and, because the sum
+usually goes negative too, the pirates' Profit becomes about −5,000 and their
+treasuries wrap to about 65,000. The six regions' maxima allow about 40,200.
+
 The same monthly national-state update also refreshes the Guild's merchant-fleet
 destination at nation record `+0x04` (`MAIN.EXE` 0x1D051–0x1D131). The dispatcher
 at 0x1DC53–0x1DC63 invokes both calculations together. Thus the reported Profit

@@ -1333,6 +1333,11 @@ the player can change for their own ships:
 | Chase    | Chase or Defend           | `0x01`, none         |
 | Method   | Fire or Rush              | `0x10`, none         |
 
+These Strategy names are the Order List's (`0x10474–0x1048A`, strings from
+`DS:0x90F2`). The Plan screen names the same bit differently (`0x1072A`):
+`0x04` is “Pack” and no bit “Fanout”, so Plan's Pack is the Order List's Fight
+Back and Plan's Fanout is its Pack.
+
 At the start of a battle every ship gets (`0x14463`):
 
 - Pack, except merchant fleets (fleet IDs ending in 1–4, outside the pirate
