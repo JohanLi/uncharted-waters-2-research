@@ -115,8 +115,12 @@ even if that award crosses several levels.
 ## Battle experience
 
 Battle experience is awarded to the sailor captaining the attacking ship when
-an attack successfully damages an opposing ship. There is no separate flat
-award merely for winning the naval battle.
+an attack successfully damages an opposing ship. Winning adds an end-of-battle
+award: after an even outcome code (a victory, or the enemy flagship fleeing),
+each captain of an active player ship gains `floor(B / 5)`, where `B` is the
+total maximum durability of every enemy ship in the battle
+(`0x160D7–0x160EA`; see
+[How a battle ends](naval-battle.md#how-a-battle-ends)).
 
 ```text
 target survives the attack             = 10 experience
