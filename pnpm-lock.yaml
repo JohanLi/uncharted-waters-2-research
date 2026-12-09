@@ -15,6 +15,9 @@ importers:
       '@types/node':
         specifier: ^24.3.1
         version: 24.13.3
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       prettier:
         specifier: ^3.9.6
         version: 3.9.6

@@ -451,18 +451,23 @@ never into combat, and no item of either type exists.
 ## The opening and the endings
 
 The opening (`OPEN.EXE`) and the endings (`END.EXE`) are separate programs
-with their own art files.
+with their own art files. How the opening's screens are put together is in
+[The opening](opening.md).
 
 - **Every ending picture is used.** `ENDGRP.DAT` holds 59 records and
   `END.EXE` draws all of them: seven shared pictures, the ending pictures
   of each main character, and the closing screens. Only one, record 7 (a
   640 × 300 panorama), depends on the state passed in from `MAIN.EXE`.
-- **The opening leaves four pieces of art unused**, all in
+- **The opening leaves six pieces of art unused**, all in
   `OPGRAPH.LZW`:
   - a second frame of the opening's first sea panorama (part 3, record 1)
     and of the boarding scene (part 13, record 1): near-copies of the
     frames that are drawn, with the sails, flags, and distant ships moved
     slightly, as if each scene was meant to alternate two frames;
+  - a second frame of each panorama's ship (part 4, record 1, and part 14,
+    record 1). The pan loops decode it and pick it on even steps, but only
+    pan on odd ones, so it is never drawn
+    ([The opening](opening.md#the-other-screens));
   - a five-frame twinkling star, 32 × 32 (part 1, records 4–8);
   - a cream-coloured "© 1994 KOEI Corporation" line (part 0, record 5);
     the title screen draws the blue copy in part 2 instead.
@@ -553,7 +558,11 @@ pressed. Each scene loads its parts and draws:
 
 Part 15's ten records (0–9) are all drawn from `DS:0x0052`. No call
 requests part 0 record 5, part 1 records 4–8, part 3 record 1, or part 13
-record 1, and each of those parts is loaded only once, so the four pieces
-of art listed above are never shown. Part 1's records 4–8 are under the
+record 1, and each of those parts is loaded only once, so those four
+pieces of art are never shown. Part 1's records 4–8 are under the
 100 × 40 size the art exporter keeps, so they are not among the exported
-pictures.
+pictures. Part 4 record 1 and part 14 record 1 are decoded, but the pan
+loops select them only on even steps (`test si, 1` at `0x5A1F` and
+`0x7D91`) and pan only on odd ones (`0x5A34`, `0x7DA6`), passing record 0;
+in a run of the opening in an emulator, every pan reads record 0
+([The opening](opening.md#running-the-opening)).

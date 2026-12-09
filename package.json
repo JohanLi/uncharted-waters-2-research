@@ -17,6 +17,9 @@
     "draw-navigation-graph": "node --import tsx scripts/fleet-navigation/draw-graph.ts",
     "navigation-route": "node --import tsx scripts/fleet-navigation/index.ts",
     "draw-tilesets": "node --import tsx scripts/tilesets/index.ts",
+    "draw-opening": "node --import tsx scripts/opening/index.ts",
+    "build-intro": "node --import tsx scripts/intro/index.ts",
+    "verify-intro": "node --import tsx scripts/intro/verify.ts",
     "draw-winds-current-anomalies": "node --import tsx scripts/winds-current-anomalies/index.ts",
     "extract-sea-events": "node --import tsx scripts/sea-events/index.ts",
     "extract-ports": "node --import tsx scripts/ports/index.ts",
@@ -48,6 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.3.1",
+    "esbuild": "0.28.2",
     "prettier": "^3.9.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
