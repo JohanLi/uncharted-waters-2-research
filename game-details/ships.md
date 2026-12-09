@@ -190,6 +190,20 @@ single material percentage. The final quote is rounded down to a multiple of
 same index and negotiation routine, so a used vessel's hull material does not
 affect its listed price.
 
+Selling a ship (**Sell**, `0x31FF1`) offers half the New Ship quote for that
+ship's own model and stored hull material at the current index. The helper at
+`0x30B86` rebuilds the quote from the model's base price, the stored material
+(ship byte `+0x12` bits 0–2), and the index, and the Sell routine divides it by
+2 (`0x32073–0x32087`) before showing raw 213:
+
+```text
+sale_price = floor(quoted New Ship price for the ship's model and hull / 2)
+```
+
+Durability, crew, and guns do not enter it. Since a used ship's price ignores
+the hull (`used_price_tens = b`), a ship sells back for about 40–65% of what
+the same port asks for it used.
+
 The player may accept the quoted price or enter an offer. Any offer at least
 `minimum_offer` is accepted. A lower offer is rejected and ends that
 negotiation. On four of five random outcomes the vendor gives an ordinary
