@@ -924,8 +924,9 @@ Profit also affects the monthly choice to begin an offensive national
 strategy.
 
 It does not change how many fleets sail at once: the class guard above is a
-fixed count. It does set how fast defeated fleets return, because the monthly
-refill allowance and the ship types it offers depend on it
+fixed count. Nor does a nation's own Guild Profit set how fast its defeated
+fleets return: the monthly refill allowance and the ship types it offers are
+computed from Portugal's Guild Profit for every nation
 ([Fleet regeneration](../fleets.md#refilling-ships)).
 
 ## Relevant code

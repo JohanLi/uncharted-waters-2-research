@@ -111,8 +111,9 @@ writes the sum of the resulting regional ratings to this field.
 It does this for the six nations only (`0x1CD5B`). The pirates' record 6 gets
 the average of the six, `floor(sum / 6)` (`0x1CD63–0x1CD77`). Ports whose
 allegiance nibble is 6, which the game shows as neutral, add nothing to it.
-The pirates' Guild Profit therefore rises and falls with the nations', and it
-drives their fleet refills like any nation's
+The pirates' Guild Profit therefore rises and falls with the nations'. It
+does not drive their fleet refills: those use Portugal's Guild Profit for
+every nation and for the pirates
 ([Fleet regeneration](fleets.md#refilling-ships)).
 
 Readers treat this word as signed. The monthly sum sign-extends each nation's

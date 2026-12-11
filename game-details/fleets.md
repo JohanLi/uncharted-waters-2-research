@@ -210,10 +210,16 @@ but survives keeps the gaps until it is defeated.
 | 5–6 (convoy)   | `floor(Guild Profit / 75) + 5` ships, shared by the two  | `DS:0xA832` |
 | 7–9 (voyaging) | every empty slot of all three                            | `DS:0xA85C` |
 
-Guild Profit is the nation record's word `+0x00`
-([Sphere of influence](sphere-of-influence.md#monthly-guild-refresh)). The
-pirates have no ports of their own: their Guild Profit is the average of the
-six nations'. It also sets a tier: 0 below
+The Guild Profit here is always Portugal's, whichever nation is being
+refilled. Each routine fetches the address of nation record 0 once, before
+its loop over the seven nations (`0x1D45C–0x1D463`, `0x1D550–0x1D557`,
+`0x1D645–0x1D64C`), and every pass of the loop reads the word at that same
+address (`0x1D46B–0x1D46E`, `0x1D55F–0x1D562`, `0x1D654–0x1D657`); nothing
+advances it to the next record. The nation index only picks the row of ship
+choices (`0x1D4E3–0x1D4F1`). Portugal's Guild Profit, the word `+0x00` of its
+record ([Sphere of influence](sphere-of-influence.md#monthly-guild-refresh)),
+therefore sets the allowance for every nation and for the pirates. It also
+sets a tier for all of them: 0 below
 500, 1 from 500 to 999, and 2 from 1,000. Each nation and tier has three
 ship choices, and every refilled ship takes one of them at random
 (`random(3)`). The choice is a ship-instance template (`+0x07`), whose model,
@@ -230,8 +236,8 @@ guns, and crew the slot copies (`0x1D3AE`):
 | Pirates  | Nao ×2, Pinnace / Galleon, Carrack, Nao / Galleon, Carrack ×2                 | Flemish ×2, Light Galley / Galeass ×2, Flemish / Galeass ×3                | Nao, Pinnace ×2 / Galleon ×2, Nao / Galleon ×3          |
 
 (Galeass is the Venetian Galeass, Flemish the Flemish Galleon.) At tier 2,
-which a nation reaches once its Guild Profit is 1,000, most rows offer a
-single ship, so every refilled ship is the same: all Galleons, all Venetian
+which applies to every nation once Portugal's Guild Profit is 1,000, most rows
+offer a single ship, so every refilled ship is the same: all Galleons, all Venetian
 Galeasses, or all Carracks.
 
 Each table entry is a word holding three 4-bit choices, picked with
@@ -249,18 +255,28 @@ always covers its three fleets (`0x1D707`). After each fleet the strength
 `+0x28` is recomputed as `floor((total durability + 4) / 5)`, and a fleet
 with no durability loses its active bit (`0x1D40F`).
 
-A refill does not always reach ten ships. The merchant and convoy allowances
-are shared and filled in fleet order. Guild Profit is recomputed earlier in
-the same monthly pass (`0x1CBE6`), and every capital's Industry (720 or more
-in the new-game data, and never lowered, see
-[Market command dialogue](buildings.md#market-command-dialogue)) activates its nation's European rating, so the
-capital's Economy alone gives 175 (Amsterdam) to 202 (Istanbul). The smallest
-allowances are therefore 8 merchant and 7 convoy ships a month. The commander step below runs straight after and relaunches a
-fleet with as few as 4 or 5 ships, and a relaunched fleet is active and gets
-no more. At Guild Profit 1,000 the merchant allowance is 25 ships a month,
-enough to fill two defeated merchant fleets. The Frigate, Full-rigged Ship, Barge,
-Junk, Tekkousen, and Atakabune appear in no table and in no fleet of the
-new-game data, so no computer fleet ever sails them. A refilled ship's gun
+The merchant and convoy allowances are shared and filled in fleet order, so a
+refill reaches ten ships only while the allowance lasts. Guild Profit is
+recomputed earlier in the same monthly pass (`0x1CBE6`), and the first refresh
+of a new game gives Portugal 1,880
+([The poorest nation is the common target](npc/fleet-objectives.md#the-poorest-nation-is-the-common-target)):
+42 merchant and 30 convoy ships for each nation, more than its four merchant
+fleets and two convoys hold, at tier 2. While Portugal's Guild Profit is 1,750
+or more, every defeated fleet of every nation is thus refilled to ten ships
+from its nation's tier 2 choices. A fleet gets fewer only when the allowance
+runs out: for the first defeated fleet of a class below a Guild Profit of 250
+(merchant) or 375 (convoy), and for a second one defeated in the same month
+below 750 or 1,125. The commander step below runs straight after and
+relaunches a fleet with as few as 4 or 5 ships, and a relaunched fleet is
+active and gets no more; one that is not relaunched keeps its ships and has
+its empty slots filled the next month. The tables hold 15 of
+the 25 models. At tier 2 they hold six: Nao, Carrack, Galleon, Xebec, Buss,
+and Venetian Galeass. The Hansa Cog, Pinnace, Sloop, and La Reale are offered
+only at tiers 0 and 1 and are in no fleet of the new-game data; the Caravela
+Redonda is in the new-game English merchant fleets and in no table. The
+Balsa, Dhow, Frigate, Barge, Full-rigged Ship, Junk, Tekkousen, Atakabune,
+and Kansen appear in no table and in no autonomous fleet of the new-game
+data, so no autonomous fleet ever sails them. A refilled ship's gun
 type is `4 + random(3)` for merchant fleets (Culverin, Demiculverin, or
 Saker) and `1 + random(3)` for the others (Cannon, Demicannon, or Canon
 Pedrero).
@@ -277,8 +293,9 @@ which flips a coin (`random(2)`):
 | Pirate 61–69 | The lowest-numbered unemployed sailor in use whose `+0x27 & 3` is 2 or more, of any nation                                                 | A new generic sailor of a random nation (`random(6)`), marked pirate-eligible |
 
 There is no fallback between the two: if the chosen side finds no one, the
-fleet waits for the next month. Once all 120 sailor records are in use, “create a new one” always fails, so a defeated national
-fleet is relaunched only one month in two on average. Meanwhile it still
+fleet waits for the next month. Once all 120 sailor records are in use, as
+they are in the new-game data, “create a new one” always fails, so a defeated
+national fleet is relaunched only one month in two on average. Meanwhile it still
 counts as at sea for its class and keeps its siblings in port
 ([class guard](npc/fleet-objectives.md#arrival-action-delay)). Sailor IDs 6–68 are the regular captains and 69–78 the
 [story recruits](sailors.md#story-recruits), so a
