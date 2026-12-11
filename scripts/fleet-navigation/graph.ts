@@ -34,7 +34,7 @@ export interface GraphNode {
 export interface NavigationGraph {
   /** Active node count from DATA1.005 (622). */
   count: number;
-  /** All 768 stored records; the search also scans record `count`. */
+  /** All 768 stored records; the search scans records 0 to `count` − 1. */
   nodes: readonly GraphNode[];
 }
 

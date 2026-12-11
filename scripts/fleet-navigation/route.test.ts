@@ -27,9 +27,12 @@ test("Lisbon's nearest node is 184", () => {
   });
 });
 
-test("the unused record 622 wins its tie with node 621", () => {
+test("the unused record 622, a copy of node 621's position, is never scanned", () => {
   const node = graph.nodes[621]!;
-  assert.equal(nearestNode(graph, node.x, node.y).id, 622);
+  assert.deepEqual(nearestNode(graph, node.x, node.y), {
+    id: 621,
+    exact: true,
+  });
 });
 
 test("Lisbon to Pernambuco follows the southern route", () => {

@@ -156,10 +156,12 @@ The route builder at `MAIN.EXE` `0x28A18–0x28F37` works as follows:
 
 1. `0x28939–0x28A17` selects the node nearest the fleet by squared wrapped
    distance, flagging an exact hit with bit 15, and repeats the scan for the
-   final navigation target. The scan runs from 622 down to 0 with a strict
-   `<`, so it includes the unused record 622, which duplicates node 621's
-   position and wins that tie; no node links to 622, so a search starting or
-   ending there finds no route.
+   final navigation target. The scan runs from node 621 down to 0 with a
+   strict `<`, so of two nodes at the same distance the higher-numbered one
+   wins. Its pointer starts at record 622, the node count times 16, and is
+   stepped back one record before the first comparison (`0x2896E`,
+   `0x289EF`), so the unused record 622, which duplicates node 621's
+   position, is never read.
 2. If the fleet stands exactly on a node that is also the target's nearest
    node, it switches straight to the exact target (`0x28A49`).
 3. Otherwise it searches outward from the destination node with a queue of

@@ -21,7 +21,7 @@ export function nearestNode(
 ): NearestNode {
   let best = Infinity;
   let bestId = -1;
-  for (let id = graph.count; id >= 0; id -= 1) {
+  for (let id = graph.count - 1; id >= 0; id -= 1) {
     const node = graph.nodes[id]!;
     const dx = wrappedDx(x, node.x);
     const dy = node.y - y;
