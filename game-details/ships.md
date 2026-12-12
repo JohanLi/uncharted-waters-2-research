@@ -227,8 +227,17 @@ calculation at `MAIN.EXE 0x30B86`. For catalog price `B`, stored price-in-tens
 
 ```text
 adjusted_price_tens = floor(4 × b / 5) + floor(m × b / 10)
-sale_or_trade_in    = 10 × floor(adjusted_price_tens × I / 100)
+new_ship_quote      = 10 × floor(adjusted_price_tens × I / 100)
+sale_or_trade_in    = floor(new_ship_quote / 2)
 ```
+
+Each of the helper's three callers divides its result by two: the exchange
+that removes the traded ship and credits the gold (`0x31496–0x314AE`), the
+negotiation routine's credit toward the purchase (`0x3186C–0x31883`), and
+Sell (`0x32073–0x32087`). A Beech-hulled ship is therefore traded in for half
+of what the same port asks for that model used, while the lowest accepted
+offer for a used ship is at least four fifths of the asking price, so every
+exchange costs gold.
 
 The hull index comes from the ship instance; the calculation does not read
 current durability, tacking, or power. The helper uses the saved port rates
