@@ -1,61 +1,43 @@
 # Optimal trading start (João)
 
-This page plans João Franco's first months of trading, from the new game in
-Lisbon to a fleet of Venetian Galeasses running Gold out of Madeira. Unlike the
-pages in [game-details](../game-details/), its conclusions come from a model:
-the mechanics it uses are documented and cited there, but the plans below also
+This page plans João Franco's first 100 days of trading, from the new game in
+Lisbon on 17 May 1522 to 25 August. Unlike the pages in
+[game-details](../game-details/), its conclusions come from a model: the
+mechanics it uses are documented and cited there, but the plans below also
 rest on the assumptions listed at the end. Treat the numbers as estimates.
 
-The page has two plans. [Part 1](#part-1-trading-without-price-steering)
-buys and sells each ship's cargo in one transaction, as most players do; every
-such transaction still moves the port's price indices, and the plan accounts
-for it. [Part 2](#part-2-trading-with-price-steering) splits sales and
-purchases into many small transactions on purpose, to push the indices where
-they pay most. Both share the opening, the ships, and the permits.
-
-Prices come from the goods exporter's new-game data
-(`scripts/goods/output/port-markets.json`): a Market sells its listed goods
-at their own purchase base prices, which are much higher than the sale prices
-of the same goods ([Market](../game-details/buildings.md#market-command-dialogue)).
+The model is `scripts/trade-planner` (`pnpm trade-planner`). It trades by the
+four rules under [The rules of the plan](#the-rules-of-the-plan), which leave
+price steering out.
 
 ## Summary
 
-Both plans:
-
-1. **First trades.** Carry Olive Oil from Lisbon to Madeira and Sugar back,
-   to Lisbon or to Santa Cruz. Buy Rocco the Balsa Lisbon offers at the start
-   and trade both ships for Light Galleys in Madeira.
-2. **Hulls.** Every captain should reach a Venetian Galeass (890 cargo after
-   remodelling) by late June. A loaded ship with more than 327 units aboard
-   sails at nearly full speed ([below](#ships-and-captains)).
-3. **Madeira.** Invest 48,000 in Madeira's Market before a month change to
-   unlock its Gold.
-4. **Captains.** Rocco and Domingo are enough to run three Galeasses. Further
-   captains add about 10%.
-
-Without steering:
-
-5. **Spread the Gold.** Each Galeass that sells Gold in a port lowers the
-   price for the next by about 13%, so sell in the ports paying 1,100–1,133
-   and carry filler back to Madeira.
-6. **Permit.** Portugal's Tax Free Permit, bought for 10,000 from Salonika's
-   Item Shop by the end of May, cuts Madeira's Gold from 805 to 671 and raised
-   the 90-day result from 4.0–4.4 to 5.9–8.6 million.
-
-With steering:
-
-5. **Depress and pump.** Sell cargo in Madeira in many small sales to push
-   Gold's category to 0 (Gold costs 399), and buy the return cargo in Lisbon in
-   many small purchases to push it to 100 (Gold sells for 1,500). The 90-day
-   result is 17.6–28.8 million.
-6. **Permit.** It lowers steered Gold to 332, about 6% more.
+1. **Sail east.** The best trade is Athens's specialty, Art, against
+   Istanbul's, Carpet. The ports are 1.2–1.3 days apart, both goods are in
+   the same category, and each trade restores the other's price. Every plan
+   that was free to sail east ended up on this route, whatever else it was
+   told to do first.
+2. **Permits.** Buy Turkey's Tax Free Permit in Tripoli on the way (late May)
+   and Portugal's in Salonika (mid-June), then invest 48,000 in Athens's
+   Market to make it Portuguese. Both purchases then lose their 20% markup.
+3. **Result.** 14.0–15.8 million gold after 100 days with both permits and
+   Athens allied, 10.0–13.3 million with the Turkish permit alone, and
+   8.0–11.7 million with no set-up at all.
+4. **Fleet.** Four or five ships are enough, and two already earn about 80%
+   of the result. Each further ship pays more and is paid less than the one
+   before it.
+5. **Madeira Gold does not pay under these rules.** Each load bought raises
+   Madeira's price, each load sold lowers the buyer's, and neither recovers
+   within the 100 days. Gold also costs 725–805 a lot, more than a young
+   fleet can afford. Plans kept to the west earned 1.4–2.4 million with or
+   without the Madeira investment, and bought almost no Gold.
 
 ## Starting position
 
 | Item       | Value                                                                                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Date       | 17 May 1522, from the new-game data (`DATA1.015`); the model starts trading at 04:00 on 18 May, after the opening in Lisbon                                                          |
-| Gold       | 8,779, or 8,099 after 10 crew (44 each) and remodelling the _Hermes II_ (240) ([below](#starting-gold))                                                                              |
+| Date       | 17 May 1522, from the new-game data (`DATA1.015`); the model starts trading at 04:00 on 18 May, after the opening in Lisbon, and ends with 25 August, 100 days later                 |
+| Gold       | 8,779, or 8,099 after 10 crew (44 each) and remodeling the _Hermes II_ (240) ([below](#starting-gold))                                                                               |
 | Ship       | _Hermes II_, Caravela Latina: capacity 120, minimum crew 10                                                                                                                          |
 | João       | Navigation and Battle Level 1, Seamanship 75, Knowledge 73, Charm 89, Negotiation, No Rank                                                                                           |
 | Mates      | Rocco (Navigation Level 30, Seamanship 82) and Enrico (Seamanship 48); Domingo (Seamanship 68) joins on voyage day 3 ([João's storyline](../game-details/storylines/joao-franco.md)) |
@@ -67,155 +49,305 @@ João starts with no gold. Collecting the 1,000 each offered by the Pub, the
 Church (**Accept**), and the Bank, and then selling the Rapier and the Aqua
 Tiara at the Item Shop's better counteroffer price, gives 8,779 gold.
 
+## The rules of the plan
+
+1. **Sales first.** In each port call, every sale happens before any
+   purchase.
+2. **Whole cargoes.** A ship sells all of a good in one transaction, or keeps
+   it for a later port.
+3. **One purchase per ship.** Each ship loads one good per port call, in one
+   transaction, as much as fits and the gold allows.
+4. **No reselling in place.** Nothing is sold in the port where it was
+   bought.
+
+The plan may choose which ship sells first. Every transaction still moves the
+port's rates, and the model accounts for each movement.
+
+### Why price steering is left out
+
+Markets keep no stock, extra transactions in a visit take no game time, and
+rates recover by only 1–5 points a month
+([Market](../game-details/buildings.md#market-command-dialogue)). A player
+can therefore push a rate wherever it pays: sell a cargo in many small sales
+until a category reaches 0, or buy in many small purchases until it reaches 100.
+
+Taken to its end this needs no voyage at all. In Lisbon or Seville, Arms cost
+68 at rate 0 and sell for 150 at rate 100. Small purchases of another good of
+the category raise the rate, small sales lower it again, and each pass buys
+low and sells high in the same Market, in no game time.
+
+This is not special to Arms. Rates run from 50% to 150% of the base price
+while the markup is 20%, so every specialty and most listed goods cost less
+at the bottom than the same port pays for them at the top: Wool in Istanbul
+and Alexandria (35 → 90), Art in Athens (176 → 232), Silver in Genoa
+(108 → 142), and Gold in Timbuktu (399 → 450) among them. With
+steering, gold is limited only by the player's patience, and the question of
+the best plan stops meaning anything.
+
+Milder forms are the same trick. Selling one ship's cargo, buying, and then
+selling the next ship's cargo at the raised price is steering with two
+transactions, which is why all sales come first. A purchase worth slightly
+more than a multiple of 65,536 moves no rate at all, because the game drops
+the high word of its value; picking such a quantity is left out too, and
+ships buy full loads.
+
 ## Mechanics that decide the plan
 
 - **Prices.** A purchase costs `floor((rate + 50) × B / 100)` plus a 20%
   markup, where `B` is the listed good's purchase base price or the port's
   specialty base price. A sale pays `floor((rate + 50) × B / 100)` with the
-  region's sale base price, which for listed goods is far lower
-  ([Market](../game-details/buildings.md#market-command-dialogue)). Lisbon
-  sells Olive Oil for 33 and buys it back for 10. Each port keeps its own rate
-  for each of ten categories.
+  region's sale base price
+  ([Market](../game-details/buildings.md#market-command-dialogue)). Each port
+  keeps its own rate for each of ten categories.
 - **Haggling.** João has Negotiation. Offering less than the asking price
   makes the seller drop to `floor(price × 19 / 20)`, 5% off, for any good
-  costing more than 40; cheaper goods save 1 gold. A title takes off another
-  5% per rank in its own nation's ports
-  ([Bookkeeper](../game-details/sailors.md#bookkeeper)). The prices on this
-  page include it.
+  costing more than 40; cheaper goods save 1 gold at most. The prices on this
+  page include it. Sell Goods does not haggle.
 - **Every transaction moves rates.** A sale worth `V` lowers its category by
   `min(10, floor(V / (Economy + 500)))` and all ten categories by
   `min(3, floor((V mod 65536) / 1000))`; a purchase raises them by the same
-  amounts computed from `V mod 65536`. Buying and selling choose one ship at a
-  time, so each ship's cargo is at least one transaction.
-- **Quiet purchases.** A purchase whose value lies above a multiple of
-  65,536 by less than both 1,000 and `Economy + 500` moves no rate. A Galeass
-  buying Gold at 805 in Madeira (Economy 400) can load 815 lots this way.
-- **Recovery.** Rates move back toward 50 by only 1–5 points per month
-  ([Invest](../game-details/buildings.md#market-command-dialogue)).
+  amounts, both computed from `V mod 65536`. A full hold is nearly always
+  worth enough for the whole 13 points, so the second ship to buy a good pays
+  about 13% of the base price more, and the second to sell it gets as much
+  less.
+- **Specialties.** A port's specialty is on sale only while its category
+  rate is below 90. Selling a port its own specialty pays half.
+- **Recovery.** Rates move back toward 50 by only 1–5 points per month, so a
+  price that trading has moved stays moved.
 - **Investment.** Economy rises by `floor(investment / 300)` at each month
-  change, up to 50,000 of investment per month. Madeira starts at Economy 240;
-  its Gold needs 400, so 48,000 unlocks it after one month change.
-- **Load and speed.** A ship's speed is multiplied by
-  `min(150, 180 − floor(100 × load / capacity))`, where the load counts crew,
-  provisions, and cargo. The game computes `−100 × load` in 16 bits, so a ship
-  with more than 327 units aboard gets an unrelated factor, almost always 150
-  ([Fleet speed](../game-details/at-sea.md#fleet-speed)). A loaded Caravela
-  Latina sails at about half its empty speed; a loaded Venetian Galeass loses
-  nothing.
-- **Fleet speed.** The fleet moves at its slowest ship, and each ship's speed
-  grows with its captain's Navigation Level (capped) and Seamanship. Rocco
-  never slows the fleet; Enrico's ship would.
+  change, up to 50,000 of investment per month and not in a capital. Market
+  investment also adds `floor(amount / Economy)` Support for Portugal at
+  once.
+- **Ship prices.** A used ship's lowest accepted offer is 411/500 of the
+  asking price at João's Charm of 89, and a ship is traded in for half of
+  that asking price
+  ([Shipyard prices](../game-details/ships.md#shipyard-prices-and-negotiation)).
+  Every exchange therefore loses about a third of the old hull's price.
+  Remodeling to minimum crew and no guns costs a tenth of the base price.
+- **Used-ship lists.** A port's list is drawn when the fleet arrives and is
+  kept while the port is among the last three called at
+  ([Ships](../game-details/ships.md#used-ship-purchase-state)). A fleet that
+  shuttles between two ports sees no new ships until it calls at two others.
+- **Fleet speed.** The fleet moves at its slowest ship. A ship's speed grows
+  with its captain's Navigation Level (10% per level, capped) and Seamanship
+  ([Fleet speed](../game-details/at-sea.md#fleet-speed)). A captain gains
+  `2 × D²` experience for a voyage of `D` midnights
+  ([Navigation experience](../game-details/levels.md#navigation-experience)),
+  so only long voyages raise levels.
 - **Crew.** Treat raises the Pub's enthusiasm to 100, so a port supplies
-  `min(100, floor(Economy / 5))` sailors per visit: 100 in Lisbon, 48 in
-  Madeira ([Pub](../game-details/buildings.md#pub-command-dialogue)).
+  `min(100, floor(Economy / 5))` sailors a day
+  ([Pub](../game-details/buildings.md#pub-command-dialogue)).
 
-## First trade
+## The plan
 
-One Caravela Latina with 106 cargo after provisions, 8,099 gold, May winds,
-new-game prices:
+### Opening (18 May to early June)
 
-| Round trip from Lisbon | Days (out + back) | Out               | Back                | Profit | Per day |
-| ---------------------- | ----------------- | ----------------- | ------------------- | -----: | ------: |
-| Madeira                | 1.8 + 2.5         | Olive Oil 32 → 57 | Sugar 13 → 45       |  6,000 |  ~1,350 |
-| Seville                | 1.9 + 1.9         | Rock Salt 42 → 64 | Porcelain 108 → 121 |  3,600 |    ~900 |
-| London                 | 5.5 + 5.3         | Rock Salt 42 → 61 | Iron Ore 122 → 191  |  7,700 |    ~700 |
-| Amsterdam              | 6.7 + 6.7         | Rock Salt 42 → 66 | Iron Ore 127 → 191  |  7,900 |    ~580 |
-| Nantes                 | 4.3 + 3.5         | Rock Salt 42 → 64 | Grain 21 → 32       |  3,500 |    ~440 |
+The opening exists to reach Athens with the Turkish permit. The model's best
+runs used one of two routes:
 
-Most of Lisbon's listed goods sell for less than their price everywhere
-nearby; Olive Oil to the Madeira region and Lisbon's specialty, Rock Salt, are
-the exceptions. Madeira's specialty, Sugar, costs 13 and sells for 45–61
-across Europe and West Africa.
+- **By Madeira.** Olive Oil from Lisbon to Madeira (32 → 57, 2.6 days), a
+  used Light Galley for Rocco there, Sugar back to Lisbon (12 → 45–48), then
+  Rock Salt by Ceuta to Tripoli.
+- **By Spain.** Rock Salt from Lisbon to Seville (42 → 64), then short trades
+  by Palma and Barcelona to Tripoli.
 
-## Building up (May–June)
+Either way the fleet is in Tripoli between 25 and 28 May with a little over
+10,000 gold, buys Tax Permit (O) at 2:00 AM, and reaches Athens on about
+31 May, 1.9 days later. Domingo joins on the way. Afmet Glanie can be hired in
+Alexandria's Lodge once João is at Navigation Level 2.
 
-Almost every run of the model opens the same way:
+### The Athens ⇄ Istanbul loop
 
-1. Buy the Balsa for Rocco at Lisbon (986 at the lowest accepted offer) and
-   remodel it. Both ships carry Olive Oil to Madeira.
-2. In Madeira, trade the Balsa and the _Hermes II_ for Light Galleys when they
-   are offered: Madeira's shipyard row holds only Light Galley and Caravela
-   Redonda, so at least one is offered 91% of the time. A Light Galley carries
-   115 and needs 5 crew.
-3. Carry Sugar to Lisbon (45), Seville, or Santa Cruz (61, 0.9 days from
-   Madeira), and Olive Oil back. A loaded fleet leaving Madeira in the evening
-   for Lisbon crosses three midnights, so Domingo joins on that voyage.
-4. Trade up hulls at each Lisbon and Seville visit ([below](#ships-and-captains)).
+Athens sells Art (specialty, base price 310) and Istanbul sells Carpet
+(specialty, base price 210). Both are in the same category. Selling Carpet in
+Athens lowers that category there, which makes Art cheaper for the purchase
+that follows; buying Art raises it again, so the next Carpet sells high. The
+same happens in Istanbul the other way round. The prices settle into a cycle
+instead of wearing out.
 
-Rock Salt from Lisbon to Seville (42 → 64) and Glass Beads from Genoa to the
-Madeira region (2 → 46–52) are the other fillers the model uses. Some runs
-also send the fleet from Madeira to San Jorge with Sugar (59) and bring back
-San Jorge's specialty, Ivory, which costs 84–115 and sells for 250–294 in
-Lisbon and Seville. The voyage takes 7–12 days each way, so it pays best with
-large ships; the round trip also lifts João to Navigation Level 3.
+Prices from one run in mid-August, with both permits and Athens allied, for
+four ships in order:
 
-By mid-June the fleet has about 50,000–90,000 gold and two or three ships of
-450–900 cargo.
+| Port     | Sells                 | Buys                  |
+| -------- | --------------------- | --------------------- |
+| Athens   | Carpet: 405, 366, 327 | Art: 273, 311, 349    |
+| Istanbul | Art: 536, 484, 432    | Carpet: 183, 209, 234 |
+
+In a run without permits Art cost 260, 305, and 353 and Carpet 197, 228, and 259. The fourth ship carries a filler instead (Olive Oil from
+Athens, Rock Salt or Cheese from Istanbul), which earns little itself but
+moves every category of the port by another 3 points in the fleet's favor.
+
+A round trip takes about 3 days. With a Venetian Galeass, a Carrack, and two
+Flemish Galleons it earned about 690,000 gold.
+
+### Set-up in June
+
+- **Tax Permit (P)** from Salonika, 0.9–1.3 days from Athens. The best runs
+  bought it between 9 and 22 June.
+- **Athens.** Athens starts with no Support for any nation, and a port allies
+  with a nation at 75% Support
+  ([Sphere of influence](../game-details/sphere-of-influence.md)). Investing
+  48,000 in its Market adds `floor(48,000 / 640) = 75` Support at once, so
+  Athens becomes Portuguese and Tax Permit (P) covers it. The best runs
+  invested between 12 June and 6 July.
+- **Hulls.** Trade up whenever Athens or Istanbul lists a larger hull: both
+  can list the Venetian Galeass (890 cargo after remodeling), Carrack,
+  Xebec, Nao, and Flemish Galleon. Because a two-port shuttle sees no new
+  lists, the model's plans call at Candia, Salonika, or Alexandria now and
+  then.
+
+### Timeline of one run
+
+The run with the middle result of six (15.0 million):
+
+| Date       | Event                                                              |       Gold |
+| ---------- | ------------------------------------------------------------------ | ---------: |
+| 18 May     | Lisbon: Olive Oil to Madeira                                       |      8,099 |
+| 20 May     | Madeira: Light Galley, Sugar to Lisbon                             |      4,815 |
+| 23–24 May  | Lisbon, then Ceuta with Rock Salt                                  |     11,725 |
+| 28–29 May  | Tripoli: Tax Permit (O)                                            |     11,466 |
+| 31 May     | Athens; small trades by Candia and Alexandria (Afmet Glanie hired) |          — |
+| 9 June     | Salonika: Tax Permit (P), two more Light Galleys                   |     20,400 |
+| 12 June    | Athens: 48,000 invested                                            |     32,266 |
+| 24–25 June | Carrack, two Flemish Galleons, and a Venetian Galeass by trade-in  |    287,799 |
+| 1 July     |                                                                    |  1,259,599 |
+| 1 August   |                                                                    |  8,623,196 |
+| 25 August  |                                                                    | 15,023,505 |
+
+## Results
+
+Gold on hand at the end of 25 August: the middle result and the range over
+six random seeds (the seed decides the used-ship lists). The fleet's trade-in
+value, 90,000–140,000 at the end, is not counted.
+
+| Plan                                                        | Million gold after 100 days |
+| ----------------------------------------------------------- | --------------------------: |
+| Both permits, Athens allied                                 |            15.0 (14.0–15.8) |
+| Portuguese permit, Athens allied                            |            12.2 (10.4–13.1) |
+| Turkish permit                                              |            11.8 (10.0–13.3) |
+| No set-up moves                                             |              9.7 (8.0–11.7) |
+| Madeira investment in June, free afterwards                 |               6.5 (5.1–7.5) |
+| Madeira investment in June and Portuguese permit            |               6.0 (5.1–6.8) |
+| Turkish permit and two Shipyard investments in Antwerp      |               5.6 (4.9–6.6) |
+| West only, no set-up moves                                  |               1.7 (1.5–2.4) |
+| West only, Madeira investment in June                       |               2.0 (1.4–2.3) |
+| West only, Madeira investment in June and Portuguese permit |               1.3 (1.1–1.8) |
+| West only, Madeira and Antwerp investments                  |               0.9 (0.8–1.4) |
+
+“West only” keeps the fleet out of the eastern Mediterranean and the Black
+Sea (east of Ragusa and Tripoli). In two of the six seeds no western plan
+made both Antwerp investments.
+
+### Set-up moves
+
+- **Permits.** The Turkish permit adds about 2 million and the Portuguese one
+  with Athens about 2.5 million; together they add about 5 million. Each
+  costs 10,000, and Athens 48,000.
+- **Madeira before 1 June** is out of reach: no run had 48,000 gold in
+  Madeira by then. The best had about 35,000 anywhere.
+- **Madeira in June** costs more than it returns. The plans that were made to
+  invest sailed to Madeira and back to Athens, and lost about a third of the
+  result to the detour.
+- **Antwerp.** Two Shipyard investments of 50,000 in different months raise
+  Antwerp's Industry from 670 to 1,000, which adds the Full-rigged Ship
+  (1,155 cargo) to its used-ship list. No run that made both went on to buy
+  one: the list offers it about one time in three, it costs about 263,000,
+  and Antwerp is 18 days from Athens and 14 back.
+
+### Fleet size
+
+The same search with the fleet limited to a number of ships, middle result of
+six seeds in million gold:
+
+| Ships allowed        |    2 |    3 |    4 |    5 |    6 |   10 |
+| -------------------- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Both permits, Athens | 11.9 | 13.4 | 13.9 | 14.6 | 14.1 | 14.3 |
+| Turkish permit       |  9.6 |  9.9 | 10.4 | 10.1 | 10.8 | 10.4 |
+
+With ten allowed, the best plans still ended with four or five ships. The
+differences between four and ten are within the search's own spread. Two
+ships take the two best prices in each port; the third and fourth trade at
+margins a quarter to a half as large.
+
+### Madeira Gold and the west
+
+Madeira's Gold needs Economy 400, which a Market investment of 48,000 before
+a month change provides. It then costs 725–805 a lot and sells for
+1,020–1,133 in western Europe. Three things hold it back:
+
+- **Prices that stay moved.** Each full load raises Madeira's price by about
+  13% of the base and lowers the buying port's as much, and rates recover by
+  1–5 points a month. A port pays well for one load; the next sells for about
+  130 less a lot. The two ends do not restore each other the way Art and
+  Carpet do.
+- **Capital.** A Venetian Galeass holds about 850 lots, worth over 600,000
+  gold. One western plan reached Madeira on 11 July with 87,000 and bought
+  245 lots. Art costs a third as much per lot and turns over every three
+  days.
+- **Distance.** A loaded Venetian Galeass takes 1.5–3 days between Madeira
+  and Lisbon or Seville, and 5–11 between Madeira and Genoa, Bordeaux, or
+  London.
+
+Kept to the west, the model made about as much without the investment. Its
+best plans carried Rock Salt from Barcelona to Marseille or Palma (52 → 74)
+and Grain back (20 → 37), a day or less each way, and the best plan that had
+invested in Madeira went back to that trade without buying any Gold.
+
+### Levels and long voyages
+
+João ends the eastern plans at Navigation Level 3, because legs of one or two
+midnights give 2–8 experience each. Plans that made a voyage of seven
+midnights or more before 16 June did no better: their middle result was lower
+in four of the seven scenarios above, the best one among them (12.8 against
+15.0 million). On a 1.2-day leg a faster fleet saves hours, and the long
+voyage costs days.
 
 ## Ships and captains
 
-**Hulls.** The model's fleets climb Light Galley → Brigantine, Sloop, Nao,
-Flemish Galleon, or Carrack → Venetian Galeass within about a month, trading
-each hull in where a larger one is offered. A used ship's trade-in value equals
-its listed price, while the shipyard accepts an offer of 411/500 of that price
-at João's Charm of 89
-([Shipyard prices](../game-details/ships.md#shipyard-prices-and-negotiation)),
-so each trade-in recovers more than the hull cost. Remodel every ship to
-minimum crew and no guns (one tenth of its base price).
+**Hulls.** The fleets in the best plans were Venetian Galeasses, Carracks,
+Xebecs, and Flemish Galleons, bought used in Athens, Istanbul, and the ports
+around them. The Venetian Galeass is the best of these: it carries 890 after
+remodeling, needs 60 crew, and is oared (it always counts at least wind
+speed 3). It appears in the shipyard rows of the Italian ports with Industry
+600 or more and the Ottoman ports with Industry 500 or more, and in the two
+shared slots of any port with Economy 440 or more. Remodel every ship to
+minimum crew and no guns, and put the whole crew on navigation.
 
-The Venetian Galeass is the best hull for these plans. It carries 890 after
-remodelling, needs 60 crew, is oared (it always counts at least wind speed 3),
-and with more than 327 units aboard sails as fast loaded as empty. It appears
-in the shipyard rows of the Italian ports with Industry 600 or more and the
-Ottoman ports with Industry 500 or more, and in the two shared slots of any
-port with Economy 440 or more. A Galeass costs 52,600 at the lowest accepted
-offer in Lisbon.
+**Captains.** Each ship needs a captain. João, Rocco, and Domingo give three
+ships, and the best plans hired one or two more:
 
-**Captains.** Each ship needs a captain. The three-ship fleet of João, Rocco,
-and Domingo is the model's base plan; Enrico would slow it.
-
-| Sailor         | Where            | João needs          | Seamanship | Navigation Level |
-| -------------- | ---------------- | ------------------- | ---------: | ---------------: |
-| Rocco          | mate             | —                   |         82 |               30 |
-| Domingo        | mate             | a 3-midnight voyage |         68 |                1 |
-| Alonzo Oreida  | Lisbon Lodge     | Navigation Level 2  |         65 |                1 |
-| George Eggel   | Hamburg Pub      | Navigation Level 2  |         87 |                1 |
-| Dante Peleira  | Naples Pub       | Navigation Level 2  |         79 |                1 |
-| Afmet Glanie   | Alexandria Lodge | Navigation Level 2  |         79 |                1 |
-| Anthony Morgan | Bristol Pub      | Navigation Level 3  |         87 |                2 |
-| Luka Ullman    | Barcelona Lodge  | Navigation Level 3  |         87 |                1 |
-| Antoine Fitch  | London Pub       | Navigation Level 3  |         76 |                2 |
-| Fritz Ramsey   | Pisa Pub         | Navigation Level 4  |         71 |                2 |
+| Sailor           | Where            | João needs          | Seamanship | Navigation Level |
+| ---------------- | ---------------- | ------------------- | ---------: | ---------------: |
+| Rocco            | mate             | —                   |         82 |               30 |
+| Domingo          | mate             | a 3-midnight voyage |         68 |                1 |
+| Afmet Glanie     | Alexandria Lodge | Navigation Level 2  |         79 |                1 |
+| Dante Peleira    | Naples Pub       | Navigation Level 2  |         79 |                1 |
+| George Eggel     | Hamburg Pub      | Navigation Level 2  |         87 |                1 |
+| Alonzo Oreida    | Lisbon Lodge     | Navigation Level 2  |         65 |                1 |
+| Luka Ullman      | Barcelona Lodge  | Navigation Level 3  |         87 |                1 |
+| Anthony Morgan   | Bristol Pub      | Navigation Level 3  |         87 |                2 |
+| Antoine Fitch    | London Pub       | Navigation Level 3  |         76 |                2 |
+| Cizzaro Fedeliti | Marseille Pub    | Navigation Level 3  |         62 |                1 |
+| Fritz Ramsey     | Pisa Pub         | Navigation Level 4  |         71 |                2 |
+| Gus Johnson      | Athens Pub       | Navigation Level 5  |         66 |                2 |
+| Al Fasi          | Tripoli Lodge    | Navigation Level 6  |         67 |                2 |
 
 “João needs” is the level at which the hire always succeeds
 ([hiring](../game-details/buildings.md#pub-command-dialogue)). Pub sailors
 start with Loyalty 0 and need Treats before they accept; Lodge sailors do not.
-The next sailors with useful levels (Diego Fagundes, Miguel Solis, Nicolo
-Montagna, Lawrence Edwards) need João at Navigation Level 12–14. Port Call
-awards João `2 × D²` experience for `D` midnights at sea, and Levels 2 and 3
-need 30 and 120 more
-([Navigation experience](../game-details/levels.md#navigation-experience)):
-one voyage across four midnights reaches Level 2, and one across eight more
-reaches Level 3.
-
-Without steering, allowing every recruitable sailor raised the model's 90-day
-net worth by about 10% (3.6–5.2 million). Every run hired Alonzo first, then
-one to three of George Eggel, Dante Peleira, Afmet Glanie, Fritz Ramsey,
-Anthony Morgan, and Antoine Fitch. Extra captains pay less than their cargo
-suggests because each extra ship sells into a market the previous ship has
-just lowered.
+Enrico (Seamanship 48) and the recruitable sailors with Seamanship below 62
+are left without ships, because the fleet sails at its slowest captain's
+speed. Afmet Glanie was hired in most eastern runs and Dante Peleira in about
+a fifth.
 
 ## Tax Free Permits
 
 A permit removes the 20% markup in the ports of the nation that issues it, a
-saving of a sixth of the price. Portugal's covers Lisbon, Ceuta, Madeira, San
-Jorge, Luanda, and Argin. Every permit is removed at the end of March and of
-September, when the wind tables are swapped
+saving of a sixth of the price. Every permit is removed at the end of March
+and of September, when the wind tables are swapped
 ([Palace](../game-details/buildings.md#palace-command-dialogue)), so one
 bought in May or June lasts until 30 September. A character can carry one
 permit per nation.
-
-There are two sources:
 
 - **Item Shops.** Salonika's secret item is Tax Permit (P), sold for 10,000
   between 2:00 and 3:00 AM
@@ -224,277 +356,45 @@ There are two sources:
   Permit (O), Syracuse (I), Azov (S), Antwerp (H), and Danzig (E) the same
   way.
 - **Palaces.** The permit costs `10,000 × (7 − rank)` in the protagonist's
-  capital, but an untitled character is admitted only while a royal invitation
-  is armed, and that audience offers the mission instead of the ruler's menu
-  ([Palace](../game-details/buildings.md#palace-command-dialogue)). João needs
-  at least the title of Page: 500 Fame in one category and a royal mission
-  ([Royal missions](../game-details/storylines/common-quests-and-royal-missions.md)).
+  capital, but an untitled character is not admitted to the ruler's menu
+  ([Palace](../game-details/buildings.md#palace-command-dialogue)). João
+  would need at least the title of Page. The model leaves titles out: which
+  royal mission comes up is random, and a title's 5% discount does not repay
+  the days it takes.
 
-Salonika is 12–19 days from Lisbon or Madeira but only 6–7 days from Ceuta for
-a fleet of two empty Light Galleys, and Tripoli is about 7 days from Madeira.
-The model's permit plans make the trip at once, while the fleet is small and
-its purchases are worth little:
-
-1. One or two Olive Oil and Sugar trades between Lisbon, Madeira, and Santa
-   Cruz, trading both ships for Light Galleys in Madeira.
-2. Sail nearly empty from Ceuta to Salonika (about 6.5 days; Domingo joins on
-   the way) and buy the permit at 2:00 AM. This was done by 30 May.
-3. Build the fleet on short hops in the western Mediterranean (Grain and Rock
-   Salt between Barcelona, Palma, Valencia, and Marseille; Glass Beads from
-   Genoa), then invest in Madeira before 1 July.
-
-Later, a month away from Madeira Gold costs far more than the permit saves.
-Runs that only picked the permit up in passing, while trading around Athens,
-gained nothing from it.
-
-## Part 1: Trading without price steering
-
-In this plan each ship's cargo is bought in one transaction and sold in one
-transaction. That still moves the indices, and the model accounts for every
-movement.
-
-### What full loads do to prices
-
-- **One sale, one price.** Every lot in a single sale fetches the price from
-  before the sale; the index drops only once it's done. A load sold in one
-  transaction therefore gets the full price on every lot, and the drop that
-  follows makes the port's goods cheaper to buy straight away, most of all
-  goods of the same kind (Silver after Gold), at no cost to the sale. The
-  wiki's Market page states only the rule; using it belongs here.
-- **Selling.** A full Galeass of Gold is worth far more than
-  `10 × (Economy + 500)`, so its sale lowers category 6 by 10 and all ten
-  categories by 3 (unless its value lies just above a multiple of 65,536).
-  The next Galeass selling Gold there gets about 13% less, and a third about
-  26% less: three loads of Gold in Bordeaux sell for 1,133, 990, and 847.
-- **Buying.** A full purchase raises its category by up to 13 and makes the
-  next ship's identical purchase dearer. Quiet quantities avoid that; the
-  model chose them for Gold.
-- **Lasting effects.** Rates recover only 1–5 points a month, so a port sold
-  into stays cheap for weeks. The model rotates Gold among several ports.
-- **Side effects that help.** Every full sale also lowers the port's other
-  nine categories by 3. Filler sold in Madeira lowers its Gold price, and
-  selling Sugar in Lisbon lowers Lisbon's Olive Oil (32 falls to 19–25).
-  Buying Sugar in Madeira raises what Madeira pays for Olive Oil (57 rises to
-  up to 67). Same-category pairs such as Olive Oil ⇄ Sugar therefore keep
-  restoring their own prices.
-
-### Madeira Gold without steering
-
-| Gold in Madeira (Economy 400) | Price | Quiet lots (890 cargo) |
-| ----------------------------- | ----: | ---------------------: |
-| Without a permit              |   805 |                    815 |
-| With a Tax Free Permit        |   671 |                    880 |
-
-| Sells Gold for | Ports                                                |
-| -------------: | ---------------------------------------------------- |
-|          1,133 | Bordeaux, London                                     |
-|    1,089–1,100 | Nantes, Bristol, Dublin, Antwerp, Amsterdam, Hamburg |
-|    1,020–1,040 | Lisbon, Seville, Marseille                           |
-
-A round trip to Bordeaux, Nantes, or London takes about 9–10 days; to Lisbon or
-Seville, 3–4 days. The model sells the first ship's Gold at full price and the
-others at 13% and 26% less, then carries Grain, Olive Oil, or Cotton Cloth back
-to Madeira. Each filler sale there lowers all of Madeira's categories by up to
-3, against a monthly recovery of 1–5. Without a permit Madeira's Gold stayed
-between about 660 and 770 in July and August; with one it fell from about 620
-to 400.
-
-### Athens and Istanbul without steering
-
-Athens's specialty, Art, sells for 412 in Istanbul at new-game prices, and
-Istanbul's specialty, Carpet, for about 300 in Athens; the ports are 1.5–2.5
-days apart. Both goods are in category 8, so each full sale lowers the price
-of the other port's specialty, and each full purchase raises what its port
-pays for the incoming good. With three Galeasses the model bought Art at
-210–290 and sold it for 360–480, and bought Carpet at 150–210 and sold it for
-255–350, every two days.
-
-Two permits remove the markup on both goods: Tax Permit (O) from Tripoli
-covers Istanbul, and Tax Permit (P) from Salonika covers Athens once it is
-Portuguese. Athens starts with no Support for any nation, and a port allies
-with a nation at 75% Support
-([Sphere of influence](../game-details/sphere-of-influence.md)). Market Invest
-adds `floor(amount / Economy)` Support at once
-([Invest](../game-details/buildings.md#market-command-dialogue)), so 48,000
-gold, just under the 50,000 monthly limit, makes Athens Portuguese. The
-alliance also awards 1,180 Trade Fame
-([Trade Fame](../game-details/fame/trade-fame.md#making-an-allied-port)).
-
-All four runs with this option bought both permits. The best one sailed from
-Madeira to Tripoli nearly empty (Tax Permit (O) on 30 May), went on through
-Alexandria and Candia to Salonika (Tax Permit (P) on 7 June), traded up to
-three Galeasses at Istanbul by late June, and invested in Athens on 1 July. It
-made no Madeira investment. The model does not simulate other nations' fleets,
-which can invest in Athens and take it back.
-
-### Results without steering
-
-The range over four random seeds (the seed decides the used-ship lists),
-90-day horizon:
-
-| Plan                                               | Net worth after 90 days |
-| -------------------------------------------------- | ----------------------: |
-| Madeira Gold, Salonika permit by late May          |         5.9–8.6 million |
-| Athens ⇄ Istanbul, both permits, Athens allied     |         5.0–7.5 million |
-| Athens ⇄ Istanbul, Turkish permit only             |         4.4–6.8 million |
-| Madeira Gold, no permit                            |         4.0–4.4 million |
-| Madeira Gold, no permit, every recruitable captain |         3.6–5.2 million |
-| No Madeira investment, no permit                   |         3.1–4.1 million |
-| Madeira Gold, Palace permit as a Page from 15 June |         4.7–6.0 million |
-
-At about 66–70 days the Salonika-permit plan stood at 2.6–3.0 million and the
-no-permit plan at 1.6–1.9 million; after 20 trades, 60–85 days in, the
-no-permit plan stood at 1.4–2.0 million. Differences of about 15% are within
-the variation between seeds.
-
-## Part 2: Trading with price steering
-
-This plan splits sales and purchases into many transactions. Extra
-transactions within one Market visit take no game time
-([Visit duration](../game-details/buildings.md#visit-duration)), but they take
-the player's patience: the steered Gold loop needs about 17 purchases in Lisbon
-per visit.
-
-### How steering works
-
-Every sale whose value modulo 65,536 is at least 3,000 lowers all ten
-categories by 3, and every such purchase raises them by 3. A good of the same
-category moves its own category by up to 10 more, for 13 per transaction worth
-`10 × (Economy + 500)`. Selling or buying one load in many such transactions
-multiplies the effect, so any cargo can steer any category, and the rate caps
-at 0 and 100.
-
-- **Depress** before buying: sell the incoming cargo in small transactions
-  until the category of the good to be bought reaches 0.
-- **Pump** before selling: buy the next leg's cargo in small transactions into
-  holds that are already empty, until the category being sold reaches 100.
-
-### Madeira Gold with steering
-
-Gold and Silver form category 6. Its rate in Madeira decides what Madeira
-charges for Gold, and its rate in the selling port decides what that port
-pays:
-
-| Category 6 rate | Madeira buys at | Without permit | With permit | Lisbon pays |
-| --------------: | --------------: | -------------: | ----------: | ----------: |
-|               0 |      50% of 700 |            399 |         332 |         500 |
-|              51 |     101% of 700 |            805 |         671 |       1,010 |
-|             100 |     150% of 700 |              — |           — |       1,500 |
-
-Madeira's rate starts at 51 and Lisbon's at 52. The plan holds Madeira's at 0
-and the selling port's at 100. In Bordeaux, London, and the other ports with a
-Gold sale base of 1,100 the cap is 1,650.
-
-**Depressing Madeira.** Sell the cargo brought to Madeira in transactions of
-about 3,000 gold each, 60–100 lots of Olive Oil. Each lowers all ten
-categories by 3, so about 17 such sales take Madeira's category 6 from 51 to 0;
-one Galeass of Olive Oil is enough. Selling Silver instead lowers category 6 by
-13 per sale of about 9,000 (50 lots), but Silver is sold only in Genoa, and in
-Lubeck once its Economy reaches 500. Once at 0 the rate stays low: the monthly
-recovery adds only 1–5, each later filler sale takes 3 off again, and quiet
-Gold purchases (822 lots per Galeass at 399) move nothing.
-
-**Pumping the selling port.** In Lisbon, sell the first Galeass, then buy the
-return cargo of Olive Oil into its hold in transactions of about 3,000 gold,
-each raising all categories by 3, until category 6 reaches 100; sell the next
-Galeass, which lowers it by 13, and pump again with four or five more
-purchases. Genoa can be pumped faster with its Silver, 13 points per purchase
-of about 12,500 (50 lots), but it is 9–10 days from Madeira against Lisbon's
-1–2.
-
-The model's best runs settle into a Lisbon ⇄ Madeira loop from early July:
-
-| Leg              | Cargo                                | Price                       |
-| ---------------- | ------------------------------------ | --------------------------- |
-| Madeira → Lisbon | 3 × 822 Gold, bought at 399          | sold at 1,370, 1,500, 1,500 |
-| Lisbon → Madeira | Olive Oil from the pumping, about 46 | sold at about 30            |
-
-Each round trip takes about 3½ days and nets about 2.5 million. The first
-Galeass sells below the cap because the fleet arrives with no empty hold to
-pump into. The Olive Oil loses about 16 per lot, which is the cost of the
-steering.
-
-Steering also helps with lesser cargo: Ivory from San Jorge sold in Lisbon
-after pumping brought 277, 333, and 406 for three Galeasses, where a full-load
-sale would have fallen with each ship.
-
-### Athens and Istanbul with steering
-
-The two specialties share a category, so buying Carpet in Istanbul in
-transactions of about 13,000 raises category 8 by 13 each, and the Art
-unloaded next sells at up to 150%. With steering and both permits the eastern
-plan reached 8.8–23.0 million in 90 days. Gold stays ahead because Madeira's
-price can be held at the floor, while Art and Carpet are bought back at the
-raised rate they were just sold at.
-
-### Permits with steering
-
-With steering, Madeira's Gold costs 399 without a permit and 332 with one:
-about 165,000 more per round trip of three Galeasses, or 6%. The model was not
-rerun with steering and a permit; an early Salonika trip probably still pays,
-but it is no longer decisive.
-
-### Results with steering
-
-The range over four random seeds, 90-day horizon:
-
-| Plan                            | Net worth after 90 days |
-| ------------------------------- | ----------------------: |
-| Madeira Gold, no permit         |       17.6–28.8 million |
-| Athens ⇄ Istanbul, both permits |        8.8–23.0 million |
-
-## Other routes
-
-- **Timbuktu Gold.** Timbuktu already has Economy 430 and sells Gold for 798
-  without any investment, but it is 11–20 days from Lisbon up the river.
-
-## Ideas that did not help
-
-These were tested without steering.
-
-- **A permit without Gold.** Without the Madeira investment, a Portuguese
-  permit changed nothing (2.7 against 2.8 million in 90 days).
-- **A Turkish permit from the Istanbul Palace** (110,000, title needed) was
-  never worth its price in the model; Tripoli sells the same permit for
-  10,000.
-- **Many small captains early.** Giving every hired sailor a ship as soon as
-  possible filled the fleet with Light Galleys: 2.1–3.4 million in 90 days
-  against 3.0–3.8 million for three ships, at the same search width.
-- **Ship flipping.** Buying used ships at the lowest accepted offer and
-  selling them back at the listed price earns about 18% of each hull's price.
-  It added 110,000–270,000 over 90 days, little against the trade, and needs
-  an idle mate and many Shipyard visits.
+Portugal's permit covers Lisbon, Ceuta, Madeira, San Jorge, Luanda, and
+Argin, and Athens once it is Portuguese. Turkey's covers Istanbul and the
+other Turkish ports.
 
 ## The model
 
 - **Prices and rates** follow the Market formulas above from the new-game
-  data, including haggling and the rate shifts of every transaction. Without
-  steering, each ship buys a full load or the largest quiet quantity in one
-  transaction and sells everything at the destination in one transaction.
-  With steering, the planner may also, at each port, sell in transactions of
-  about 3,000 (or `10 × (Economy + 500)` for the same category) until the
-  category of the port's most valuable good reaches 0, or, before each ship's
-  sale, buy goods for the next leg into empty holds in such transactions until
-  the category being sold reaches 100.
-- **Sailing times** come from a shortest-time search over the world map
-  (`scripts/draw-world-map/output/world-map.bin`) with 2 × 2 fleet blocks on
-  water, the seasonal winds and currents from `raw/WINDCUR.DAT` averaged over
-  the four-hour re-roll, and the fleet-speed formula with each ship's load,
-  crew, and captain.
-- **The clock** starts at 04:00 on 18 May, adds 1 hour per building visit,
-  waits for the Market and Shipyard (04:00–20:00), Pub (from 08:00), and Item
-  Shop secret hour (02:00–03:00), and applies wages, investment, and a 3-point
-  rate recovery at each month change.
-- **Experience** follows the Port Call award; each level-up adds 2 Seamanship.
-- **Used ships** are drawn with the game's list rules and three-port cache. A
-  fixed policy trades a hull in for a larger one when the purchase costs at
-  most 60% of gold and raises cargo × speed.
+  data (`scripts/goods/output/port-markets.json`), including haggling, the
+  permits, and the rate changes of every transaction, by the four rules.
+- **Sailing times.** Routes are found on the world map
+  (`scripts/draw-world-map/output/world-map.bin`) for 2 × 2 fleet blocks,
+  with the summer winds and the currents from `raw/WINDCUR.DAT` averaged over
+  the four-hour re-roll. A fleet's time over a route comes from the game's
+  speed formula for each ship's sail type, load, crew, and captain. A loaded
+  Caravela Latina takes 2.5 days from Lisbon to Madeira and 11 to London.
+- **The clock** starts at 04:00 on 18 May and adds 1 hour per building
+  visit. The fleet waits for the Market and Shipyard (04:00–20:00), the Pub
+  (not 04:00–08:00), and the Item Shop's secret hour. Month changes apply
+  wages, investments, and a 3-point rate recovery.
+- **Experience** follows the Port Call award for every captain; an award
+  that gains a level adds 2 Seamanship, the average of its two rolls.
+- **Used ships** are drawn with the game's list rules and three-port cache.
+- **Provisions.** Food and water for the leg plus a quarter are loaded at
+  each port, take cargo space, and count toward the load.
 - **Search.** A beam search over the 51 ports of Europe, the Mediterranean,
-  the Black Sea, and West Africa, scored by net-worth gain per day: width 400
-  and legs of at most 12 days for most unsteered figures, 150 for the 20-trade
-  figures, and width 200 with legs of up to 20 days for the steered and
-  eastern figures. The Salonika runs valued the permit highly enough that the
-  search fetched it.
+  the Black Sea, and West Africa. Each port call tries about a dozen next
+  destinations, with and without holding cargo for a port beyond the next,
+  with and without the Shipyard. States are kept in groups by the set-up
+  moves made, cargo capacity, captains, and João's level, so a plan that
+  invests in something slow is compared only with plans that did the same.
+  Each set-up move is a yes-or-no choice per run, made on a direct leg with
+  its gold kept back. The best of two to six fleet limits is reported for
+  each seed.
 
 ### Assumptions
 
@@ -502,21 +402,22 @@ These were tested without steering.
 - Every used ship and the _Hermes II_ have a Beech hull, as the ship templates
   do.
 - Building visits take 1 hour, crew can always be hired with Treat, and
-  captains are hired as soon as the hire is guaranteed.
+  captains are hired as soon as the hire is certain.
 - Domingo joins after any voyage crossing three midnights.
 - Sailors stay in their starting ports.
-- Food is bought for each voyage; water is free.
+- João's Friendship with Turkey stays high enough to trade in its ports.
+- The planner buys or trades for a ship only when the cost (the ship, its
+  remodeling and crew, less the trade-in) is at most 70% of the gold on hand,
+  so that some is left for cargo.
 
 ### Not modelled
 
 - Pirates, storms, battles, repairs, and the Balm.
-- Becoming a Page, other Fame, and royal missions; the Palace-permit row
-  assumes the title.
-- Other nations' fleets investing in the ports used.
-- Selling one load across several ports, more than one good per ship, and
-  buying goods only to steer a rate (the steering goods are always the next
-  leg's cargo).
+- Titles, Fame, and royal missions.
+- Other nations' fleets investing in the ports used. One that invests in
+  Athens can take it back from Portugal.
+- Selling part of a cargo, and more than one good in a hold.
+- The Bank: 3% a month on savings up to 1,000,000 would add at most 30,000 a
+  month.
 - Guild jobs and story events.
 - Randomness in visit length, wind, and monthly recovery (averages are used).
-
-The planner scripts are not part of this repository.
