@@ -313,6 +313,109 @@ four item bytes `+0x1D..+0x20` are emptied, its arrival delay becomes
 `5 + random(10)`, and its flags become `0x31` (active). A newly made national
 commander gets personality bits `random(2)`, a pirate's 2.
 
+### A nation without commanders
+
+The two sides of the coin draw on different supplies, and the player can
+empty both.
+
+**Unemployed sailors.** “Reuse” accepts only a fleet byte `+0x24` of `0xFF`
+(`0x1DA01`) and does not read the sailor's port. In the new-game data these
+are, of sailors 6–119:
+
+| Nation   | Unemployed at the start | Captains with a fixed portrait |
+| -------- | ----------------------- | ------------------------------ |
+| Portugal | 83–90                   | 6, 7, 10, 13                   |
+| Spain    | 91–96                   | 15, 18, 19, 20, 23             |
+| Turkey   | 79–82                   | 26, 27, 28, 29, 32             |
+| England  | 97–100                  | 33, 35, 37, 38                 |
+| Italy    | 101–105                 | 42, 45, 46, 49                 |
+| Holland  | 106–110                 | 51, 56, 57, 59                 |
+
+The [story recruits](sailors.md#story-recruits) 69–78 start with `+0x24 =
+0xFE` and so do not qualify. A captain with a fixed portrait who loses his
+fleet to the player joins the unemployed, in a random port, and keeps his
+record (`0x15327–0x15337`); having a lower number than any vagabond of his
+nation, he is the next one drafted. Hiring takes a sailor out of the supply:
+it copies the protagonist's fleet byte into the sailor's `+0x24`
+(`0x2C484–0x2C497`). A mate who leaves the fleet gets `0xFF` back
+([Mate loyalty](sailors.md#mate-loyalty)) and returns to it.
+
+**Free records.** “Create” needs a record without the in-use bit `0x20`, and
+the new-game data has none. A record is freed only when a captain loses his
+fleet:
+
+- to the player, if his portrait is generated (`0x1533A–0x15340`); a captain
+  with a fixed portrait is never freed this way;
+- to another computer fleet (`0x1F9D0`), if his portrait is generated, or one
+  time in ten if it is fixed (`random(10) = 0`, `0x1F9EB–0x1FA0E`). Otherwise
+  he is moved to a random port 0–41.
+
+The second case needs a computer fleet to lose all its durability in
+[battles between computer fleets](npc/fleet-objectives.md#battles-between-computer-fleets).
+One exchange deals `floor(strength / 10)`, at most 18 for a fleet of ten
+ships of the highest durability, 90; a pursuer makes one exchange per sortie;
+and the target's durability is restored at each home turnaround
+([Investing and trading](npc/fleet-objectives.md#investing-and-trading)). A
+full fleet is therefore out of reach. Only one already reduced to a ship or
+two, whose empty slots stay empty, can be finished this way.
+
+The monthly order decides who gets a freed record. The commander step runs
+first (`0x1E181` → `0x1DC53` → `0x1DAF4`) and takes the fleets in number order,
+0 to 69 (`0x1DB05–0x1DB64`), each with its own coin flip. The first inactive
+fleet to flip “create” takes the lowest free record for a sailor of its own
+nation, so Portugal's fleets come before Spain's, Turkey's, England's,
+Italy's, Holland's, and the pirates', whose new sailor is of a random nation.
+The pass that turns free records into
+vagabonds of a random nation runs afterwards (`0x1E185` → `0x1E15C` →
+`0x1DC64`) and sees only the records still free.
+
+A nation whose unemployed sailors are all in the player's fleet thus
+relaunches a defeated fleet only when a record is free and that fleet flips
+“create” before an earlier fleet does. While all 120 records are in use, the
+fleet stays inactive, and it keeps its class's place at sea for as long
+([class guard](npc/fleet-objectives.md#arrival-action-delay)): a nation with
+one such convoy or voyaging fleet sends out no other fleet of that class, and
+one with two such merchant fleets sends out no merchant fleet at all. For
+England this takes eight mates, 33, 35, 37, 38, and 97–100, of the player's
+30 mate slots; fewer if Anthony Morgan (100), whose portrait is generated,
+has been drafted and defeated. A commander made by “create” has a generated
+portrait, so his defeat frees the record again.
+
+### The smallest relaunched fleet
+
+A relaunch needs at least `4 + random(2)` active ships (`0x1DB41–0x1DB4F`),
+so no fleet is relaunched with fewer than 4, and one holding exactly 4 is
+relaunched only in a month when that roll is 4 and the commander step finds a
+sailor. An inactive merchant fleet or convoy ends a refill with
+`min(10, ships held + allowance left)` ships, which leaves a fleet with
+exactly 4 in two ways:
+
+- **A leftover of 4.** An earlier defeated fleet of the class takes ten and
+  leaves four of an allowance of 14: a Portuguese Guild Profit of 450–499 for
+  merchant fleets (tier 0) or 675–749 for convoys (tier 1). A third merchant
+  fleet is left four at 950–999 (tier 1) and a fourth at 1,450–1,499 (tier
+  2).
+- **Carry-over.** A refilled fleet that gets no commander keeps its ships and
+  the next month takes only its empty slots. With an allowance of 7, the
+  first of two defeated convoys holds 7, then takes 3, and leaves 4 for the
+  second.
+
+Portugal's Guild Profit cannot fall below what Lisbon alone gives,
+`floor(780 / 4)` = 195: a capital cannot be invested in and a port's Economy
+never falls ([Capital limitation](sphere-of-influence.md#capital-limitation),
+[Market command dialogue](buildings.md#market-command-dialogue)). There the
+allowances are 8 merchant and 7 convoy ships at tier 0, so the carry-over
+case applies to convoys at the lowest tier. Each tier 0 ship is a Light
+Galley with chance 2/3 for a Turkish convoy and 1/3 for a Portuguese,
+Spanish, Italian, or pirate one; a Tallette with 2/3 for an Italian merchant
+fleet; a Caravela Latina with 2/3 for a Turkish or English one; and a Hansa
+Cog with 1/3 for a Dutch one. The weakest fleets a refill can produce are
+therefore four of one of these models. A voyaging fleet is always refilled
+to ten ships.
+
+An active fleet can hold fewer than 4: it keeps the gaps its losses leave
+until it is defeated ([Refilling ships](#refilling-ships)).
+
 ### New generic sailors
 
 `0x1D71D` writes a new sailor over a record:
