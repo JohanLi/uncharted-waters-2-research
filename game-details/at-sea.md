@@ -166,13 +166,17 @@ receives its wind at the next re-roll.
 
 The four-hour spacing applies only to a day that starts at midnight. The day
 loop begins at the tick in `DS:0x0E31`, the saved copy of the clock (save-slot
-offset `0x09`). The Save routine writes the current tick there (`0x1BF64`),
-loading restores the clock from it (`0x1B27C`), and midnight resets it to 0, or
-to 24 after a Lodge **Check In** (`0x1E95E–0x1E96A`), which is how the next day
-starts at 08:00. While it is nonzero, `0x20571` skips the four-hour test, so the
-wind re-roll and the anomaly check run on every tick until the next midnight.
-This happens after saving or loading partway through a day, and on the day
-after a Lodge stay.
+offset `0x09`). The Save routine writes the current tick there (`0x1BF64`)
+and leaves it there, loading restores the clock from it (`0x1B27C`), and
+midnight resets it to 0, or to 24 after a Lodge **Check In**
+(`0x1E95E–0x1E96A`), which is how the next day starts at 08:00. The new-game
+data has 24 there (`DATA1.015` offset `0x09`), read into the clock by the
+new-game setup (`0x1B97A`, called at `0x1BAD6`), so a new game starts at
+08:00 the same way. While the byte is nonzero, `0x20571` skips the four-hour
+test, so the wind re-roll and the anomaly check run on every tick until the
+next midnight. This happens on a new game's first day, for the rest of any
+day in which the game was saved, on a day loaded from a save made partway
+through it, and on the day after a Lodge stay.
 
 ## Movement and speed
 
@@ -251,7 +255,15 @@ The inputs are:
 - **Navigation %** is the ship's supply-record byte `+0x09`; crew is the slot's
   current crew; minimum crew is ship-model byte `+0x05`.
 - **Load factor** is `min(150, 180 − floor(100 × load / capacity))`, from
-  supply word `+0x0A` and model capacity `+0x06`. Because the game computes
+  supply word `+0x0A` and model capacity `+0x06`. The load word is the
+  ship's cargo (water and food in tenths ÷ 10, lumber, shot and goods,
+  `0xB08A`) plus its loaded guns (slot byte `+6`) plus its crew (slot word
+  `+0`), so crew and guns slow a ship as cargo does (`0xB0DF`). The sea
+  panel (`0xD3FC`) rewrites it for every active ship each time it is drawn
+  (`0xD4E0–0xD4E3`), after every tick, so the speed always uses the current
+  load. Transfer Cargo writes it with the guns weighed by gun type instead:
+  cargo + crew + guns × `DS:0x09DE`[type] / 10 (`0xB105`, `0x24FD7`), until
+  the panel is next drawn. Because the game computes
   `−100 × load` in 16 bits (`0x370EE`), a ship loaded with more than 327 units
   gets an unrelated factor, usually the maximum of 150. The minimum is
   unsigned (`0:0x4B54`, a `jbe` compare, called at `0x37104`), so a factor
@@ -281,7 +293,8 @@ The wind table is:
 ### Worked example
 
 A Caravela Latina (sail type 5, Tacking 90, Power 75, minimum crew 10,
-capacity 120) carries 30 crew with 50% on navigation and a load of 60, under a
+capacity 120) carries 30 crew with 50% on navigation and a load of 60 (the
+30 crew plus 30 of guns and cargo), under a
 captain with Navigation Level 5 and Seamanship 60. The load factor is
 `min(150, 180 − 50) = 130`, and the navigation ratio is 100. In a north wind of
 speed 2:
@@ -502,10 +515,10 @@ If a port's top-left tile is chosen (`0x20DC2`), the target moves to the
 first of 12 tiles around the port (offsets (0, −2), (0, 2), (2, 0), (−2, 0),
 (−1, −2), (1, −2), (2, −1), (2, 1), (−1, 2), (1, 2), (−2, −1), (−2, 1),
 `0x294E0`) that is water for the fleet's 2 × 2 block and reachable in the
-loaded 72 × 72 area (`0x2957E`, `0x28FE5`); with none, it stays at the port
-
-- (−2, 1). The fleet word `+0x0C` becomes `0x6000`, the anchor is lifted and
-  bit `0x80` set (`0x36D4A–0x36DB6`).
+loaded 72 × 72 area (`0x2957E`, `0x28FE5`). Each try writes its tile to the
+target (`0x29546–0x29553`), so with none the target is left on the last one,
+the port's tile + (−2, 1). The fleet word `+0x0C` becomes `0x6000`, the
+anchor is lifted and bit `0x80` set (`0x36D4A–0x36DB6`).
 
 While bit `0x80` is set, the heading is recomputed every tick (`0x371C5`)
 with the computer fleets' routines
@@ -514,11 +527,14 @@ the route state (`0x29927`) picks a waypoint by the local 72 × 72 search,
 and `0x36EC1` steps toward it Bresenham-fashion, choosing the heading from
 the signs of the step through the table `7 0 1 / 6 8 2 / 5 4 3` at
 `DS:0xBBDE`. The heading is written to fleet `+0x1A`, so the heading dial
-follows it. When the heading and both neighbours are blocked, the local
-search is run again (`0x299CD`). When no waypoint can be found,
-auto-steering ends and the fleet stops. On exact arrival at the target
-(`0x288D6`) the game tries Port Call; if the fleet is still at sea
-afterwards, destination mode starts again. Otherwise the effective heading
+follows it. When the heading and both neighbors are blocked, the local
+search is run again (`0x299CD`); the move routine calls it whether or not
+the fleet is steering itself (`0x3751D–0x37524`). When no waypoint can be
+found, auto-steering ends and the fleet stops. On exact arrival at the
+target (`0x288D6`) the game tries Port Call; if the fleet is still at sea
+afterwards, destination mode starts again, and the heading toward the
+destination then chosen is computed at once (`0x3720A`), so the fleet
+moves along it on that same tick. Otherwise the effective heading
 is 8 while anchored (bit `0x20`) and fleet `+0x1A` the rest of the time.
 **Anchor** and
 **Sail** (`0x26661`) only toggle bit `0x20` (“We will drop the anchor here.”,
@@ -695,8 +711,8 @@ the fleet ([Charted areas and known ports](#charted-areas-and-known-ports)).
    sea.
 2. **Coast** (`0x277C0`). Every tile below desert (`0x59`) is replaced through
    the 512-byte table in `DATA1.010`. The index has one bit for each of the
-   eight neighbours that is land (tile `0x29` or higher), plus `0x100` when the
-   tile itself is sea. At the window's edge a missing neighbour counts as the
+   eight neighbors that is land (tile `0x29` or higher), plus `0x100` when the
+   tile itself is sea. At the window's edge a missing neighbor counts as the
    nearest tile inside the window. The land half of the table is all `0x41`.
    The sea half gives `0` for open sea, `0x01`–`0x08` for coasts, and
    `0x42`–`0x47` for one-tile channels, which are the rivers. A non-zero entry
@@ -712,7 +728,7 @@ the fleet ([Charted areas and known ports](#charted-areas-and-known-ports)).
    A tile gets `0x18` instead when the tile above, below, left, or right of it
    is desert. Plain land then becomes desert `0x59`, and a coast becomes a
    desert coast (`0x19`–`0x20`). The pass works in place, left to right and top
-   to bottom. The neighbour bits come from the tiles as placed, but the desert
+   to bottom. The neighbor bits come from the tiles as placed, but the desert
    test reads the tiles above and to the left after their own update. So
    desert spreads rightward and downward through connected plain land until
    it reaches an edge tile such as `0x69`–`0x72`.
@@ -720,7 +736,7 @@ the fleet ([Charted areas and known ports](#charted-areas-and-known-ports)).
 3. **Fixed tiles** (`0x284F9` loop). Large tiles `0x13` and above are
    written back exactly as stored, replacing whatever the coast pass made of
    them. Their mountains, rivers, desert edges, and any coast or sea tiles
-   drawn into them therefore ignore climate and neighbours. Large tiles `0x10`
+   drawn into them therefore ignore climate and neighbors. Large tiles `0x10`
    and `0x12` are ports and `0x11` is a village; they keep the result of the
    coast pass, except that the game draws them as plain land in the climate
    of their block row (or desert, when the tile to their left is desert):
@@ -957,13 +973,13 @@ Copenhagen to the North African coast. The new-game data has an empty bitmap
 The sea view charts when the fleet's 3 × 3 window of blocks changes
 (`0xBF04–0xBFD6` in `0xBE5A`, the same loop at `0xC0C1–0xC180` in `0xC022`;
 [The window around the fleet](#the-window-around-the-fleet)). It charts the
-fleet's cell and its eight neighbours, by the fleet's own cell rather than the
+fleet's cell and its eight neighbors, by the fleet's own cell rather than the
 clamped window: columns `(x / 24 − 1) mod 90` to `(x / 24 + 1) mod 90`,
 wrapping round the world, and rows `y / 24 − 1` to `y / 24 + 1`, skipping rows
 outside 0–44. Each cell not yet charted adds one to both counters. The
 reveal is therefore a 72 × 72-tile square snapped to the cell grid, not a
 radius. Because it runs only when the window changes, moving into a part's
-first or last block column (or block row 0 or 44) from its neighbour charts
+first or last block column (or block row 0 or 44) from its neighbor charts
 nothing new, since the clamped window stays put.
 
 The one other writer is a cartographer's **Report** (`0x33BFA`): with at least
@@ -1092,7 +1108,7 @@ frame         = (fleet number + tick) mod 2
 ```
 
 `sail` is 1 for a sailing ship and 0 for an oared one; the player's frame in a
-Storm or Fog is `tick mod 2`. The frame alternates every tick, and neighbouring
+Storm or Fog is `tick mod 2`. The frame alternates every tick, and neighboring
 fleets alternate out of step. Nation, ship type, and fleet size play no part:
 only the one ship's rig changes the picture.
 
@@ -1176,7 +1192,10 @@ it with a ship, or adjusts it:
 
 - the at-sea panel's crew-weighted average (`0xD50F`, drawn at `0xD744`);
 - the ship panel (`0x214B2`);
-- moving a ship's supply record (`0x2E2A0`);
+- moving a ship's supply record (`0x2E2A0`); Moor's Store and Commission then
+  set it to 0 in both records they swap (`0x2E005–0x2E00A`,
+  `0x2E140–0x2E145`), and Transfer Crew sets it to 0 for a ship left without
+  crew (`0x244A4`);
 - sea events, recruiting, and reassigning crew
   ([Other health changes](#other-health-changes), [Event types](#event-types)).
 
@@ -1199,17 +1218,25 @@ to the receiving ship using the receiving ship's health. If the receiving
 ship's health is 20 or more, the loss formula's result is 0 or negative:
 
 - at exactly 0 before the `+1`, one crew member is lost;
-- at −1, nobody is lost;
-- below −1, the signed result is compared as an unsigned number, and the
-  receiving ship **loses its whole crew**.
+- at −1 before the `+1`, the loss is 0 and nobody is lost;
+- below −1 before the `+1`, the loss is negative, the minimum with the crew
+  is unsigned (`0xA154`), and the receiving ship **loses its whole crew**.
+
+The division truncates toward zero, so the value before the `+1` is 0 while
+`(health − 20) × crew` is below 100, −1 from 100 to 199, and below −1 from
+200 (`0x1E1AA–0x1E1C6`).
 
 A ship that has some stock uses only its own, even if it is not enough. The
 shortfall is not taken from another ship that day.
 
 ### Running out
 
-When no active ship has any of a resource, each ship's health falls by up to 16
-for that resource, and the crew-loss rule above applies (`0x1E330`). Messages
+The donor is looked for ship by ship (`0x1E35E` for food, `0x1E434` for
+water). A ship with no stock that finds no active ship still holding some at
+its turn has its health fall by up to 16 for that resource, and the
+crew-loss rule above applies (`0x1E330`, called at `0x1E40A–0x1E416`). This
+includes a ship whose turn comes after an earlier ship in the same pass has
+used the last of the stock. Messages
 1146, 1147, and 1148 report that food, water, or both have run out on the day it
 happens. If every active ship has lost its crew, or no active ship remains,
 `0x1E6D6` shows message 442 or 577, in a style-0 window at column 18, y 128,
@@ -1320,19 +1347,24 @@ the fleet, message 419; with nothing missing, 420; otherwise message 421
 offers up to `min(lumber, floor((missing + 4) / 5))` planks, taken from the
 ships in slot order, and the value rises by 5 per plank, capped. The
 spokesman's lines open over the panel, and after each repair the values and
-bars are redrawn and the picker runs again (`0x3A13C`).
+bars are redrawn and the picker runs again (`0x3A13C`). Leaving the ship
+list recounts the fleet's strength (`0x3A164` → `0x1D40F`).
 
 ### Where a party can land
 
-The chosen tile is checked at `0x3AD49`:
+The chosen tile is checked at `0x3AD49`. It is read from the drawn sea view
+(the buffer at `DS:0x05F6`), so an unknown port or an unsighted village
+counts as the plain land or desert drawn in its place
+([The window around the fleet](#the-window-around-the-fleet)):
 
-| Tile                                | Result                              |
-| ----------------------------------- | ----------------------------------- |
-| Plain land (`0x41`, `0x49`, `0x51`) | Lands; water can be found           |
-| Desert (`0x59`)                     | Lands; water is never found         |
-| Port or supply port (`0x74`–`0x7B`) | Enters the port, as Port Call does  |
-| Village (`0x7C`–`0x7F`)             | Lands                               |
-| Any other tile below `0x74`         | Message 441, “We can't land there.” |
+| Tile                                | Result                                       |
+| ----------------------------------- | -------------------------------------------- |
+| Plain land (`0x41`, `0x49`, `0x51`) | Lands; water can be found                    |
+| Desert (`0x59`)                     | Lands; water is never found (`0x3ADA5`)      |
+| Port or supply port (`0x74`–`0x7B`) | Enters the port, as Port Call does           |
+| Village (`0x7C`–`0x7F`)             | Lands                                        |
+| Any other tile below `0x74`         | Message 441, “We can't land there.”          |
+| `0x80` or above                     | Nothing happens (`0x3AD75`)                  |
 
 The three plain-land tiles are the same terrain in different climate bands and
 behave identically. The refused tiles include the sea and coast, mountains
@@ -1483,10 +1515,12 @@ floor(3 × Luck / 20) + floor(7 × Intuition / 20) + friendship > difficulty
 ```
 
 using the protagonist's Luck and Intuition and the discovery's difficulty byte
-(`+5`). The sum is taken in 8 bits. Friendship starts at 0 on every entry to
-the village menu and rises by 5 with each **Entertain**, which costs 2 barrels
-of food. Without Entertain the score is at most 50. Failure shows “We didn't
-find anything.” (429).
+(`+5`). The sum is taken in 8 bits. Friendship is a word (`DS:0xC0B8`) that
+starts at 0 on every entry to the village menu and rises by 5 with each
+**Entertain** (`0x3A7F8`), which costs 2 barrels of food; Search adds only
+its low byte (`0x3A626`), so from the 52nd Entertain (260) the count starts
+again from a low value. Without Entertain the score is at most 50. Failure
+shows “We didn't find anything.” (429).
 
 A found Monster (type 5, tested at `0x3A639`) is not announced. Instead the
 game shows “We're being attacked by a %s!” (message 430), filled with the type
@@ -1556,9 +1590,12 @@ flag `0x80`, in which case it is treated as open land.
 **Entertain** (`0x3A794`) asks message 433 and takes 2 barrels from the first
 active ship holding at least that much, then reports message 434 with the new
 friendship, or 435. **Plunder** (`0x3A866`) asks message 436, takes
-`(random(5) + 2) × 10` barrels (message 437), loads them through
-`0x1E5F:0x17C2`, and on `random(4) = 0` reports the counterattack (438)
-before the crew loss. A find is followed by the discovery's card
+`(random(5) + 2) × 10` barrels (message 437), and on `random(4) = 0`
+reports the counterattack (438) before the crew loss. After Charm, Luck and
+friendship, `0x3A831` puts the food in the unloading area of the **Transfer
+Cargo** screen (`0x3A941` → `0x253B2`, mode 1), as for battle spoils
+([Cargo](naval-battle.md#cargo)): the player shares it out among the ships
+and may leave some behind. A find is followed by the discovery's card
 (`0x3A37D`): its `COLONY.DAT` picture (record byte `+0x19`), name, type
 (message 1383; type names at `DS:0x0AC2`) and grade, `MENU.DAT` entry 34's
 letter for `difficulty / 25` (message 1384), and its description, with
@@ -1584,6 +1621,16 @@ party still ashore (`DS:0x1189` bits `0x18`). Time passes normally, but daily
 Choosing Go Ashore again returns to the same place without moving the fleet.
 The ashore bits are cleared whenever a landing menu opens, so leaving by
 **Sail** clears them.
+
+The landing place is kept as the discovery at the chosen tile, `DS:0x7F56`
+(save-slot offset `0x712E`), so it survives Save and Load: the pick writes
+the discovery found there or `0xFF` (`0x3AC9E`), and declining the landing
+sets `0xFF` (`0x3AABD`). The return skips the tile check (`0x3ABCB`) and
+picks the menu from that byte. The discovery card's entry point `0x3A497`
+also writes it (its other caller is the Pub's list, `0x2C7C9`), so a card
+opened from the Info menu's Discovery list (`0x22444`) while a party waits
+ashore replaces it, and the next Go Ashore opens the village menu of that
+discovery.
 
 ## Items at sea
 
@@ -1709,18 +1756,28 @@ When no anomaly is active, the four-hourly re-roll calls `0x1ECD8`:
 | No Wind | `random(6) ≥ S`                              | (6 − S) / 6                    |
 | Fog     | `random(10) = 0`, then `random(6) ≥ S`       | (6 − S) / 60                   |
 
-Low wind makes every anomaly more likely. When an anomaly begins
-(`0x1EBDB`), the better of the First Mate and the Chief Navigator by Intuition may
-warn about it: the warning appears when `random(100) ≤ Intuition`. The warning
+Low wind makes every anomaly more likely. The re-roll tests the anomaly
+bits again after an active anomaly's effect step, so when that step ends the
+anomaly, this check runs in the same pass with the wind the anomaly held:
+speed 7 after a Storm, 0 after No Wind (`0x1F319–0x1F32F`). A new anomaly
+can therefore begin at the check where the last one ended.
+
+When an anomaly begins (`0x1EBDB`), the better of the First Mate and the
+Chief Navigator by Intuition may warn about it, a tie going to the Chief
+Navigator; with several mates on a duty, the last of each on the roster is
+compared (`0x1EB68–0x1EBD3`, the compare at `0x1EBC5–0x1EBD1`). The warning
+appears when `random(100) ≤ Intuition`. The warning
 messages are 340 (Storm), 344 (No Wind), and 348 (Fog), plus 2 when that mate's
 Knowledge is below 70 and plus 1 for a rough-spoken mate (personality bit
 `0x08`).
 
 ### Duration and effects
 
-An anomaly takes effect at the next four-hourly check, which announces it with
+An anomaly takes effect at the next check, which announces it with
 message 352 (Storm), 354 (No Wind), or 356 (Fog), and then applies its effect
-every four hours (`0x1F1B9`). It cannot end on the day it starts.
+at every check (`0x1F1B9`): every four hours, or every tick on a day that
+checks every tick ([Daily variation](#daily-variation)). It cannot end on
+the day it starts.
 
 **Storm** (`0x1EE10`). For each active ship:
 
@@ -1779,7 +1836,11 @@ quarter of the model's (`0x1EE5A–0x1EF12`). A wrecked ship is reported with
 message 358 (359) and, for a named captain, 809 in the same window; the
 named captain is put back on the roster as an unassigned mate, while a
 generic captain leaves the game with the ship (`0x1EA8F`: roster entry
-cleared, sailor `+0x25` = `0xFF`, status bit `0x20` cleared). No Wind holds
+cleared, sailor `+0x25` = `0xFF`, status bit `0x20` cleared). After the
+ship loop the fleet's strength (fleet byte `+0x28`) is recounted from the
+new durabilities (`0x1F072` → `0x1D40F`;
+[Refilling ships](fleets.md#refilling-ships)), unless the flagship sank or a
+party is ashore. No Wind holds
 the wind speed at 0 after its end test, so the wind rises only at the next
 check (`0x1F15F`).
 
@@ -1813,7 +1874,7 @@ words at save-slot offset `0x036E` (`DS:0x1196`), their types at `0x0396`
 starts with the ten events stored in `DATA1.015` at the same offsets.
 
 Every tick at sea, `0x36AD9` compares the fleet's position with the ten active
-tiles. The fleet must stand exactly on the tile; neighbouring tiles do not
+tiles. The fleet must stand exactly on the tile; neighboring tiles do not
 count. When it does, the event runs, and its entry is replaced by record
 `queue position` of `raw/MONSTER.DAT`, a 5-byte record of x word, y word, and
 type (`0x36B59–0x36BAC`); the queue position then advances. The file holds 30
@@ -1845,7 +1906,9 @@ type's two lines, `MESSAGE.DAT` entries `510 + 2 × type` and the next one.
 events do nothing, and show no message, when every active ship is captained by
 the protagonist. The Vanishing ship clears the ship's active status bit
 (`0x10`) and its captain field rather than deleting the ship record, and
-sets the captain's duty to 6, an unassigned mate (`0x367A9–0x367BB`).
+sets the captain's duty to 6, an unassigned mate (`0x367A9–0x367BB`). The
+Whales event recounts the fleet's strength after the halving
+(`0x36971–0x36975` → `0x1D40F`).
 
 The active entry is cleared and refilled from `MONSTER.DAT` whether or not
 the event applied (`0x36B36–0x36BAC`; queue position byte `DS:0x11C8`), and
@@ -1973,7 +2036,11 @@ None remain.
   the days-at-sea counter.
 - `MAIN.EXE 0x1F282`, `0x287D2`, `0x1B88E`, `0x1CA0E`: wind re-roll, region
   lookup, and season tables.
+- `MAIN.EXE 0x20571`, `0x1BF64`, `0x1B27C`, `0x1B97A`, `0x1E95E–0x1E96A`;
+  `DATA1.015` offset `0x09`: the days that check the weather every tick.
 - `MAIN.EXE 0x36FFB–0x371C2`, `0x3723A`, `0x374E0`: fleet speed and movement.
+- `MAIN.EXE 0xB08A`, `0xB0DF`, `0xB105`, `0xD4E0–0xD4E3`, `0x24FD7`: the load
+  word.
 - `MAIN.EXE 0x36AD9–0x36CA2`, `0x36A85`, `0x183EC`, `0xD651–0xD674`, `0x205CA`:
   lookout range, candidates, and the one-roll-per-tick scan.
 - `MAIN.EXE 0x1BA38`, `0x37661–0x376E7`, `0x26C63`, `DS:0xAFD0`: sea-view
@@ -1994,17 +2061,18 @@ None remain.
   and fading.
 - `MAIN.EXE 0xC022`, `0xC1F6–0xC472`, `0x7A8C`, `0xD835`, `DS:0x8F12`: fleet
   sprites.
-- `MAIN.EXE 0x1E764`, `0x1E1CE`, `0x1E280`, `0x1E18E`, `0x1E3A3`: food, water,
-  health, and supply sharing.
+- `MAIN.EXE 0x1E764`, `0x1E1CE`, `0x1E280`, `0x1E18E`, `0x1E3A3`, `0x1E35E`,
+  `0x1E434`, `0x1E330`: food, water, health, and supply sharing.
 - `MAIN.EXE 0x1E228–0x1E26C`, `0x1E1F7`, `0x1E2A9`, `0x598C`, `0xD50F`,
   `0xD744`, `0x214B2`, `0x2E2A0`: health threshold, fleet-wide rations, and the
   readers of health.
 - `MAIN.EXE 0x2D593`: departure check.
 - `MAIN.EXE 0x3ABC3`, `0x3AD49`, `0x3AA55`, `0x3AAC5`, `0x3A244`, `0x3A183`,
-  `0x3A5BD`, `0x3A4EA`, `0x3A866`, `0x3AB40`: going ashore.
+  `0x3A5BD`, `0x3A4EA`, `0x3A866`, `0x3A831`, `0x3AB40`, `0x3A497`,
+  `DS:0x7F56`, `DS:0xC0B8`: going ashore.
 - `MAIN.EXE 0x1E508`, `0x1E5EC`: rats and scurvy.
-- `MAIN.EXE 0x1ECD8`, `0x1EAD2`, `0x1F1B9`, `0x1EE10`, `0x1F0EB`, `0x1F168`:
-  anomalies.
+- `MAIN.EXE 0x1ECD8`, `0x1EAD2`, `0x1F1B9`, `0x1EE10`, `0x1F0EB`, `0x1F168`,
+  `0x1F319–0x1F32F`, `0x1EBC5–0x1EBD1`, `0x1F072`: anomalies.
 - `MAIN.EXE 0x36AD9–0x36BAC`, `0x369A3`, `0x36708–0x369A2`: sea events.
 - `raw/WINDCUR.DAT`: wind, current, and anomaly regions.
 - `raw/MONSTER.DAT` and `DATA1.015` offsets `0x036E–0x03A0`: sea-event tiles.
