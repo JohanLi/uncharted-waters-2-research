@@ -105,8 +105,12 @@ waitress record.
 
 Guild Profit is stored as a little-endian word at nation record `+0x00`. The
 monthly routine at `MAIN.EXE` 0x1CBE6–0x1CD7E rebuilds the same Economy and
-Industry totals used by the Palace, applies the regional activation rules, and
-writes the sum of the resulting regional ratings to this field.
+Industry totals used by the Palace (Economy counted twice for a port with
+the colony flag, `0x1CC45–0x1CC50`), applies the regional activation rules
+to the other seven regions, and writes the sum of the resulting regional
+ratings to this field. Europe's rating is added without its Industry test
+(`0x1CC8D–0x1CC9F`). This makes no difference while a nation holds its
+capital, whose Industry, 720–810 in the new-game data, alone exceeds 300.
 
 It does this for the six nations only (`0x1CD5B`). The pirates' record 6 gets
 the average of the six, `floor(sum / 6)` (`0x1CD63–0x1CD77`). Ports whose
@@ -174,8 +178,9 @@ touches it, through three helpers:
 - `0x1E849`, which resets a controller that has dropped below 75% to 6, masks
   with `0xF6` and so clears `0x08` too, with no price change.
 
-While set, the bit doubles the port's Economy in the Palace totals and, through
-the same totals, in the monthly Guild Profit.
+While set, the bit doubles the port's Economy in the Palace totals and in the
+monthly Guild Profit, which builds its totals the same way
+(`0x1CC45–0x1CC50`).
 
 The setting path needs Support and the cached controller to disagree at
 midnight. The player's investment never causes that: its handler refreshes

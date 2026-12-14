@@ -557,8 +557,9 @@ Arrival (`0x1F3E3`) sets `+0x29 |= 0x30`, places the fleet on its port
 (objectives 0, 1, 2 and 9), clears the docked bit again for objective 3, sets
 the delay to `8 + random(8)` and runs the handler at once. It has two
 callers, the off-screen step (`0x1F6C0`) and the in-area step (`0x20343`),
-and both call it only for objectives 0–3 and 9 (`0x1F6AD–0x1F6BD`,
-`0x2032E–0x2033E`). Its jump table also has an entry that would place a fleet
+and both call it only for objectives 0–3 and 9, or a value above 10
+(`0x1F6AD–0x1F6BD`, `0x2032E–0x2033E`), for which arrival skips its jump
+table and places nothing (`0x1F3EF`). Its jump table also has an entry that would place a fleet
 on its target's fleet for objectives 5–8 and 10 (`0x1F422`), but no caller
 reaches it ([Guarding a fleet](#guarding-a-fleet)).
 
@@ -662,8 +663,12 @@ ignores it. It ends only when:
 
 - the target captain loses his fleet or his in-use flag (`0x1F9BF`);
 - the guard reaction gives the fleet a pursuit;
-- the steering check sends home a fleet that stands on its target with no
-  route left (`0x1F36B`); or
+- the steering check sends home a fleet that stands on its target with route
+  bit `0x40` set, but only when the route state, run a second time that day
+  after the daily update's own call (`0x1FF17`), returns 0
+  (`0x1F34C–0x1F36B`). Off screen the route state always returns 1
+  (`0x299A6–0x299C4`; the route builder's only exit is `0x28A58`), so this
+  needs the fleet inside the loaded area while the player is in port; or
 - a story script retargets the fleet.
 
 For as long as it lasts, the fleet is undocked and counts for the
@@ -775,18 +780,48 @@ without a battle screen:
    fleets' strength ratings from before the exchange. Damage is taken from the
    last ship slot backwards: a ship whose durability is no more than what
    remains sinks and the rest carries over; otherwise the ship loses the
-   remainder (`0x1FB3E–0x1FBCD`, `0x1FBF2–0x1FC29`).
-6. For each target ship sunk, the attacker takes a fifth of the target's cargo
-   (to at most 1,000) and a fifth of its treasury (to at most 60,000), and
-   adopts the target's cargo type (`0x1FB74–0x1FBC1`).
-7. Both strength ratings are recalculated (`0x1D40F`). A fleet left with no
-   durability loses its commander and is marked inactive
-   ([Fleet regeneration](../fleets.md#fleet-regeneration); `0x1F9D0`), and
-   if the target is destroyed the attacker is sent home (`0x1FBE3`).
-8. The attacking nation's Relation toward the target's nation falls by 2 or 3
-   (to no less than 0), and a national target copies that value back; a
-   pirate attacker instead lowers the target nation's Relation with the
-   pirates by 2 or 3 (`0x1FC41–0x1FCE6`).
+   remainder (`0x1FB3E–0x1FBCD`, `0x1FBF2–0x1FC29`). A sunk ship only loses
+   status bit `0x10` (`0x1FB70`, `0x1FC1F`); its durability byte and the rest
+   of its slot stay as they were.
+6. For each target ship sunk, a fifth of the target's cargo (`+0x22`, divided
+   as a signed word) and a fifth of its treasury (`+0x24`, unsigned) are
+   subtracted from the target in full, so a second ship sunk in the same
+   exchange takes a fifth of what is left. The attacker gains
+   `min(1,000 − own cargo, share)` and `min(60,000 − own treasury, share)`, so
+   whatever its caps leave out is lost, and it adopts the target's cargo type
+   (`0x1FB74–0x1FBC1`).
+7. The target is handled first: its damage is applied, its strength is
+   recalculated (`0x1D40F`), and if it is left with no durability it loses
+   its commander and is marked inactive
+   ([Fleet regeneration](../fleets.md#fleet-regeneration); `0x1F9D0`) and the
+   attacker is sent home (`0x1FBDD–0x1FBED`). Only then does the attacker
+   take its own damage, have its strength recalculated, and, with no
+   durability left, lose its commander (`0x1FBF2–0x1FC3E`).
+8. Relations then fall by 2 or 3 (to no less than 0), between two nations
+   that the routine does not take from the attacker (`0x1FC41–0x1FCE6`). The
+   first is the byte `DS:0xC1F8`. Its only writer is the port handler, which
+   stores the number of the fleet it is running for divided by 10, for
+   objectives 0–2 and 9 (`0x39C59–0x39C62`), so it names the nation of
+   whichever fleet last ran its port handler, often a docked fleet updated
+   earlier and not necessarily of the attacker's nation. It starts at 0,
+   Portugal, when the program clears its uninitialized data
+   (`0x89C7–0x89D1`), and nothing resets it. The second is the target
+   captain's fleet byte divided by 10, read after the losses of step 7. When
+   the first nation is a national one (below 6), its Relation toward the
+   second falls by 2 or 3 and a national second nation copies that value
+   back; when it is the pirates, the second nation's Relation with the
+   pirates falls by 2 or 3 instead.
+
+   When the target fleet has been destroyed, its captain's fleet byte is
+   already `0xFF` (`0x1F9D0`), so the second nation reads as 25. No value is
+   copied back, and when the first nation is a national one the subtraction
+   lands on byte `+0x0B + 25` of its 32-byte record, which is byte `+0x04` of
+   the next record: the next nation's merchant-fleet destination
+   ([Monthly Guild refresh](../sphere-of-influence.md#monthly-guild-refresh)),
+   or for Holland the pirates' one, loses 2 or 3 (to no less than 0;
+   `0xFF`, none, becomes `0xFD` or `0xFC`). This is a bug in the original: a
+   destroyed fleet moves another nation's merchant destination instead of
+   lowering a Relation.
 
 Strength is `floor((total durability + 4) / 5)`, so one exchange removes about
 a fiftieth of the other fleet's total durability. With the escape roll, the

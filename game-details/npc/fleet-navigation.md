@@ -269,15 +269,35 @@ sea area around the player:
   toward `+0x08/+0x0A` (Bresenham style, stepping one tile on the major axis
   and 0 or 1 on the minor; heading 8, stop, when already there), and `0x200D0`
   moves it with the terrain test `0x36E6C` on the 2 × 2 block. When the
-  heading and both neighbouring headings are blocked, the local search is run
+  heading and both neighboring headings are blocked, the local search is run
   again toward the same waypoint (`0x299CD`, `0x203F6`). Heading 8 sets fleet
-  flag `0x20` and skips the move (`0x2038E`).
+  flag `0x20` and skips the move (`0x2038E`). A fleet on objective 0–3 or 9
+  that stands on its target runs arrival (`0x20343`) and still takes its
+  heading and step in the same tick (`0x20346` → `0x20380`).
 - **Outside the area**, the daily update (`0x1FE94`) runs the route state
   (`0x29927`), resolves the target (`0x1F340`), and calls `0x1F456`, which
   does not step at all: it places the fleet directly on the target. Only when
-  that point lies inside the loaded area does it put the fleet on the area's
-  border instead, scanning along the edge for a clear 2 × 2 spot
-  (`0x1F4CF–0x1F6AB`).
+  that point lies inside the loaded area does it clip it to the area's border
+  along the line from the fleet instead (`0x1F4CF–0x1F6AB`):
+  - For a fleet left or right of the area, the point is clipped first to
+    column 0 or 70 of the area. If the 2 × 2 spot there is not clear, the
+    column is scanned from row 0 down for the first clear spot, ending on row
+    71 if there is none.
+  - From the point reached, a point above or below the area is then clipped
+    to row 0 or 70 the same way, and if that spot is not clear the row is
+    scanned from column 0 rightward, ending on column 71 on the top row. The
+    bottom-row scan's bound compares origin X + 71 with the row's Y instead
+    of the scanned column (`0x1F68E`), so it is skipped, leaving the fleet on
+    column 0, when origin X + 71 is no greater than that Y, and otherwise
+    runs with no bound until it finds a clear spot.
+  - A fleet already inside the area stays where it is (`0x1F642` →
+    `0x1F5E7`).
+
+  Each clip adds `trunc(product / difference)` to the coordinate it starts
+  from, where the product is a 16-bit `imul` of which only the low word,
+  sign-extended, is divided (`cdq`, `idiv`; `0x1F4E2–0x1F4EB`,
+  `0x1F544–0x1F54D`, `0x1F5A6–0x1F5B1`, `0x1F65D–0x1F668`), so for a fleet
+  a few hundred tiles away the crossing point is a wrapped value.
 
 ### The local search
 
@@ -361,30 +381,38 @@ outside it; being off screen alone is not enough.
 Inside the area, computer fleets move with `0x200D0` at a speed from
 `0x1FF3A`. For each active ship it takes the wind table by the ship's sail
 type and the angle between the wind and the heading, times Power and wind
-speed over 150 (as a byte); adds the commodore's Navigation Level bonus
-(capped at 30) and scales by his Seamanship over 75 (capped at 40); and
-against the wind (rows 3–5) multiplies by Tacking over 100. The fleet takes
-the slowest ship, at least 2; then the current adds up to its speed when it
-runs within 45° of the heading and subtracts up to its speed (keeping at
-least 1) when it runs 135° or more against it. A fleet with no oared ship
-makes 0 in a calm. There are no crew, navigation or load factors, and the
-current never moves a computer fleet directly. The step itself adds only
-heading × speed to the accumulators; leaving the 72 × 72 area moves one tile
-further and skips the land test, and a blocked step waits only when the tile
-one heading step away is open (`0x200D0`). The heading and both neighbours
-blocked re-plans (`0x203F6`).
+speed over 150 (as a byte), `f`; adds the commodore's Navigation Level bonus,
+capping the 16-bit sum `f + trunc(f × level / 10)` at 30 before it is cut to
+a byte (`0x2000B–0x20024`), and scales by his Seamanship over 75 (capped at
+40); and against the wind (rows 3–5) multiplies by Tacking over 100. The
+fleet takes the slowest ship, at least 2; then the current adds up to its
+speed when it runs within 45° of the heading and subtracts up to its speed
+(keeping at least 1) when it runs 135° or more against it. A fleet with no
+oared ship makes 0 in a calm. There are no crew, navigation or load factors,
+and the current never moves a computer fleet directly. The step itself adds
+only heading × speed to the accumulators. A step whose new column leaves the
+72 × 72 area moves one tile further along X and puts the row back; one where
+only the new row leaves it puts the column back and moves one tile further
+along Y; either skips the land test (`0x20162–0x201B7`). A blocked step waits
+only when the tile one heading step away is open (`0x200D0`). The heading and
+both neighbors blocked re-plans (`0x203F6`).
 
 Off screen, the daily update (`0x1FE94`) runs the pursuit refresh, the
 give-up and reaction step, the encounter check and the port handler, then the
 route state; `0x1F456` puts the fleet straight on the resolved target (the
 waypoint, the exact target, or the cached node), so it jumps one point a day.
 A target inside the loaded area is clipped to the area's border along the line
-from the fleet, then moved to the first water tile scanned along that border
-column or row (`0x1F4CF–0x1F6AB`). A fleet whose route word has bit `0x40`,
-standing on its target with no route, is sent home unless it is a story fleet
-(`0x1F36B`). Fleet t is updated once a day, when the clock passes tick t
-(`0x205AF–0x205B5`); in port that happens for every tick a building visit
-passes, and the player's own fleet, being docked, is never met there.
+from the fleet (`0x1F4CF–0x1F6AB`): the column clip is tested and scanned
+first, then the row clip from the point reached, and a fleet already inside
+the area stays where it is; the details are under
+[Local terrain waypoint layer](#local-terrain-waypoint-layer). A fleet whose
+route word has bit `0x40` and that stands on its target is sent home, unless
+it is a story fleet (`0x1F36B`), only when the route state, run a second time
+after the daily update's own call, returns 0 (`0x1F34C–0x1F369`). Off screen
+it always returns 1 (`0x299A6–0x299C4`), so the exit is taken only by a fleet
+inside the area while the player is in port. Fleet t is updated once a day,
+when the clock passes tick t (`0x205AF–0x205B5`); in port that happens for
+every tick a building visit passes, and the player's own fleet, being docked, is never met there.
 
 ## Coordinate seam
 

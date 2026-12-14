@@ -267,9 +267,11 @@ from its nation's tier 2 choices. A fleet gets fewer only when the allowance
 runs out: for the first defeated fleet of a class below a Guild Profit of 250
 (merchant) or 375 (convoy), and for a second one defeated in the same month
 below 750 or 1,125. The commander step below runs straight after and
-relaunches a fleet with as few as 4 or 5 ships, and a relaunched fleet is
-active and gets no more; one that is not relaunched keeps its ships and has
-its empty slots filled the next month. The tables hold 15 of
+offers a commander to every inactive fleet with a ship in its first slot,
+which a refill fills first, so a fleet is relaunched with whatever the
+allowance left it, as few as one ship; a relaunched fleet is active and gets
+no more. One that is not relaunched keeps its ships and has its empty slots
+filled the next month. The tables hold 15 of
 the 25 models. At tier 2 they hold six: Nao, Carrack, Galleon, Xebec, Buss,
 and Venetian Galeass. The Hansa Cog, Pinnace, Sloop, and La Reale are offered
 only at tiers 0 and 1 and are in no fleet of the new-game data; the Caravela
@@ -283,9 +285,14 @@ Pedrero).
 
 ### New commanders
 
-Next, `0x1DAF4` checks every inactive fleet. One with at least
-`4 + random(2)` active ships, 4 or 5, is offered a commander by `0x1D99A`,
-which flips a coin (`random(2)`):
+Next, `0x1DAF4` checks every inactive fleet except the protagonist fleets
+(IDs ending in 0). It counts occupied ship slots for a comparison with
+`4 + random(2)`, but its loop reads the first slot on each of its ten passes
+and never moves on (`0x1DB29–0x1DB3C`), so the count is 10 when
+slot 0 holds a ship and 0 when it does not (`0x1DB41–0x1DB4F`). Every
+inactive fleet with a ship in its first slot is therefore offered a commander,
+however few ships it holds. The commander routine `0x1D99A` flips a coin
+(`random(2)`):
 
 | Fleets       | Heads: reuse an existing sailor                                                                                                            | Tails: create a new one                                                       |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -383,38 +390,43 @@ portrait, so his defeat frees the record again.
 
 ### The smallest relaunched fleet
 
-A relaunch needs at least `4 + random(2)` active ships (`0x1DB41–0x1DB4F`),
-so no fleet is relaunched with fewer than 4, and one holding exactly 4 is
-relaunched only in a month when that roll is 4 and the commander step finds a
-sailor. An inactive merchant fleet or convoy ends a refill with
-`min(10, ships held + allowance left)` ships, which leaves a fleet with
-exactly 4 in two ways:
+The relaunch test sees only the first slot (`0x1DB29–0x1DB4F`), so a fleet
+is relaunched with as many ships as it holds when the commander step finds a
+sailor, from one to ten. A defeated fleet holds no ships, and a refill fills
+it from slot 0 (`0x1D4BC–0x1D51E`), so any refill that gives it a ship
+qualifies it. An inactive merchant fleet or convoy ends a refill with
+`min(10, ships held + allowance left)` ships, and it is left a single ship
+when one is all the allowance has left for it:
 
-- **A leftover of 4.** An earlier defeated fleet of the class takes ten and
-  leaves four of an allowance of 14: a Portuguese Guild Profit of 450–499 for
-  merchant fleets (tier 0) or 675–749 for convoys (tier 1). A third merchant
-  fleet is left four at 950–999 (tier 1) and a fourth at 1,450–1,499 (tier
-  2).
-- **Carry-over.** A refilled fleet that gets no commander keeps its ships and
-  the next month takes only its empty slots. With an allowance of 7, the
-  first of two defeated convoys holds 7, then takes 3, and leaves 4 for the
-  second.
+- **Merchant fleets.** An allowance of 11, 21, or 31, after one, two, or
+  three earlier defeated fleets of the class have taken ten each: a
+  Portuguese Guild Profit of 300–349 (tier 0), 800–849 (tier 1), or
+  1,300–1,349 (tier 2).
+- **Convoys.** An allowance of 11 after the first convoy has taken ten: a
+  Portuguese Guild Profit of 450–524 (tier 0 below 500).
+
+An earlier active fleet of the class whose first slot is empty takes one ship
+of the allowance as well ([Refilling ships](#refilling-ships)). A refilled
+fleet that gets no commander keeps its ships and the next month takes only
+its empty slots, so it is relaunched larger.
 
 Portugal's Guild Profit cannot fall below what Lisbon alone gives,
 `floor(780 / 4)` = 195: a capital cannot be invested in and a port's Economy
 never falls ([Capital limitation](sphere-of-influence.md#capital-limitation),
 [Market command dialogue](buildings.md#market-command-dialogue)). There the
-allowances are 8 merchant and 7 convoy ships at tier 0, so the carry-over
-case applies to convoys at the lowest tier. Each tier 0 ship is a Light
+allowances are 8 merchant and 7 convoy ships at tier 0, so the first
+defeated fleet of a class gets 8 or 7 ships and a second one defeated in the
+same month waits for a later month. Each tier 0 ship is a Light
 Galley with chance 2/3 for a Turkish convoy and 1/3 for a Portuguese,
 Spanish, Italian, or pirate one; a Tallette with 2/3 for an Italian merchant
 fleet; a Caravela Latina with 2/3 for a Turkish or English one; and a Hansa
 Cog with 1/3 for a Dutch one. The weakest fleets a refill can produce are
-therefore four of one of these models. A voyaging fleet is always refilled
+therefore a single one of these models. A voyaging fleet is always refilled
 to ten ships.
 
-An active fleet can hold fewer than 4: it keeps the gaps its losses leave
-until it is defeated ([Refilling ships](#refilling-ships)).
+An active fleet can also shrink: it keeps the gaps its losses leave until it
+is defeated, apart from an empty first slot, which a refill fills
+([Refilling ships](#refilling-ships)).
 
 ### New generic sailors
 
@@ -479,11 +491,16 @@ already moved on, while the attribute rises go to sailor 60.
 `0x1DE71` then gives rival fleets one ship a month. It recomputes the
 player's fleet strength first. Sailors 0–5 qualify when their fleet `+0x24`
 is below 70; other sailors need personality bit `0x04`, the in-use bit,
-duty 1, and a fleet below 70 that is not a national merchant fleet. A fleet
-already as strong as the player's continues only on `random(3)` = 0. The
-class is the sailor ID for 0–2, 0 for 3–4, 3 for 5, and otherwise 2 for
-positions 7–9, else 1. The ship goes into the first empty slot, or replaces
-the occupied slot with the lowest ship-instance number, and is template
+duty 1, and a fleet below 70 that is not a national merchant fleet. The
+qualifying fleet's own strength is recomputed next (`0x1DF02` → `0x1D40F`),
+and a fleet at least as strong as the player's is skipped only when
+`random(3)` is 0 (`0x1DF0F–0x1DF20`), so it still gains a ship two months in
+three. The class is the sailor ID for 0–2, 0 for 3–4, 3 for 5, and otherwise
+2 for positions 7–9, else 1. The ship goes into the first empty slot, or
+replaces the occupied slot with the lowest ship-instance number, a search
+that starts from `0xFF` and takes only a lower number; if no slot qualifies,
+the routine returns at once and skips the remaining sailors (`0x1DFA6`). The
+ship is template
 `0x31 + nibble` of `DS:0xA886[class]` (`05 BC 15 02`), the low nibble for
 ranks 0–4 and the high one for ranks 5–9: Frigate or Carrack, La Reale or
 Venetian Galeass, Frigate or Galleon, Xebec or Carrack. It is filled as a
