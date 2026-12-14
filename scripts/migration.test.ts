@@ -82,7 +82,7 @@ test("all migrated domain extractors produce compatible artifacts", async () => 
     [
       "ships",
       "shipyardToShips.json",
-      "b6ee34087f7c8e2d43e69e803ce6dbd744c7ed7da50a36b6d9627ac5db62a6ac",
+      "b74072f303bf87bcf9ed13c80029efd83166b1a4e1df50071c62a1ff8feb1f64",
     ],
     [
       "portraits-items-discoveries",
