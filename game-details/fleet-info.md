@@ -102,13 +102,29 @@ bytes `+0x09` and word `+0x0A`, and the captain is the sailor in supply byte
 the capacity, and the captain is the fleet's commodore. Navigation Level is
 sailor byte `+0x1C` and Seamanship is sailor byte `+0x15`.
 
+Three steps keep only 16 bits. `100 × load` is cut to a signed 16-bit value
+before the division by capacity (`0x22870–0x22877`), and the `min(180, …)`
+compares unsigned (`0:0x4B54`), so a load of 328–655 gives a negative quotient
+that counts as 180 and a load factor of 0. Another fleet's load is half its
+capacity, so in a computer fleet every Galleon, Venetian Galeass, Barge,
+Tekkousen, and Full-rigged Ship scores 0 and is taken as the slowest. The
+product `navigation ratio × wind × power` is likewise kept to its low 16 bits
+and divided by 100 as a signed number (`0x22893–0x2289C`), and that quotient
+times the load factor is divided by 100 from its low 16 bits
+(`0x2289E–0x228A4`): 100 × 10 × 75 = 75,000 becomes 9,464.
+
 This is only the panel's estimate. The speed that actually moves the fleet is
 computed by a separate routine that indexes the wind table by the model's
 sail type, includes the wind speed, and applies Tacking against the wind; see
 [At sea](at-sea.md#fleet-speed). Because the panel indexes the table by ship
 type (0–24), types above 7 read values from later rows or beyond the table, so
 the ship whose Tacking and Power are shown can differ from the fleet's
-actually slowest ship.
+actually slowest ship. The index `8 × |D − H| + type` (`0x226BD–0x226E1`,
+read at `0x22848`) goes up to 88, since a stopped fleet's heading is 8, and
+everything from 64 on is past the 64-byte table: it passes 63 when
+`|D − H|` is 7 with a type of 8 or more, 6 with 16 or more, 5 with type 24,
+or 8 with any type. Bytes 64–88 read 0, 1, 1, 1, 0, 255, 255, 255, 255,
+255, 0, 1, 1, 1, 0, 255, 66, 0, 72, 0, 81, 0, 88, 0, 95.
 
 For **Battles**, the routine at `MAIN.EXE 0x227D5–0x2283B` adds a contribution
 from each active ship. It counts only the ship's combat crew: the crew left
@@ -136,9 +152,10 @@ contributes twice its value for each ship.
 Khayr ad-Din's starting fleet has **five Venetian Galeasses** and **two
 Flemish Galleons**. The Galeasses have 320 crew, 90 current durability,
 Tacking 70, Power 70, and 50 loaded guns each. The Galleons have 180 crew,
-80 current durability, Tacking 75, Power 80, and 30 loaded guns each. The
-Galeasses are never slower than the Galleons, and the flagship is a Galeass,
-so the panel shows **Tacking 70** and **Power 70**. The lowest current durability is **80**. The fleet totals
+80 current durability, Tacking 75, Power 80, and 30 loaded guns each. Each
+Galeass's half-capacity load of 475 gives a load factor of 0, so every
+Galeass scores 0, and the first of them, the flagship, keeps the place: the
+panel shows **Tacking 70** and **Power 70**. The lowest current durability is **80**. The fleet totals
 **1,960 Crew** and **310 Guns**. Khayr's Navigation and Battle Levels are
 **18** and **32**.
 
@@ -174,7 +191,7 @@ Load  = trunc(100 × (crew + guns + cargo load) / model capacity)
 Spd   = trunc((S + 1) / 2)
 ```
 
-The cargo load is the remake's ship load (`0:0xB08A`: water and food in
+The cargo load is the ship's load (`0:0xB08A`: water and food in
 tenths, lumber, shot and goods); the capacity is the model's (stats word
 `+6`). `S` comes from `FC4:0xC0DC`, the at-sea speed formula with no wind or
 heading: `f = floor(power × T × 4 / 150)` with `T` the wind table
@@ -366,22 +383,43 @@ panel (`0x25A12`): a window at column 22, y 144, 24 columns by
 y `160 + 16i`. For each position in turn `0x25A63` fills the panel: with
 `ESC C0 ESC B7` (`DS:0xAEC6`), at column 28, each ship chosen so far as
 “%-10s” (`DS:0xAECD`), the rest blank (`DS:0xAED3`). Then “Which ship will be
-the ship #%d?” (218, numbered from 0) opens at (160, 64), 240 × 72, style 0,
-its text from y 88 (`0:0x44C6(0x58)`, `0x25D60`), over the ship list of the
+the ship #%d?” (218, numbered from 0, `0x25D68`) opens at (160, 64),
+240 × 72, style 0, its text from y 88 (`0:0x44C6(0x58)`, `0x25D60`), over the ship list of the
 ships not yet placed (`0x25D7D`); the question is restored after each pick.
 Esc takes back the last choice, or with none made ends the choosing. The
 panel is filled once more (`0x25DCF`) and “Is this OK?” (219), or “Is it OK
 to cancel rearranging?” (1414) when nothing was placed, opens in the same
 window; both windows are restored after the answer (`0x25E21`, `0x25E26`).
-No starts again and Yes applies the order (`0x25C87`).
+No starts again and Yes applies the order (`0x25C87`), swapping the 9-byte
+slot and the 30-byte supply record of two ships at a time (`0x25B55`). It
+ends with a compaction pass (`0x25BD4`): each of slots 0–8 whose status is
+not `0x10` (an active ship) takes the next active ship after it by the same
+swap, and each reserve slot 10–38 that is neither active nor pending
+(`0x20`) likewise takes the next active one, so the active ships close up
+any gaps.
 
 **Scrap** (`0x24B12`) picks ships in the crew list; a ship already scrapped
 cannot be picked (`0x24A0D`). The flagship is refused with 233; another is
-confirmed with 234 and loses its captain (`0:0x5B3F`), staying in the list
-as “Scrapped”. The questions open in `0x249D6`'s window, (128, 160),
-36 columns by 128, style 1, and after each the list is drawn again
-(`0x24B4C`). Leaving removes every active ship without a captain. With one
-ship it says 217 in the same window.
+confirmed with 234, and Yes runs the ship-removal routine at once
+(`0x24A84` → `0:0x5B3F`, `0xB13F–0xB1F3`):
+
+- the ship instance is freed: `+0x11` (type) `0xFF`, `+0x12` and `+0x13`
+  0, and the words `+0x14` and `+0x16` 0;
+- the slot's bytes 2–6 (durability, maximum durability, tacking, power,
+  guns) become `0xFF`, its crew word 0, and its status 0;
+- the supply record loses water, food, lumber, shot, the load word `+0x0A`
+  and the five cargo words (all 0), its goods bytes become `0xFF`, its health
+  `+0x1C` and figurehead `+0x1D` 0, and its captain byte `0xFF`; byte `+0x08`
+  is written `0x19` and then `0x32`, so the lookout share is 50, and `+0x09`
+  is left as it was;
+- the captain, unless the protagonist, gets duty 6 (Navigator).
+
+`0x24A84` then sets the slot's status back to `0x10`, so the emptied ship
+stays in the list as “Scrapped” (its captain byte has bit `0x80`). The
+questions open in `0x249D6`'s window, (128, 160), 36 columns by 128, style 1,
+and after each the list is drawn again (`0x24B4C`). Leaving sets the status of
+every active ship whose captain byte is `0xFF` to 0 (`0x24B66–0x24B96`). With
+one ship it says 217 in the same window.
 
 **Cargo Info** (`0x22A56`, `0x220B4`) shows, for each ship picked, its goods
 only, in a window at (120, 32), 25 columns by 144: the name in blue at
@@ -402,10 +440,13 @@ x 304 (`0x25229`, `0x24CB9`). One picker covers the ship's rows, an empty row
 below them, and the area's entries. A ship row asks, with the number pad, how
 much stays on the ship, from 0 to the smaller of that row plus the same kind
 in the area and the row plus the free capacity; the rest goes to the area.
-The empty row loads an entry of the area into the ship, into a matching row
-or a new goods slot (`0x24FE0`, `0x24EF4`). Each change rewrites the ship's
-supplies, water and food as ten times the shown value, so remainders below
-10 are lost. Leaving the crew list asks “There are items left in the
+That smaller value is taken unsigned (`0x25182–0x2519D`), so when the rest of
+the load already exceeds the capacity, the negative room loses and the
+maximum is everything available. The empty row loads an entry of the area
+into the ship, into a matching row or a new goods slot (`0x24FE0`,
+`0x24EF4`). Every pick, whether or not anything changes, rewrites the ship's
+supplies (`0x252C6–0x252EB`), water and food as ten times the shown value, so
+remainders below 10 are lost. Leaving the crew list asks “There are items left in the
 unloading area! Is it still okay to end the transfer process?” (1373) when
 the area holds anything, else “Is this OK?” (219), in a window at (240, 288);
 what is left is lost. After a naval victory the same screen opens with the
@@ -428,16 +469,19 @@ until Esc; with no mates it says 229.
 (480, 16), 112 × 96, with its count as `%5d` at (496, 72). Each ship picked
 in the crew list asks “How many men will you assign to your/my ship?” (230,
 “your” when the protagonist captains it) at (240, 288), 0 up to the smaller
-of the ship's crew plus the pool and its bunks; with nothing to give it says 777. Men leaving a ship carry its health into the pool's, and men joining a
-ship bring the pool's, both as crew-weighted averages (`0x244A4–0x24525`).
+of the ship's crew plus the pool and its bunks; with nothing to give the
+First-Mate-first spokesman (`0:0x8F64`) says 777. Men leaving a ship carry its
+health into the pool's, and men joining a ship bring the pool's, both as
+crew-weighted averages (`0x244A4–0x24525`). The ship's health is cleared
+first (`0x244A4–0x244AD`), so a ship left with no crew has health 0.
 Leaving with men in the pool asks “We will dismiss %d men. Is this OK?” (231);
 No continues.
 
 **Wages** (`0x26280` → `0x260C9`) lists the mates. One with Loyalty 80 or
 more answers “You don't have to worry about my wages. I like working for
-you!” (220). Otherwise the crew spokesman asks the new wage (222, or 221 when
-it is the spokesman's own) from the current wage to 2,000; the mate thanks
-(223), Loyalty rises by a fifth of the raise, up to 100, and the wage byte
+you!” (220). Otherwise the Bookkeeper-first spokesman (`0:0x8F3F`,
+`0x26130`) asks the new wage (222, or 221 when it is the spokesman's own)
+from the current wage to 2,000; the mate thanks (223), Loyalty rises by a fifth of the raise, up to 100, and the wage byte
 becomes the amount ÷ 10. Cancelling the number pad (`DS:0x8E9E`, `0x26166`)
 restores the window (`0x261FF`) and the mate list opens again (`0x2629F`).
 
