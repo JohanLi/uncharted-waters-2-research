@@ -191,9 +191,9 @@ async function drawTownMaps(
         image.set(tiles.subarray(src, src + 48), ((y + row) * size + x) * 3);
       }
     }
-    // The 16 colours make a lossless palette PNG.
+    // The 16 colors make a lossless palette PNG.
     await sharp(image, { raw: { width: size, height: size, channels: 3 } })
-      .png({ palette: true, colours: 16, dither: 0, compressionLevel: 9 })
+      .png({ palette: true, colors: 16, dither: 0, compressionLevel: 9 })
       .toFile(join(directory, `${String(index).padStart(3, "0")}.png`));
   }
 }

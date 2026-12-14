@@ -10,7 +10,7 @@ documented" link to the page that covers them in full.
 
 | What                                                                                       | Where                                                 | Status                                                               |
 | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| Three vendor-sized pictures: a woman in a pink gown, a craftsman, a nobleman before armour | `GRAPH.DAT` records 18, 19, 21                        | No code can draw them                                                |
+| Three vendor-sized pictures: a woman in a pink gown, a craftsman, a nobleman before armor | `GRAPH.DAT` records 18, 19, 21                        | No code can draw them                                                |
 | Japanese at-sea and in-port screen frames                                                  | `GRAPH.DAT` records 4, 5                              | Only the English records 2 and 3 are drawn                           |
 | **Duel** in the Pub and Lodge sailor menus                                                 | `MENU.DAT` entries 12, 3                              | Cut off by the menus' item counts; no handler                        |
 | **Secret Call** in the Palace menu                                                         | `MENU.DAT` entry 16                                   | Cut off; the Duke ending runs another way                            |
@@ -31,7 +31,7 @@ documented" link to the page that covers them in full.
 - **Three vendor-sized pictures are never shown**: `GRAPH.DAT` records 18, 19,
   and 21 (136 × 112, the size of the building vendors): a well-dressed woman
   in a pink gown, a craftsman at a workbench, and a nobleman before a rack of
-  armour. No code path can draw them.
+  armor. No code path can draw them.
 - **The Japanese sea and port screens are still in the data**: `GRAPH.DAT`
   records 4 and 5 are the 640 × 400 at-sea and in-port frames with Japanese
   labels (旋回力, 推進力, 商業価値, 名声, 所持金 …). The game draws only
@@ -42,7 +42,7 @@ documented" link to the page that covers them in full.
   appear.
 - **Menus never loaded**: nine `MENU.DAT` entries are read by no code: an
   extra copy of the fleet-kind menu, a Trade/Piracy/Adventure list, a
-  Water/Food/Lumber/Shot menu, two settings menus (one with colour sliders,
+  Water/Food/Lumber/Shot menu, two settings menus (one with color sliders,
   one with event-graphics, layout, mouse, and scroll options), two older
   Guild menus (`Transfer Goods / Buy Goods`, `Job Info / Country Info`), a
   one-item `Environment`, and an entry in garbled half-width katakana.
@@ -112,7 +112,7 @@ Duke event is not reached through the menu either; it is
 
 ### The Duke ending
 
-After every Palace command that is not cancelled, at any Palace, the loop
+After every Palace command that is not canceled, at any Palace, the loop
 checks the protagonist (`0x30B54–0x30B6E`): if the rank byte `+0x0D` is 9
 (Duke) and bit 1 of `DS:0xE28` is set, it calls the ending routine
 `FC4:0x7501` (file `0x1C741`) with end state `0x0F`. This is the same routine
@@ -270,7 +270,7 @@ messages only through `D9`, whose nine formatters use 941–957
 #### Message 241
 
 The Buy command (`0x2F9CC`) shows `238 + 4 × (not the first selection)`
-(`0x2F9E3–0x2F9EC`), 332 for a duplicate weapon or armour (`0x2FA54`), 240
+(`0x2F9E3–0x2F9EC`), 332 for a duplicate weapon or armor (`0x2FA54`), 240
 for the price (`0x2FA83`), and 239 for too little gold (`0x2FAAC`). A
 completed purchase shows no message: it stores the item and refreshes the
 screen (`0x2FAB1–0x2FAE8`). Entry 241 is an empty string.
@@ -338,7 +338,7 @@ else. The records outside every source are:
 - **Hair tonics (70–72).** Price 0, type 13 like the royal treasures, and
   the Balm's picture slice (22). No code compares an inventory slot with
   `0x46`–`0x48`, no story document grants them, and no general or story script
-  message mentions a hair tonic. Count Morie's only collector behaviour is
+  message mentions a hair tonic. Count Morie's only collector behavior is
   the ordinary Contract, Discovery, and Rumor menu
   ([Collector and cartographer dialogue](buildings.md#collector-and-cartographer-dialogue)).
   The three graded descriptions (needs, rumored to need, may help) suggest a
@@ -363,20 +363,20 @@ No item record has type 4 (**Shield**) or 5 (**Protector**), but the code
 still carries a small amount of support for them:
 
 - **Equipping.** Equip treats the equipment types as three slots: a sword
-  (types 0–3), a shield or protector (4–5, one shared slot), and armour (6).
+  (types 0–3), a shield or protector (4–5, one shared slot), and armor (6).
   Equipping an item takes off whatever else is in its slot and keeps the
   other two. A shield could therefore have been worn alongside a sword and
-  armour.
+  armor.
 - **Using.** Trying to use a shield in the field has its own refusal, “Shield
-  cannot be used here.”, next to the ones for arms and armour. Protector
+  cannot be used here.”, next to the ones for arms and armor. Protector
   shares the arms line.
 - **Shops and item info.** The Item Shop's “You already have one.” check and
   the item-information screen handle types 4 and 5 like any other
   equipment: the information screen shows their type name but no Attack or
-  Defense grade, which it gives only to swords and armour.
-- **Duels.** The duel setup reads only equipped swords and armour. An
+  Defense grade, which it gives only to swords and armor.
+- **Duels.** The duel setup reads only equipped swords and armor. An
   equipped shield or protector would contribute nothing: there is no shield
-  field in a combatant's duel record and no defence term for it in the
+  field in a combatant's duel record and no defense term for it in the
   damage formula ([Dueling](dueling.md#executable-formula)).
 
 So shields and protectors were wired into equipping and item handling but
@@ -414,12 +414,12 @@ never into combat, and no item of either type exists.
   neither.
 - **Duel setup** (`0x178CC`). For each of the 20 carried items with the
   equipped flag, a type below 4 fills the combatant's weapon ID, family, and
-  rating, and type 6 fills the armour ID and adds the rating
+  rating, and type 6 fills the armor ID and adds the rating
   (`0x17936–0x17981`). Types 4 and 5 fall through both tests. The combatant
-  record is seven bytes from `DS:0xA482` (weapon ID, armour ID, weapon
-  family, weapon rating word, armour rating word) and has no other equipment
+  record is seven bytes from `DS:0xA482` (weapon ID, armor ID, weapon
+  family, weapon rating word, armor rating word) and has no other equipment
   field. NPC captains' equipment, generated in the same routine
-  (`0x1798F–0x17A44`), is likewise only a sword and armour.
+  (`0x1798F–0x17A44`), is likewise only a sword and armor.
 - **No items.** Every item record's type is 0–3, 6, or 7–13; none is 4 or 5
   (records from file offset `0x43AC8`, 22 bytes each, type in the last byte).
 
@@ -470,7 +470,7 @@ with their own art files. How the opening's screens are put together is in
     pan on odd ones, so it is never drawn
     ([The opening](opening.md#the-other-screens));
   - a five-frame twinkling star, 32 × 32 (part 1, records 4–8);
-  - a cream-coloured "© 1994 KOEI Corporation" line (part 0, record 5);
+  - a cream-colored "© 1994 KOEI Corporation" line (part 0, record 5);
     the title screen draws the blue copy in part 2 instead.
 
 ### Evidence: `END.EXE`

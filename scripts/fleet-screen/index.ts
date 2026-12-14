@@ -41,18 +41,18 @@ export async function run(): Promise<void> {
   const palette = readPaletteAt(exe, INFO_PALETTE);
   const pixels = new Uint8Array(WIDTH * HEIGHT * 3);
 
-  // Two 8-pixel cells across, 16 rows, 4 bytes a cell: one for each colour bit.
+  // Two 8-pixel cells across, 16 rows, 4 bytes a cell: one for each color bit.
   for (let y = 0; y < HEIGHT; y++)
     for (let x = 0; x < WIDTH; x++) {
       const cell = (x % 16) >> 3;
       const bit = 0x80 >> (x % 8);
       const at = SEA_TILE + ((y % 16) * 2 + cell) * 4;
-      const colour =
+      const color =
         (tiles[at]! & bit ? 1 : 0) |
         (tiles[at + 1]! & bit ? 2 : 0) |
         (tiles[at + 2]! & bit ? 4 : 0) |
         (tiles[at + 3]! & bit ? 8 : 0);
-      pixels.set(palette[colour]!, (y * WIDTH + x) * 3);
+      pixels.set(palette[color]!, (y * WIDTH + x) * 3);
     }
 
   FLEET.forEach((type, place) => {

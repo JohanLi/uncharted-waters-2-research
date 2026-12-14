@@ -156,7 +156,7 @@ test("whole parts match every tile the sea view can show", async () => {
 
 test("sea palettes come from MAIN.EXE", async () => {
   const palettes = await readSeaPalettes(join(rawDirectory, "MAIN.EXE"));
-  // Colours 0–7 are shared; 8–15 change with the time of day.
+  // Colors 0–7 are shared; 8–15 change with the time of day.
   for (const name of SEA_PALETTE_NAMES) {
     assert.deepEqual(palettes[name].slice(0, 8), palettes.day.slice(0, 8));
   }
@@ -211,7 +211,7 @@ test("world maps and rendered pixels are unchanged", async () => {
       const path = join(directory, `world-map${part}.png`);
       await writeWorldMapPng(path, encodeWorldMap(map, tileIndices), day);
       const pixels = await sharp(path, { limitInputPixels: false })
-        .toColourspace("srgb")
+        .toColorspace("srgb")
         .removeAlpha()
         .raw()
         .toBuffer();

@@ -230,7 +230,7 @@ either fixed or clamped to 100, so the towns differ only in the port name.
     never stand above row 14, so the closest attempted position is row 13.
   - **Walkers stay put:** the three walkers at x = 254 fail the x < `0x5E`
     bound at `0xB6FA` in every direction. The walker at (0, 0) has no
-    walkable neighbour. No walker ever moves.
+    walkable neighbor. No walker ever moves.
   - **Nothing is drawn:** `0xB57E` draws an actor only inside the 23 × 23
     view at (`DS:0x0E38`, `DS:0x0E3A`). The view starts at y = 54 − 13 = 41
     (`0xE12C`). It scrolls up only while the player is fewer than 4 rows from
@@ -273,7 +273,7 @@ address appears in no pointer table.
 
 The side panels are drawn by `MAIN.EXE 0xD9DC` in the game's font (below).
 Text positions are in 8-pixel columns and pixel rows, set through `0x9ACE`;
-text is drawn in colour 0 on an opaque background of colour 7
+text is drawn in color 0 on an opaque background of color 7
 (`ESC C0 ESC B7`, `DS:0x8FA7`).
 
 | Column, y                | Format (`DS:`)             | Value                                                                                                                       |
@@ -285,7 +285,7 @@ text is drawn in colour 0 on an opaque background of colour 7
 | 5, 272                   | `%5u`                      | That Fame                                                                                                                   |
 | 5, 320                   | `%5d`                      | Gold mod 10,000                                                                                                             |
 | 5, 360                   | `%5u`                      | Gold ÷ 10,000                                                                                                               |
-| 70 − ⌊len / 2⌋, 8        | `%s`                       | Port name, centred (`0xDBB0–0xDBE9`)                                                                                        |
+| 70 − ⌊len / 2⌋, 8        | `%s`                       | Port name, centered (`0xDBB0–0xDBE9`)                                                                                        |
 | 70 − ⌊L / 2⌋, 24         | message 385 + Market ID    | Area name; `L` is a fixed length per Market ID: 7, 15, 17, 11, 13, 11, 15, 13, 11, 11, 5, 13, 7 (`0xDC0C–0xDC49`)           |
 | 65, 24                   | `Supply port` (`0x8FED`)   | Ports 100 and up                                                                                                            |
 | 70, 96 / 128 / 184 / 216 | `%5d`, `%5u`, `%5d`, `%5u` | Economy, Market investment, Industry, Shipyard investment                                                                   |
@@ -307,7 +307,7 @@ is how the `|Name|` speaker labels of the messages appear, and `` ` `` as a
 down arrow.
 
 The style byte `DS:0x8801` is set to 1, bold, at start-up (`0x1C632`, in the
-initialisation at `0x1C616`), so all text is bold: style 1 ORs each glyph row
+initialization at `0x1C616`), so all text is bold: style 1 ORs each glyph row
 with itself shifted one pixel left (`0x9B22`, `shl`), before the glyph is
 drawn (`0x9BB0`). Only `ESC F n` changes the style (`0x9F65`). No string in
 `MAIN.EXE` contains it; the message files use `ESC F4` (shadow) around a few
@@ -322,7 +322,7 @@ vendor window and both portrait panels have text 112 pixels tall. At each
 line break (`0x9C4D`), when the next line would end past the bottom
 (cursor y + 18 + 16 > bottom, `0x9C63–0x9C71`), the cursor moves down a line
 and the message wait runs (`0x9C7A`). The text area is then cleared to
-colour 7, from the left margin to two columns past the right one (`0x5F06`),
+color 7, from the left margin to two columns past the right one (`0x5F06`),
 and the cursor returns to the top (`0x9CA5`). A page therefore holds six
 lines, and the caret of a page break sits on the line below the sixth,
 since the cursor is at the start of a line. Paging is turned off again after
@@ -369,12 +369,12 @@ only has its text cleared. `C4` (file `0x38CD3` → `0x378AD`) does the same
 for every entry, as does the interpreter's exit (`0x38FA1`); the vendor's
 window therefore stays up with its text cleared. `C9` (file `0x38D00` →
 `2DFF:0x4361`, `0x37951`) opens the ordinary menu (`FC4:0x41F1`) at column
-60, y 80, not cancellable, with the previous line still shown.
+60, y 80, not cancelable, with the previous line still shown.
 
 A message that waits for a key (`FC4:0x4638`) shows a caret: the 16 × 16
 stencil at `DATA1.014` offset `0x20B0`, a hollow downward triangle, drawn in
-colour 2 (red, blit mode `0x402`, `0x198D6`). Its left edge is at the text
-window's centre column, `left + (right − left) / 2` from `DS:0x87F8` and
+color 2 (red, blit mode `0x402`, `0x198D6`). Its left edge is at the text
+window's center column, `left + (right − left) / 2` from `DS:0x87F8` and
 `0x87FA`, and it sits on the cursor's line when the cursor is at the start of
 a line, otherwise 24 pixels lower (`0x1987E–0x198B4`; at most column 78 and
 y 384). Messages do not end with a line break, so the caret normally appears
@@ -404,7 +404,7 @@ windows do the same in their own loop (`0x1A9B0–0x1A9F0`).
 
 The question sets YES as the choice (`DS:0xA568` = 0, `0x1978E`) and runs the
 shared picker `0x1939A` over the two hit boxes. Its cursor (`0x18704`) is
-colour 7 XORed over the chosen hit box only (blit mode `0x107`), not the whole
+color 7 XORed over the chosen hit box only (blit mode `0x107`), not the whole
 button: inside those 48 × 20 pixels black becomes cream, green pink, orange
 blue and red sky, so the chosen button's face is a pink and cream checker with
 blue letters, while the other button and both outer frames stay as drawn.
@@ -438,7 +438,7 @@ pointer is in the strip. Dragging:
    1-pixel rectangle outline, 640 − 496 = 144 by 400 − 344 = 56, at the
    pointer less the offset, each part 0 when the pointer is not past the
    offset, at most (496, 344), x rounded down to a column (`0x19015–0x1906D`).
-   The outline is colour 7 XORed onto the screen (`1E5F:0x3924`, four lines
+   The outline is color 7 XORed onto the screen (`1E5F:0x3924`, four lines
    plotted by `0:0xB33`, which XORs each plane), so drawing it again at its
    old place erases it when the place changes (`0x1907A–0x190D9`).
 3. On release erases the outline, reads the pointer again, and sets x and y
@@ -472,7 +472,7 @@ routine (`0x18E00`) sets one hit box per item a column in from either side
 (`0x18DBF–0x18DEA`) and, after them, the whole window as the drag strip
 (`0x18D35–0x18D57`, copied to the next entry at `0x18E80`), so a press held
 anywhere in the popup but not on an item, disabled or not, drags it. When
-the menu can be cancelled (`DS:0xA55A` = 1), a press outside the window
+the menu can be canceled (`DS:0xA55A` = 1), a press outside the window
 answers Esc on the first pass (`0x191A3–0x191E0`), for the ordinary menus as
 well. The loop at `0x1921F` then checks the button (`0:0x4E52`), and while
 it is still held it calls `0x1919A` again with `SI` = 1, which returns 0
@@ -491,7 +491,7 @@ an outline (below).
 ### The number pad
 
 The number pad (`0:0x5742`, file `0xAD42`) takes a minimum in `dx:ax` and a
-maximum on the stack; `DS:0x8E9C` = 1 makes it cancellable and `DS:0x8E9E`
+maximum on the stack; `DS:0x8E9C` = 1 makes it cancelable and `DS:0x8E9E`
 reports a cancel. It saves 17 columns × 152 rows at `DS:0x8E78/0x8E7A`,
 (504, 248) at start-up, draws `GRAPH.DAT` record 1 there (`0xA5AB`) and
 restores the area on exit (`0xAD9A`). It always starts at 0; no caller passes
@@ -502,9 +502,9 @@ a value.
   at (x + 21, y + 8), 100 × 8. The keys' codes (`DS:0x8E7C`) are
   `7 8 9 * ?`, `4 5 6 / >`, `1 2 3 - ,`, `0 = + Enter`: `?` is MAX, `>` AC and
   `,` ±.
-- **Display** (`0xA8B4`): the shown value with “%9ld” (`DS:0x8E96`) in colour
+- **Display** (`0xA8B4`): the shown value with “%9ld” (`DS:0x8E96`) in color
   0 on 7 (`DS:0x8E8F`) from column x / 8 + 6, y + 24. The bar is a gauge
-  (`0xA911–0xA939`): black, then colour 2 from x + 21 for
+  (`0xA911–0xA939`): black, then color 2 from x + 21 for
   `floor(value × 100 / max)` pixels, at most 100, none for a negative value,
   full when the maximum is 0.
 - **Keys** (`0xA979`): a digit makes the entry `E × 10 ± d`, held at
@@ -519,8 +519,8 @@ a value.
 - **Enter** (`0xA9D4`) returns the total when it is not 0, else the entry, so
   a pending operation is dropped (“5 + 3 Enter” gives 5). Out of range, the
   pad starts again from 0 (`0xAD5E–0xAD92`). Esc or the right button cancels
-  only a cancellable pad.
-- **Mouse**: a press on a key XORs colour 7 over it while held and the key
+  only a cancelable pad.
+- **Mouse**: a press on a key XORs color 7 over it while held and the key
   acts on release (`0xA6DF–0xA729`); a press on the compass erases the pad and
   redraws it on release at the pointer less the press offset, x on a column,
   no further than (504, 248), and later pads open there (`0xA73A–0xA7D4`);
@@ -539,8 +539,8 @@ tiles in `DATA1.014`, which the game keeps in the segment at `DS:0x0E0A`:
 | Top, left, right and bottom edges                      | `0x2CA0 + 0x80 × style`, then `+ 0x20`, `+ 0x40`, `+ 0x60` | Repeated along each side between the corners (`0x5EA6`) |
 
 The inside, a column in from either side and 8 pixels in from the top and
-bottom, is filled with colour 7 (`0x5F06`). The corners are the same brass
-ornament, mirrored. Style 0 is a striped edge: from the outside in, colours 0,
+bottom, is filled with color 7 (`0x5F06`). The corners are the same brass
+ornament, mirrored. Style 0 is a striped edge: from the outside in, colors 0,
 2, 6, 0, 2, 4, 2 and then 7, which matches the inside. Style 1 adds an orange
 and cream checker to the outer stripe and alternates its inner stripes; style
 2 has blue in its pattern. The style tiles after style 2 (`0x2E20–0x2E9F`)
@@ -557,13 +557,13 @@ Three routines call it:
   set; otherwise it calls `0xC67B`. Step s spans columns trunc((w − 1) / 2) +
   x − 1 − s to trunc((1 − w) / 2) + w + x + s, for trunc((w − 1) / 2) steps:
   each draws the corner tiles and side edges at those two columns and the
-  edge tiles and colour 7 in the columns just inside them, so the window so
+  edge tiles and color 7 in the columns just inside them, so the window so
   far is always whole. The routine returns after the last step, so whatever
   goes inside is drawn once the window is open.
 - `0xCB6C` saves the screen under the window, a column wider and 4 pixels
   taller, and calls `0xCA9C`, which draws the window with `0xC67B` and adds a
   shadow. The shadow is ANDed into the screen (`0x58A7` mode 2, the VGA AND
-  function), so every other pixel turns colour 0 in a checkerboard. It is a
+  function), so every other pixel turns color 0 in a checkerboard. It is a
   strip 4 pixels wide down the right side, from 4 pixels below the window's
   top to 4 pixels below its bottom (`DS:0x8F4C`, two rows at a time), and
   4 rows under the window from 4 pixels in from its left edge (`DS:0x8F3C`
@@ -575,7 +575,7 @@ Taking a window off (`0:0x7690`, file `0xCC90`) puts back the screen saved
 under it, from the save stack at `DS:0x0738`. When the saved area is taller
 than 16 pixels and Graphics Delay is on (`DS:0x0E28` bit 0, `0xCCED–0xCCF7`),
 it does so as a wipe: each step copies back one 8-row strip at the top and
-one at the bottom, moving towards the middle, then waits one timer unit
+one at the bottom, moving toward the middle, then waits one timer unit
 (`0xADBE`), for `h / 16 + 1` steps (`0xCCFC–0xCD8F`). The window's picture
 therefore shrinks from both edges and is gone after about `h / 16` units,
 about 80 ms for a 144-pixel story script panel. Otherwise the whole area is
@@ -586,7 +586,7 @@ The ordinary menus (`0x19431`) take a column, a top and an item count: the
 window is four columns wider than the longest item (`0x18CD3`) and (n + 1) ×
 24 pixels tall (`0x19464–0x1947A`). Each item's box starts a column in and is
 two columns wider than the longest item, 16 pixels tall, from 16 pixels down
-and 24 pixels apart; its text is centred by whole columns, starting two
+and 24 pixels apart; its text is centered by whole columns, starting two
 columns in plus half the difference in length, rounded down
 (`0x18D63–0x18DEA`). The building menus open at column 60, y 104 (every call
 of `0x206E4` but one, at column 30), and the side-tab menus at column 74 less
@@ -657,7 +657,7 @@ the type.
 
 The window (`0x19F6C`) is (columns + 4) × 8 pixels wide and rows × 16 + 40
 tall for the record's full row count, however few rows there are. It is
-filled with colour 7 (`0:0x906`) and framed with 8 × 8 tiles from
+filled with color 7 (`0:0x906`) and framed with 8 × 8 tiles from
 `DATA1.014` (`0:0x3D2`), with `W` = columns + 2:
 
 | Tile (`DATA1.014`) | Place (column, y from the window's corner)             |
@@ -688,10 +688,10 @@ margins are column + 1 to column + columns + 4 (`0x19FB2–0x19FBF`). Row `n`
 is written at x (column + 1) × 8, y top + 32 + 16 × n, and its hit box is
 columns × 8 wide from there (`0x1ABCF–0x1ABFE`).
 
-The scroll thumb (`0x19E05`) is drawn in colour 7 from x + 5 to x + 10 of the
+The scroll thumb (`0x19E05`) is drawn in color 7 from x + 5 to x + 10 of the
 bar's column (`DS:0xC1D2` = (column + W) × 8), inside the track that starts
 at top + 41 (`DS:0xC1D4`) and is rows × 16 − 18 pixels long (`DS:0xC1E8`),
-with colour 0 above and below it. Its length (`DS:0xC1CA`) is the whole track
+with color 0 above and below it. Its length (`DS:0xC1CA`) is the whole track
 when every row fits, else rows × track / count, at least 1; its offset is
 first shown row × (track − length) / (count − rows) (`0x19FCF–0x1A029`,
 `0x19E0A–0x19E31`).
@@ -709,7 +709,7 @@ top to top + 16 starts it (`0x1A4CE–0x1A52D`):
    and 76 − columns when the right edge would pass column 80; its top is the
    pointer's y plus the offset, 0 when negative and 360 − 16 × rows when the
    bottom would pass 400 (`0x1A56F–0x1A603`). The outline (`0x1A47A`) is the
-   window's size, (columns + 4) × 8 by rows × 16 + 40, in colour 15 XORed
+   window's size, (columns + 4) × 8 by rows × 16 + 40, in color 15 XORed
    (`1E5F:0x3924`), redrawn only when its place changes
    (`0x1A606–0x1A623`).
 3. On release it erases the outline. When the place changed, it adds the
@@ -723,8 +723,8 @@ changed, every later list of that type opens at the new place.
 
 Codes 0x80–0x9F and 0xE0–0xFC are taken as the first
 byte of a two-byte character (`0x9DE8–0x9E06`), whose conversion `0x9A4C` is
-a stub. Escape sequences: `ESC = x y` position, `ESC C n` text colour,
-`ESC B n` background colour (0 = transparent), `ESC M n` default background,
+a stub. Escape sequences: `ESC = x y` position, `ESC C n` text color,
+`ESC B n` background color (0 = transparent), `ESC M n` default background,
 `ESC R n` left margin, `ESC F n` style (1 bold, 4 shadow, 5 bold and shadow;
 `0x9B9E–0x9BFF`), `ESC W` wait.
 

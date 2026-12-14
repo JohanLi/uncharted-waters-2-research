@@ -117,7 +117,7 @@ though in-game tip 1299 says a Chief Navigator's skills improve quickly.
   mates, whatever their duty (`0x36BB3`).
 - Measuring latitude and longitude (`0x2F75F`) does not depend on duty. A
   protagonist with Celestial Navigation measures without error. Otherwise
-  message 757 lets the player choose any mate with that skill, and cancelling
+  message 757 lets the player choose any mate with that skill, and canceling
   makes the protagonist guess with an error of `random(100) + 1`. Either way
   the instrument rounds the reading down to 5°, 2°, or 1°; see
   [Measuring latitude and longitude](at-sea.md#measuring-latitude-and-longitude).
@@ -412,7 +412,7 @@ portrait from five parts chosen by the selector's bits:
 | Eyes  | 8–10          |       8 | 21–38      | ORed                                        |
 | Mouth | 11–13         |       8 | 45–63      | ORed                                        |
 
-Colour 0 in a nose, eye, or mouth part therefore leaves the face beneath it
+Color 0 in a nose, eye, or mouth part therefore leaves the face beneath it
 unchanged. The new-sailor routine sets the selector to `random(0x3FFF) |
 0xC000` (`0x1D8D4`), so any combination except the all-highest one can occur.
 
@@ -506,7 +506,7 @@ nation `ID mod 6`, until a mate unmasks them; see
 |  68 | Jack Raccam      | Piracy      |         88 |         66 |        68 |        88 |      51 |            78 |    96 |   70 |                9 |           13 |  24 | —                                                          |
 | 114 | Hamid Lal        | Piracy      |         72 |         66 |        71 |        81 |      52 |            76 |    89 |   66 |                9 |           15 |  22 | Gunnery, Celestial Navigation                              |
 
-## Ageing
+## Aging
 
 At each year end (`0x1B214`, after December) every sailor's age `+0x22`
 rises by 1 (`0x1B23B`), and so does byte `+0x0A` of the 30 waitress records.

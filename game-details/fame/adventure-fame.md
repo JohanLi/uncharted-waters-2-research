@@ -233,7 +233,7 @@ Not every cell can be charted at sea. `scripts/chart` (`pnpm draw-chart`) flood-
 position where the fleet's 2 × 2 block is all below tile `0x34`
 ([Sea map](../at-sea.md)), moving one tile in any direction from the sea off
 Lisbon with the map wrapping east to west, reaches positions whose cells and
-their eight neighbours cover 3,693 cells, the 130 starting cells included.
+their eight neighbors cover 3,693 cells, the 130 starting cells included.
 About 357 inland cells are never charted, so reports can pay for at most about
 3,563 cells: 17,815 Adventure Fame and 285,040 gold. This is an upper bound:
 the fill allows every diagonal step the block fits through and ignores the

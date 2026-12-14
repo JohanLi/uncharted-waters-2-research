@@ -4,7 +4,7 @@ import { decodePlanar, writePng } from "../shared.js";
 
 // The ten figurehead pictures the Ship card draws beside the ship
 // (game-details/fleet-info.md): 48 × 48, four planes interleaved a byte at
-// a time with the first plane as the colour's lowest bit, in TRANSIT.DAT at
+// a time with the first plane as the color's lowest bit, in TRANSIT.DAT at
 // 0x1980 + 0x480 × n for figurehead n (1-based, the Shipyard menu's order),
 // in the Info palette at DS:0xAB6E.
 
@@ -31,13 +31,13 @@ function channel(value: number): number {
   return (dac << 2) | (dac >> 4);
 }
 
-/** The Info palette, stored as blue, red, green per colour. */
+/** The Info palette, stored as blue, red, green per color. */
 function infoPalette(exe: Buffer): number[][] {
   const start = exe.readUInt16LE(8) * 16 + DATA_SEGMENT * 16 + INFO_PALETTE;
-  return Array.from({ length: 16 }, (_, colour) => {
+  return Array.from({ length: 16 }, (_, color) => {
     const [blue, red, green] = exe.subarray(
-      start + colour * 3,
-      start + colour * 3 + 3,
+      start + color * 3,
+      start + color * 3 + 3,
     );
     return [channel(red!), channel(green!), channel(blue!)];
   });

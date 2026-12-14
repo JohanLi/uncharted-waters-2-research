@@ -45,10 +45,10 @@ export function keepLandTiles(
 
 /**
  * Second pass (0x277C0): every tile below the desert is replaced through the
- * DATA1.010 table, indexed by its eight neighbours (land = tile 0x29 or more,
- * off-map neighbours repeat the nearest tile) plus 0x100 for a sea tile. A
+ * DATA1.010 table, indexed by its eight neighbors (land = tile 0x29 or more,
+ * off-map neighbors repeat the nearest tile) plus 0x100 for a sea tile. A
  * non-zero entry gets the climate offset, or 0x18 instead when a side
- * neighbour is desert. Tiles are updated in place, so the tiles above and to
+ * neighbor is desert. Tiles are updated in place, so the tiles above and to
  * the left are tested after their own update and desert spreads right and down.
  * `firstRow` is the map row of the grid's first row, for the climate bands.
  */

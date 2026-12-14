@@ -170,7 +170,7 @@ The route builder at `MAIN.EXE` `0x28A18–0x28F37` works as follows:
    queued keeps the smaller label (`0x28B80–0x28BA9`). The search stops when
    the fleet's node is queued.
 4. From the fleet's node it walks toward the destination, at each step taking
-   the first neighbour whose label plus the connecting edge equals the current
+   the first neighbor whose label plus the connecting edge equals the current
    label (`0x28E3C–0x28E7A`).
 5. At `0x28EAB–0x28F2B` it stores as many as four successive node IDs in the
    fleet's `+0x10..+0x16` cache, skipping the fleet's own node when it stands
@@ -185,7 +185,7 @@ also skips nodes whose X lacks bit 15, set from a bitmap at `DS:0x11CA` by
 `0x0D88D`; computer fleets use `0x28C3B–0x28DBF`.
 
 Because nodes are taken in discovery order, a node's label is the cheapest
-route through the neighbours expanded before it, not the true cheapest route.
+route through the neighbors expanded before it, not the true cheapest route.
 Over all start and destination pairs, the chosen route is the cheapest possible
 about 64% of the time; it takes more graph hops than necessary about 18% of
 the time; and it differs from a plain fewest-hop search in about half of all
@@ -313,7 +313,7 @@ fleet's cell counts as reached before that test; the search succeeds on
 reaching it.
 
 `0x291FD` then descends from the fleet's cell to the strictly lowest of the
-eight neighbours (north when they tie), up to 256 steps, and writes as the
+eight neighbors (north when they tie), up to 256 steps, and writes as the
 waypoint the first step, extended while the path keeps the same direction.
 With its flag set (by the route state, not by `0x299CD`) it allows one turn,
 45° right first, then left, and keeps extending after the turn only if the
@@ -466,7 +466,7 @@ are so long.
 - `DATA1.005`: active graph-node count, 622.
 - `DATA1.004`: 16-byte graph-node records.
 - `MAIN.EXE` `0x28939–0x28A17`: find the graph node nearest a world coordinate.
-- `MAIN.EXE` `0x28A18–0x28F37`: cost-labelled graph search and route reconstruction.
+- `MAIN.EXE` `0x28A18–0x28F37`: cost-labeled graph search and route reconstruction.
 - `MAIN.EXE` `0x28F05–0x28F23`: cache as many as four route-node IDs in a fleet.
 - `MAIN.EXE` `0x291FD–0x294DF`: construct a 72-by-72 local terrain route and
   write a temporary waypoint.

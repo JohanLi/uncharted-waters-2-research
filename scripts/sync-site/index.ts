@@ -308,7 +308,7 @@ export async function run(): Promise<void> {
   );
 
   // A small picture of the whole world map for the home page, one pixel
-  // per tile (each tile's average daylight colour), then halved. Column 0
+  // per tile (each tile's average daylight color), then halved. Column 0
   // is the game's 1440, so the Atlantic is in the middle, as on the map page.
   const mapTiles = await readFile(join(worldMap, "world-map.bin"));
   const tilePixels = await readFile(join(worldMap, "world-tiles.bin"));

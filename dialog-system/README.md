@@ -540,7 +540,7 @@ In a before-battle `0xA1` route, `F8` cancels the battle instead (outcome code
 Fame, or spoils, but the end-of-battle sequence still runs: the naval Relation
 loss and personal-Friendship changes apply against the recorded opponent's
 nation, and the after-battle `0xA2` hook is dispatched
-([Cancelled battles](../game-details/naval-battle.md#cancelled-battles)).
+([Canceled battles](../game-details/naval-battle.md#canceled-battles)).
 
 ## State that selects a conversation
 
@@ -746,7 +746,7 @@ those paths instead of inferring behavior from their wording.
 - [Story script guides](../game-details/storylines/README.md)
 - [Building IDs, availability, and ordinary greetings](../game-details/buildings.md)
 - [Hostile-country building behavior](../game-details/friendship.md)
-- [Naval battle endings and cancelled battles](../game-details/naval-battle.md#how-a-battle-ends)
+- [Naval battle endings and canceled battles](../game-details/naval-battle.md#how-a-battle-ends)
 - [NPC fleet objectives](../game-details/npc/fleet-objectives.md), which `D1`
   story fleets use
 - [Open dialog-system questions](./open-questions.md)

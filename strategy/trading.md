@@ -410,7 +410,7 @@ other Turkish ports.
   remodeling and crew, less the trade-in) is at most 70% of the gold on hand,
   so that some is left for cargo.
 
-### Not modelled
+### Not modeled
 
 - Pirates, storms, battles, repairs, and the Balm.
 - Titles, Fame, and royal missions.

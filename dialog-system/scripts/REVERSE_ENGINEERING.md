@@ -219,7 +219,7 @@ listed above:
   supplies the current voyage-day counter at `DS:0x2BAA` as its qualifier.
 - `0x150E5`/`0x15107` dispatch selector `0xA1` immediately before protagonist
   and shared naval-battle handling, in that order. If either route clears its
-  control word with `F8`, the battle is cancelled with outcome code 8
+  control word with `F8`, the battle is canceled with outcome code 8
   (`0x150FD`); a protagonist cancellation also skips the shared route.
   `0x16191`/`0x1619C` dispatch `0xA2` after that handling, inside the end
   sequence `0x16040`. The protagonist qualifier comes from `DS:0x0EDA`; the
@@ -502,9 +502,9 @@ at all (`0x20A32`). The before- and after-battle paths test the same pair at
 The executable dispatches after-battle selector `0xA2` after every battle
 except a defeat: battle-result codes 5 and 7 play the defeat music and set game
 mode `0x1A` (`0x15D6C`, `0x15DD0`), which skips the dispatch at `0x16101`. A
-battle cancelled by a before-battle `F8` (code 8) still runs the end sequence
+battle canceled by a before-battle `F8` (code 8) still runs the end sequence
 (`0x16467` → `0x16040`) and therefore the `0xA2` hook
-([Cancelled battles](../../game-details/naval-battle.md#cancelled-battles)).
+([Canceled battles](../../game-details/naval-battle.md#canceled-battles)).
 Scripts distinguish a victory from an escape themselves. Catalina's armed
 section-6 wildcard route `0xA2FF` begins with `D0 00 03 3C 24`, a reference to
 the fleet byte of the sailor in variable 60, the opposing captain, and plays
@@ -669,7 +669,7 @@ before-battle `0xA1` route the same cleared word cancels the battle instead
 (code 8, `0x150FD`): no fight, message, Fame, or spoils, but the end-of-battle
 diplomacy still applies the naval Relation loss and personal-Friendship
 changes against the recorded opponent's nation
-([Cancelled battles](../../game-details/naval-battle.md#cancelled-battles)).
+([Canceled battles](../../game-details/naval-battle.md#canceled-battles)).
 João section 5, Catalina section 7, Otto section 4, and Ali section 2 have
 such routes.
 

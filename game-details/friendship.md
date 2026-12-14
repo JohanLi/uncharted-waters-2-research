@@ -225,7 +225,7 @@ mode falls back (0 → 1, 1 → 2, 3–5 → 0; mode 2 always finds one):
 | 3    | the protagonist's affiliation controls it and it is not that nation's capital                  |
 | 4, 5 | the nation's target controls it (the protagonist's affiliation for target 7), not that capital |
 
-Lower port IDs are therefore strongly favoured.
+Lower port IDs are therefore strongly favored.
 
 `MESSAGE.DAT` contains the corresponding English templates at file offsets
 `0x1864` (`It seems %s is out to get %s.`) and `0x1882` (`A merchant fleet is
@@ -452,7 +452,7 @@ naval-victory exile condition is met.
 ## Naval-victory rules
 
 These rules run at the end of a battle whose outcome code is even: 2 (the enemy flagship fled), 4 and 6 (victories), and
-8 (a battle cancelled by a story script before it started); see
+8 (a battle canceled by a story script before it started); see
 [How a battle ends](naval-battle.md#how-a-battle-ends). Nightfall, fleeing, and surrender skip them (`0x15DED`).
 
 `home` is the protagonist's affiliation (sailor byte `+0x29 & 0x0F`, 6 for Piracy) and `target` the opposing fleet's

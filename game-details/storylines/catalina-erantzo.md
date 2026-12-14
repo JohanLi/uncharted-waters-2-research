@@ -206,7 +206,7 @@ left alone.
 [^battle-hooks]:
     Protagonist before-battle routes are dispatched at `MAIN.EXE 0x150E5`. If a
     route matched and its interaction-control word comes back zero (the effect
-    of `F8`), `0x150FD` records battle code 8, a cancelled battle. The end-of-battle diplomacy still runs against the opponent ([Cancelled battles](../naval-battle.md#cancelled-battles)). When either
+    of `F8`), `0x150FD` records battle code 8, a canceled battle. The end-of-battle diplomacy still runs against the opponent ([Canceled battles](../naval-battle.md#canceled-battles)). When either
     story script's variable 63 is nonzero (`0x15121–0x1512D`), the call to
     `0x1507B`, which offers Fight, Flee, or Surrender, is skipped. Scripts set
     variable 63 with `0C 3F 0001`. After-battle routes are dispatched at
@@ -535,7 +535,7 @@ duel's outcome does not affect progression.
 
 | Stage             | Event                          | Result                                                                                                                                                                |
 | ----------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Recruit Ezequiel  | Encounter any of fleets 15–19. | Catalina surrenders so that João can explain Neo-Atlantis; Ezequiel agrees to join. The battle is cancelled, the forces are reorganized, and the subsection advances. |
+| Recruit Ezequiel  | Encounter any of fleets 15–19. | Catalina surrenders so that João can explain Neo-Atlantis; Ezequiel agrees to join. The battle is canceled, the forces are reorganized, and the subsection advances. |
 | Confront Martinez | Encounter any of fleets 61–69. | Martinez taunts the allies; Catalina claims the right to face him while João and Ezequiel take the rest. The prompt is skipped and flags 0 and 2 are set.             |
 | Win               | Destroy that fleet.            | Martinez's ambition collapses and Ezequiel destroys the fortress. The forces are dispersed, the ending plays (`F4 01`), and the section advances beyond the last one. |
 
@@ -545,7 +545,7 @@ is placed at the same point with objective 10, following her. The next encounter
 with a Spanish fleet is therefore nearly immediate.
 
 The Ezequiel scene has no variable-63 write and ends in `F8`, so the battle is
-cancelled (code 8).[^battle-hooks] Before it ends, the scene:
+canceled (code 8).[^battle-hooks] Before it ends, the scene:
 
 - places the nine regular pirate fleets, IDs 61–69, at the fixed point
   `(1922, 656)`—south of Margarita `(1922, 584)` and west of Cayenne
@@ -606,7 +606,7 @@ mistakes:
 Choosing **No** plays “What a relief” (or, after the Martinez meeting, “You're
 targeting the wrong ship!”) and cancels the battle with `F8`, which still
 applies the naval Relation and Friendship changes
-([Cancelled battles](../naval-battle.md#cancelled-battles)). Choosing **Yes**
+([Canceled battles](../naval-battle.md#canceled-battles)). Choosing **Yes**
 suppresses the Fight/Flee/Surrender prompt and runs a failure
 block:[^ally-attack-failure]
 

@@ -113,7 +113,7 @@ Harbor, lending Pietro another 10,000 adds a further 500 (`0x0A47`).
 
 Pietro's repayment at Sakai and the later Venice Bank settlement depend on that choice: 1,000 each if Ali lent the
 money, 500 each if he refused. The Venice award reuses a value left in a story script variable by the Sakai scene, so it is
-labelled Likely; see [Ali's storyline](../storylines/ali-vezas.md).
+labeled Likely; see [Ali's storyline](../storylines/ali-vezas.md).
 
 Every repeatable and story award is limited so that Trade Fame cannot exceed 50,000.
 

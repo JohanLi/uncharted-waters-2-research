@@ -252,7 +252,7 @@ export async function loadGeneralText(): Promise<GeneralText> {
 // captain's fleet byte depends on the result (0x16126–0x16185): the fleet is
 // dissolved when its flagship sank or lost its crew, when the protagonist won
 // a duel (code 6), or when the captain lacks sailor bit 0x20. A fled (2),
-// nightfall (1), or cancelled (8) opponent otherwise keeps it.
+// nightfall (1), or canceled (8) opponent otherwise keeps it.
 function battleEnvironment(action: StoryScriptQueryAction): {
   captain?: number;
   unknownAddresses?: ReadonlySet<number>;
@@ -1458,7 +1458,7 @@ function executeRoute(
     }
     if (instruction.opcode === 0xc9) {
       // A forced menu built from the lines of an MES entry; the zero-based
-      // selection is stored in the variable and cannot be cancelled.
+      // selection is stored in the variable and cannot be canceled.
       const options = (storyScript.messages[bytes.readUInt16BE(2)]?.body ?? "")
         .split("\n")
         .filter((option) => option.length > 0);
@@ -1848,7 +1848,7 @@ export async function queryStoryScript(
   const battleNotes =
     action.type === "after-battle"
       ? [
-          `Variable 60 holds the opposing captain (sailor ${action.opposingCaptainId}). Whether that captain still commands a fleet (sailor byte +0x24, 0xFF when none) depends on the battle result and is treated as unknown. The hook also runs after a battle cancelled by a before-battle F8 (code 8).`,
+          `Variable 60 holds the opposing captain (sailor ${action.opposingCaptainId}). Whether that captain still commands a fleet (sailor byte +0x24, 0xFF when none) depends on the battle result and is treated as unknown. The hook also runs after a battle canceled by a before-battle F8 (code 8).`,
         ]
       : [];
   const generalText = await loadGeneralText();
@@ -2045,17 +2045,17 @@ export async function queryStoryScript(
   // past its dispatch at 0x15107).
   const cancels = (outcome: StoryScriptQueryOutcome) =>
     outcome.effects.some((effect) => effect.startsWith("cancel the battle"));
-  const cancelling =
+  const canceling =
     action.type === "before-battle"
       ? availableOutcomes.filter(cancels).length
       : 0;
   const sharedStatus =
-    cancelling > 0 && cancelling === availableOutcomes.length
+    canceling > 0 && canceling === availableOutcomes.length
       ? { ...shared, outcomes: [] }
       : shared;
-  if (cancelling > 0 && shared.route !== undefined)
+  if (canceling > 0 && shared.route !== undefined)
     notes.push(
-      cancelling === availableOutcomes.length
+      canceling === availableOutcomes.length
         ? "The protagonist route cancels the battle in every outcome, so the shared before-battle route does not run."
         : "In the outcomes that cancel the battle, the shared before-battle route does not run.",
     );

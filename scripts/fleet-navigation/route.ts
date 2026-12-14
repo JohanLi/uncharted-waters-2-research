@@ -36,7 +36,7 @@ export function nearestNode(
 }
 
 interface QueueEntry {
-  /** Neighbour slots already used, bit `8 >> slot`. */
+  /** Neighbor slots already used, bit `8 >> slot`. */
   used: number;
   node: number;
   cost: number;
@@ -106,7 +106,7 @@ export function searchGraph(
 
 /**
  * Route reconstruction (0x28DE3–0x28E7A): from `start`, repeatedly take the
- * first used neighbour whose label plus the link cost equals the current
+ * first used neighbor whose label plus the link cost equals the current
  * label. The game stops after four nodes (the fleet's route cache); pass
  * `Infinity` for the whole route.
  */

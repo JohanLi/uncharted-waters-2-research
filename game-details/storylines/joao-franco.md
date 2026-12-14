@@ -693,7 +693,7 @@ byte, so it does not depend on which of the five captains reaches João
 first, and it is active whether or not the Harbor departure window has been
 used. The scene ends with `F8`, which in a before-battle hook cancels the
 battle before it starts (outcome code 8, `MAIN.EXE 0x150F4–0x15105`; see
-[Cancelled battles](../naval-battle.md#cancelled-battles)).
+[Canceled battles](../naval-battle.md#canceled-battles)).
 
 After Ezequiel joins, the story script changes all five Spanish fleets from
 objective `7` to objective `10`, still targeting João. Objective 10 follows
@@ -768,9 +768,9 @@ are before-battle routes, checked when the opposing captain's fleet byte is not
 | Ezequiel's Spanish force, fleet IDs `15–19` | Rocco asks whether João really means to attack Ezequiel and the Spanish fleet. The following exchange calls him a nitwit. | **Nitwit**                          |
 
 Choosing **No** plays a short relieved exchange and ends with `F8`, which
-cancels that battle before it starts (outcome 8). The cancelled battle still
+cancels that battle before it starts (outcome 8). The canceled battle still
 applies the naval Relation and Friendship changes against Spain
-([Cancelled battles](../naval-battle.md#cancelled-battles)): the
+([Canceled battles](../naval-battle.md#canceled-battles)): the
 Portugal–Spain Relation falls by 3–7 and, without the Portuguese Letter of
 Marque, João's Portuguese Friendship rises by 5–9 while his Spanish Friendship
 falls by 10–14 ([Diplomatic class](../friendship.md#diplomatic-class)).

@@ -1,5 +1,5 @@
 // The Info menu's Chart, drawn from the game's own files: GRAPH.DAT record 25
-// in the sepia palette, with a colour-13 box over every uncharted cell, as
+// in the sepia palette, with a color-13 box over every uncharted cell, as
 // MAIN.EXE 0x22D09 draws it (game-details/at-sea.md#charted-areas-and-known-ports).
 // Three states: a new game's 130 cells, every cell a fleet can chart, and the
 // whole map. The cells a fleet can chart come from a flood fill of the world
@@ -29,13 +29,13 @@ const FIRST_IMPASSABLE = 0x34;
 // A new game charts columns 4–16 of rows 8–17 (MAIN.EXE 0x1B90A).
 const START = { columns: [4, 16], rows: [8, 17] } as const;
 // The overview: cells of 6 × 6 pixels from (50, 50), the first screen column
-// being chart column 90 − 30 (DS:0x08D7), uncharted ones boxed in colour 13,
+// being chart column 90 − 30 (DS:0x08D7), uncharted ones boxed in color 13,
 // faded in to the sepia palette at DS:0xAB3E.
 const CHART_RECORD = 25;
 const CELL_PIXELS = 6;
 const ORIGIN = 50;
 const FIRST_COLUMN = COLUMNS - 30;
-const UNCHARTED_COLOUR = 13;
+const UNCHARTED_COLOR = 13;
 const SEPIA_PALETTE = 0xab3e;
 
 const cellIndex = (column: number, row: number) => row * COLUMNS + column;
@@ -52,7 +52,7 @@ function startingCells(): Set<number> {
  * Every cell a fleet can chart: flood-fill the positions where its 2 × 2
  * block is all passable, one tile in any direction with the map wrapping east
  * to west, from the sea off Lisbon, and chart each position's cell and its
- * eight neighbours. An upper bound: it allows every diagonal step the block
+ * eight neighbors. An upper bound: it allows every diagonal step the block
  * fits through and ignores the window clamping at the map parts' edges.
  */
 function chartableCells(tiles: Uint8Array, height: number): Set<number> {
@@ -110,7 +110,7 @@ function chartableCells(tiles: Uint8Array, height: number): Set<number> {
 function drawChart(
   background: Uint8Array,
   width: number,
-  boxColour: readonly number[],
+  boxColor: readonly number[],
   charted: Set<number> | "all",
 ): Uint8Array {
   const pixels = Uint8Array.from(background);
@@ -123,7 +123,7 @@ function drawChart(
         for (let dx = 0; dx < CELL_PIXELS; dx++) {
           const x = ORIGIN + screenColumn * CELL_PIXELS + dx;
           const y = ORIGIN + row * CELL_PIXELS + dy;
-          pixels.set(boxColour, (y * width + x) * 3);
+          pixels.set(boxColor, (y * width + x) * 3);
         }
     }
   }
@@ -155,7 +155,7 @@ export async function run(): Promise<void> {
   const record = readGraphRecords(graph)[CHART_RECORD];
   if (!record) throw new Error(`GRAPH.DAT has no record ${CHART_RECORD}`);
   const image = decodeGraphRecord(record, sepia);
-  const box = sepia[UNCHARTED_COLOUR]!;
+  const box = sepia[UNCHARTED_COLOR]!;
   for (const [name, charted] of [
     ["chart-start", start],
     ["chart-chartable", chartable],

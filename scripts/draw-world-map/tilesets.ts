@@ -41,7 +41,7 @@ export const SEA_PALETTE_NAMES = [
 export type SeaPaletteName = (typeof SEA_PALETTE_NAMES)[number];
 
 // MAIN.EXE's data segment, and the five sea palettes it holds at
-// DS:0xA892 + 0x30 × n (see game-details/at-sea.md#colours).
+// DS:0xA892 + 0x30 × n (see game-details/at-sea.md#colors).
 const DATA_SEGMENT = 0x3657;
 const SEA_PALETTES = 0xa892;
 const PALETTE_BYTES = 16 * 3;
@@ -52,13 +52,13 @@ function channel(value: number): number {
   return (dac << 2) | (dac >> 4);
 }
 
-/** A 16-colour palette at `DS:offset`, stored as blue, red, green per colour. */
+/** A 16-color palette at `DS:offset`, stored as blue, red, green per color. */
 export function readPaletteAt(exe: Buffer, offset: number): Rgb[] {
   const start = exe.readUInt16LE(8) * 16 + DATA_SEGMENT * 16 + offset;
-  return Array.from({ length: 16 }, (_, colour): Rgb => {
+  return Array.from({ length: 16 }, (_, color): Rgb => {
     const [blue, red, green] = exe.subarray(
-      start + colour * 3,
-      start + colour * 3 + 3,
+      start + color * 3,
+      start + color * 3 + 3,
     );
     return [channel(red!), channel(green!), channel(blue!)];
   });
@@ -104,7 +104,7 @@ export async function readRegularTileIndices(
   return output;
 }
 
-export function colourTiles(
+export function colorTiles(
   indices: Uint8Array,
   palette: readonly Rgb[],
 ): Uint8Array {
@@ -117,5 +117,5 @@ export async function readRegularTiles(
   path: string,
   palette: readonly Rgb[],
 ): Promise<Uint8Array> {
-  return colourTiles(await readRegularTileIndices(path), palette);
+  return colorTiles(await readRegularTileIndices(path), palette);
 }

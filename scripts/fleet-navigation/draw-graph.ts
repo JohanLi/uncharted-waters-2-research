@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  colourWorldMap,
+  colorWorldMap,
   MAP_HEIGHT,
   MAP_WIDTH,
   mapX,
@@ -18,7 +18,7 @@ import { findRoute } from "./route.js";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 
-function tileColour(tile: number): [number, number, number] {
+function tileColor(tile: number): [number, number, number] {
   if (tile < 0x34) return [22, 52, 110]; // sea and coast
   if (tile >= 0x74 && tile <= 0x7b) return [230, 230, 230]; // ports
   return [70, 100, 70]; // other land, rivers and villages
@@ -42,7 +42,7 @@ function linkPath(
 }
 
 export async function run(): Promise<void> {
-  const pixels = await colourWorldMap(tileColour);
+  const pixels = await colorWorldMap(tileColor);
 
   const graph = loadGraph();
   const active = graph.nodes.slice(0, graph.count);
@@ -62,10 +62,10 @@ export async function run(): Promise<void> {
   const examples = [
     {
       to: { x: 2064, y: 722 },
-      colour: "#ff4136",
+      color: "#ff4136",
       label: "Lisbon → Pernambuco",
     },
-    { to: { x: 1736, y: 532 }, colour: "#2ecc40", label: "Lisbon → Veracruz" },
+    { to: { x: 1736, y: 532 }, color: "#2ecc40", label: "Lisbon → Veracruz" },
   ];
   for (const example of examples) {
     const route = findRoute(graph, LISBON, example.to)!;
@@ -73,7 +73,7 @@ export async function run(): Promise<void> {
       const a = graph.nodes[route.nodes[step - 1]!]!;
       const b = graph.nodes[route.nodes[step]!]!;
       for (const [x1, y1, x2, y2] of linkPath(a.x, a.y, b.x, b.y)) {
-        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${example.colour}" stroke-width="5"/>`;
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${example.color}" stroke-width="5"/>`;
       }
     }
   }
@@ -86,7 +86,7 @@ export async function run(): Promise<void> {
   svg += `<line x1="40" y1="${MAP_HEIGHT - 115}" x2="80" y2="${MAP_HEIGHT - 115}" stroke="#ffd21f" stroke-width="3"/><text x="92" y="${MAP_HEIGHT - 107}" font-family="Helvetica,Arial" font-size="22" fill="white">Graph link (622 nodes)</text>`;
   examples.forEach((example, index) => {
     const y = MAP_HEIGHT - 80 + index * 36;
-    svg += `<line x1="40" y1="${y}" x2="80" y2="${y}" stroke="${example.colour}" stroke-width="5"/><text x="92" y="${y + 8}" font-family="Helvetica,Arial" font-size="22" fill="white">${example.label}</text>`;
+    svg += `<line x1="40" y1="${y}" x2="80" y2="${y}" stroke="${example.color}" stroke-width="5"/><text x="92" y="${y + 8}" font-family="Helvetica,Arial" font-size="22" fill="white">${example.label}</text>`;
   });
   svg += `<text x="20" y="40" font-family="Helvetica,Arial" font-size="30" font-weight="bold" fill="white" stroke="black" stroke-width="5" paint-order="stroke">NPC navigation graph (DATA1.004)</text>`;
   svg += "</svg>";

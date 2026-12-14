@@ -177,7 +177,7 @@ required favor = floor(80 / (1 + low-threshold flag))
 The waitress first asks for a nation (raw 534): one of Portugal through
 Holland, or Piracy (names at `DS:0xA2C`). She then asks for a class (raw 535)
 from `MENU.DAT` entry 44, “Merchant fleet / Convoy / Voyaging Fleet”, or for
-Piracy entry 45, “Buccaneers / Corsairs / Privateer”. Cancelling the class
+Piracy entry 45, “Buccaneers / Corsairs / Privateer”. Canceling the class
 leaves no request. Record byte `+0x0D` keeps the nation in its low four bits
 and the class in its high four. Byte `+0x0E` is the number of days, announced
 with raw 536:

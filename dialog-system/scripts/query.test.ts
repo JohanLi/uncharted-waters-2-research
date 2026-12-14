@@ -1563,7 +1563,7 @@ test("resolves Shipyard model lists, repairs, remodeling, and investment", async
   );
   assert.equal(randomAdvice.command?.confidence, "ambiguous");
   assert.match(randomAdvice.command?.uncertainties[0] ?? "", /gameplay RNG/);
-  const cancelledCapacity = ordinaryBuildingEntry(
+  const canceledCapacity = ordinaryBuildingEntry(
     save,
     1,
     0x02,
@@ -1573,9 +1573,9 @@ test("resolves Shipyard model lists, repairs, remodeling, and investment", async
     data,
     ["new-ship", "1", "Beech", "yes", "yes", "cancel"],
   );
-  assert.equal(cancelledCapacity.command?.disposition, "completed");
+  assert.equal(canceledCapacity.command?.disposition, "completed");
   assert.match(
-    cancelledCapacity.command?.effects[2] ?? "",
+    canceledCapacity.command?.effects[2] ?? "",
     /default allocation/,
   );
   const unaffordableOrder = ordinaryBuildingEntry(
@@ -2640,7 +2640,7 @@ test("sets the opposing captain and leaves the post-battle fleet unknown", async
   assert.ok(result.notes.some((note) => /sailor 60/.test(note)));
 });
 
-test("reports F8 in a before-battle route as a cancelled battle", async () => {
+test("reports F8 in a before-battle route as a canceled battle", async () => {
   // Ali's section-2 route 0xA101 ends Catalina's decoy encounter with F8,
   // which cancels the battle (MAIN.EXE 0x150FD, outcome code 8).
   const save = await storySave(5, 0xff, 2, 0);
@@ -2650,11 +2650,11 @@ test("reports F8 in a before-battle route as a cancelled battle", async () => {
     1,
     parseQueryAction("before-battle:1"),
   );
-  const cancelled = result.outcomes.filter((outcome) =>
+  const canceled = result.outcomes.filter((outcome) =>
     outcome.effects.some((effect) => /^cancel the battle/.test(effect)),
   );
-  assert.equal(cancelled.length, 1);
-  assert.ok(!cancelled[0]!.effects.some((effect) => /force exit/.test(effect)));
+  assert.equal(canceled.length, 1);
+  assert.ok(!canceled[0]!.effects.some((effect) => /force exit/.test(effect)));
 });
 
 test("a protagonist battle cancellation skips the shared before-battle route", async () => {

@@ -109,7 +109,7 @@ don't seem to have enough,” and the visit ends. Otherwise the game deducts 50
 gold, displays raw index 301, “Very well. Take a seat,” and performs the
 selected reading before returning to the main menu. The payment comes
 straight after the menu, before any command's own dialogue (`0x3357B–0x335C7`).
-The menu greys out **Mates** when there is no mate (`FC4:0x2FC1` returns 0,
+The menu grays out **Mates** when there is no mate (`FC4:0x2FC1` returns 0,
 mask bit 8) and **Love** when the second protagonist (`DS:0x1439` = 1) is
 playing (mask bit 4, `0x33549–0x33561`).
 
@@ -141,7 +141,7 @@ exact eligibility test and favor ranges are documented in
 **Mates** (`0x334A8`), already paid for, first asks “Whose fortune shall I
 tell?” (raw 792) and waits, then lets the player select an employed mate in
 list type 9 (`FC4:0x5904` with `0x89`: column 45, y 176, 31 columns, titled
-`MENU.DAT` 47 “Mate”). Cancelling the list ends the command with the fee
+`MENU.DAT` 47 “Mate”). Canceling the list ends the command with the fee
 spent. It gives two readings. The first uses the mate's Luck:
 
 |  Luck | Reading                                                                |
@@ -203,7 +203,7 @@ y 32, 18 text columns and 10 rows (`DS:0x122C`), titled “Mate” (`MENU.DAT`
 chosen (`0x1AC0B–0x1AC1B`); the same type and flag serve the Pub's **Meet**
 (`0x2C6C1`). The chosen sailor's window opens (`0:0x7C27`), the exchange below
 runs once (`0x2E8AB`), the window closes (`0:0x7690`), and the list is
-collected and shown again until it is cancelled (`0x2EA4D–0x2EA83`).
+collected and shown again until it is canceled (`0x2EA4D–0x2EA83`).
 
 When the Lodge has nobody, the collector returns either 0 or, when the Pub
 has sailors, the Pub's count with the list's first entry set to `0xFF`
@@ -253,19 +253,19 @@ item count of 2 (`0x2EA0E–0x2EA16`), and its dispatch table at `DS:0xB62C`
 holds only two routines, so **Duel** never appears. **Meet** runs the Pub
 patron's **Gossip** (`0x2D52D` → `0x2C283`) and **Hire** the shared hiring
 core with the Lodge's flag (`0x2D53D` → `0x2C4EE`). Either command, or
-cancelling the menu, ends the exchange and returns to the list
+canceling the menu, ends the exchange and returns to the list
 (`0x2EA1F–0x2EA3D`). In the hiring core the protagonist asks raw 48 in his
 own window at the top (`0:0x7BF9`: column 13, y 16, his face at column 15,
 y 32), drawn over the vendor's while the sailor's window stays below, and it
-closes before the sailor answers (`0x2C541–0x2C558`). Cancelling the list
+closes before the sailor answers (`0x2C541–0x2C558`). Canceling the list
 returns to the Lodge menu.
 
 **Port Info** (`0x2EA96`) draws the card used by the ship card, `GRAPH.DAT`
 record 22 at (104, 136) (`FC4:0xB592` = `0x207D2`), and on it “Support” in
-colour 1 at column 35, y 152 (`DS:0xB634`). For each nation from Portugal to
+color 1 at column 35, y 152 (`DS:0xB634`). For each nation from Portugal to
 Holland it prints the name and the Support byte from the port's metadata
-record, as `%-14s %3d%%` in colour 0 at column 21, y `(11 + nation) × 16`
-(`DS:0xB642`, `0x2EAD1–0x2EB06`). It writes “Ally” in colour 2 at column 46
+record, as `%-14s %3d%%` in color 0 at column 21, y `(11 + nation) × 16`
+(`DS:0xB642`, `0x2EAD1–0x2EB06`). It writes “Ally” in color 2 at column 46
 of the row whose nation index equals the low three bits of the port's
 display-record byte `+0x13` (`DS:0xB64E`, `0x2EB09–0x2EB2A`), and waits for a
 key (`FC4:0x4638`), the cached allegiance described in
@@ -321,7 +321,7 @@ The entry preprocessing at `0x2E7E2–0x2E7EF` calls the shared capital helper
 (`0x0FC4:B44C`, file offset `0x2068C–0x206BF`), which compares the current port
 with all six nation-record capital IDs, and sets the third-entry disabled bit
 when there is no match. This is an any-capital check, not a check for the
-protagonist's own nation. Cancelling Supply or Moor returns to the Harbor menu
+protagonist's own nation. Canceling Supply or Moor returns to the Harbor menu
 and restores its ordinary greeting. Sail returns there only when departure is
 declined or refused; a confirmed departure changes the player to the at-sea
 state.
@@ -368,19 +368,19 @@ success to the town loop (see
 Supply (`0x2DC3F`) opens nothing without a ship. Otherwise it draws a
 window at column 13, y 32, 46 columns wide and `(ships + 2) × 24` tall, style
 0 with no shadow (`0:0x707B`, `0x2DC5E–0x2DC73`). The toggle `"Load  "`
-(`DS:0xB5D0`) is printed in colour 4 at column 16, y 48, and raw index 1394,
+(`DS:0xB5D0`) is printed in color 4 at column 16, y 48, and raw index 1394,
 `Water Food Lumber Shot`, at column 32, y 48. Each ship's row (`0x2DB08`) is
 raw index 1393, `"%-16s %4d %4d %4d %4d"` with the name, water / 10, food / 10,
 lumber and shot, at column 16, y `72 + 24i`, redrawn black on cream after
 every operation. Every ship row has four hit cells, x `264 + 40j` to
 `296 + 40j`, y `72 + 24i` to `88 + 24i`, one per resource, and four more
 cells, all x 128–192, y 48–64, cover the toggle (`0x2DBD5–0x2DC07`). The grid
-picker (`FC4:0x43B1`, four columns, cancellable) starts on the first cell
+picker (`FC4:0x43B1`, four columns, cancelable) starts on the first cell
 each time. A ship cell `n` loads or unloads resource `n & 3` of ship `n / 4`
 directly (`0x2D81D` to load, `0x2DA06` to unload, then `0:0x8745`), with no
 resource menu. Any of the last four cells (`n ≥ count − 4`, `0x2DCBF–0x2DCC7`)
-flips the toggle, reprinted in colour 4 at column 16, y 48 as `"Load  "` or
-`"Unload"` (`DS:0xB5D7`). Cancelling calls `0:0x8D4E(3)`, shows raw index 56
+flips the toggle, reprinted in color 4 at column 16, y 48 as `"Load  "` or
+`"Unload"` (`DS:0xB5D7`). Canceling calls `0:0x8D4E(3)`, shows raw index 56
 from the vendor and returns to the Harbor menu (`0x2DD52–0x2DD5E`).
 
 For one ship, occupied cargo space is:
@@ -498,7 +498,7 @@ commands are **Sail**, **Supply**, and **Rename Port**: they reuse the ordinary
 Sail and Supply handlers but do not offer Moor.
 
 Rename Port begins at `0x2E411` and accepts at most eight characters.
-Cancelling restores the previous name. A proposed name is compared with all
+Canceling restores the previous name. A proposed name is compared with all
 other 129 port names; raw index 927 rejects a duplicate, while raw index 928
 confirms a unique name and includes it in the response. Selecting the existing
 name is allowed because the current port is excluded from the duplicate scan.
@@ -507,7 +507,7 @@ name is allowed because the current port is excluded from the duplicate scan.
 
 The Item Shop handler begins at `MAIN.EXE 0x2FC9A`. **Buy** dispatches to
 `0x2F9CC`, and **Sell** dispatches to `0x2FB03`. Both commands contain an
-internal item-selection loop. Cancelling that loop returns to the Item Shop's
+internal item-selection loop. Canceling that loop returns to the Item Shop's
 two-command menu; leaving the main menu returns outside without an additional
 farewell.
 
@@ -573,20 +573,20 @@ it in a window at column 12, y 128, 48 columns by 176 pixels
 
 | Element            | Place                                      | Source                                                                                     |
 | ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Name and type      | column 16, y 144                           | `DS:0xB676`, `ESC C1 %s ESC C0 (%s)`: the name in colour 1, the type name from `DS:0x0AD2` |
+| Name and type      | column 16, y 144                           | `DS:0xB676`, `ESC C1 %s ESC C0 (%s)`: the name in color 1, the type name from `DS:0x0AD2` |
 | In use             | after the type                             | `DS:0xB684`, `ESC C5 In Use ESC C0`, only when the caller asks and flag `0x10` is set      |
 | Picture            | (128, 192)                                 | `0:0x7A6D` with picture byte `+0x11` + 0x63                                                |
-| Attack (types 0–3) | column 16, y 168                           | message 1371, “Attack”, two spaces, and the grade in colour 2                              |
-| Defense (type 6)   | column 16, y 168                           | message 1372, “Defense”, a space, and the grade in colour 2                                |
+| Attack (types 0–3) | column 16, y 168                           | message 1371, “Attack”, two spaces, and the grade in color 2                              |
+| Defense (type 6)   | column 16, y 168                           | message 1372, “Defense”, a space, and the grade in color 2                                |
 | Description        | columns 26–56 from y 176, 16 pixels a line | the item's 172-byte text record (`0xB9A`, `FC4:0x5E4E`), line height `DS:0x87F6` = 16      |
 
 The text margins are columns 14–58 while the name is written (`0x2F234`) and
 26–56 for the description (`0x2F318–0x2F327`); the line height returns to 18
 afterwards (`0x2F33B`). The grade indexes `MENU.DAT` 34 (D, C, B, A, star):
 for swords, rating byte `+0x14` − 5 divided by 6, or the star from 35
-(`0x2F2B0–0x2F2C9`); for armour, rating − 10 divided by 10, or the star above
+(`0x2F2B0–0x2F2C9`); for armor, rating − 10 divided by 10, or the star above
 40 (`0x2F2E4–0x2F2FD`). The division is signed and rounds toward zero, so
-ratings below 11 (swords) or 20 (armour) give D. Types 4 and 5 get no grade.
+ratings below 11 (swords) or 20 (armor) give D. Types 4 and 5 get no grade.
 
 Raw index 247 (“I'll take it for %ld gold pieces.”) is adjacent to the sale
 messages but is not referenced by this Item Shop sell routine. A confirmed
@@ -779,7 +779,7 @@ qualifying donation.
 The Market main handler begins at `MAIN.EXE 0x2AFD1`. **Buy Goods** begins at
 `0x2A6DB`, **Sell Goods** at `0x2A8C4`, **Invest** at `0x2ABC7`, and
 **Market Rate** at `0x2AFA5`. Buy Goods delegates its selection and transaction
-work to the larger routine at `0x2A336`. Cancelling a command returns to the
+work to the larger routine at `0x2A336`. Canceling a command returns to the
 four-command Market menu; leaving that menu returns outside without a farewell.
 
 **Buy Goods** (`0x2A6DB`) runs the pre-check below, then the vendor says
@@ -803,7 +803,7 @@ asking price, `DS:0xB463`, `0xB46D` for the specialty) at column
 `Goods / Rate`, is printed at y 144 over each of the first two listed goods,
 at columns 16 and 37 (`0x2A45A–0x2A479`); the specialty's row adds none.
 Each entry's hit box is x `128 + 176 × (i & 1)` to 160 pixels further,
-16 tall, and the grid picker (`FC4:0x43B1`, two columns, cancellable,
+16 tall, and the grid picker (`FC4:0x43B1`, two columns, cancelable,
 `0x2A5C5`) chooses one. The whole parchment, x 104–472, y 136–296, is the
 box after them. The parchment and list are drawn again at the start of
 every round. Choosing one follows this dialogue:
@@ -851,7 +851,7 @@ T = P − floor((P − F) / 2)          lowest offer accepted
 C = P − floor((T − F) / 2)          price named in raw index 12
 ```
 
-Each round asks for an offer from 0 to `P` (`0x2A1CA–0x2A1F3`). Cancelling,
+Each round asks for an offer from 0 to `P` (`0x2A1CA–0x2A1F3`). Canceling,
 or offering 0, returns to the goods list. An offer of at least `T` is accepted
 at the offered price (raw index 10, `0x2A2D9`). A lower offer never ends the
 negotiation. When `T − F` is 0 or 1 the seller answers with raw index 11;
@@ -961,17 +961,17 @@ is a table on the parchment (`0x2A7EC`): raw index 407, `Goods / Load /
 Rate`, at column 20, y 144, and each goods slot below `0x2E` as raw index 408
 (name, quantity and what the Market pays) at column 20, y `160 + 24k`, its
 hit box x 160–408, 16 tall, picked with the grid picker (one column,
-cancellable). The number input (`0:0x5742`, 0 to the quantity carried) opens
+cancelable). The number input (`0:0x5742`, 0 to the quantity carried) opens
 with no message (`0x2A90F–0x2A92F`). The quantity is removed, its proceeds
 are added to on-hand gold, the selected category rate and the smaller
 market-wide adjustment are lowered, an emptied slot is cleared, and the
 ship's table is shown again while it carries goods. Once it carries none, the
 Bookkeeper-first spokesman (`0:0x8F3F`) says raw index 21 and waits
 (`0x2AA5C`), and the ship list returns, or the command ends when no ship
-carries goods any more, without saying it twice (`SI` = 0). Cancelling the
+carries goods any more, without saying it twice (`SI` = 0). Canceling the
 table returns to the ship list. When no ship carries goods on entering, the
 same spokesman says raw index 21 (`0x2AA86`) and the command ends.
-Cancelling the ship list returns to the Market menu.
+Canceling the ship list returns to the Market menu.
 
 **Invest** adds to an accumulated-investment word in the port's saved 37-byte
 metadata record: metadata `+0x04` for the Market and `+0x08` for the Shipyard.
@@ -1022,7 +1022,7 @@ rises by `r`. A rate moved by trading therefore recovers by only 1–5 points
 
 **Market Rate** (`0x2AFA5`) fills the working list with the ten categories
 and opens the “Type of Goods” list window (`FC4:0x5904` type 8, `0x2AFBD`),
-again after each table until it is cancelled. A category (`0x2AD01`) brings
+again after each table until it is canceled. A category (`0x2AD01`) brings
 raw index 151 from the vendor with the category name (`DS:0x990`) and its
 rate + 50, without a wait, and draws the parchment. Every goods of the
 category is listed, sold here or not: raw index 379, `Goods / Sells at /
@@ -1131,9 +1131,9 @@ repeats until it is left; rows always show the crews as they are now.
 
 With Dismiss Crew, picking a ship has the First Mate (`0:0x8F64`) ask raw 857,
 “How many men will you assign for %s (0-%d)?”, with the ship's name and crew,
-and the number pad (`0:0x5742`, cancellable through `DS:0x8E9C` = 1) goes from
+and the number pad (`0:0x5742`, cancelable through `DS:0x8E9C` = 1) goes from
 0 to the crew, or the bunks if fewer (`0:0x4B54`, `0x2B5BB–0x2B5EC`).
-Cancelling, or entering the current crew, takes the window off (`0:0x7690`)
+Canceling, or entering the current crew, takes the window off (`0:0x7690`)
 and goes back to the list. A smaller number clears the window's text
 (`0:0x7C8F`) and asks raw 858, “%d %s will be discharged. Is this OK?”, with
 the difference and “man” or “men” (`DS:0xB4FC`, `DS:0xB500`), with YES/NO
@@ -1143,7 +1143,7 @@ crew (`0x2B612–0x2B64F`). Leaving the list ends the command at once
 
 With Recruit Crew, picking a ship asks nothing: the ship's crew card
 (`0x2B3C6`, below) is drawn and the pad goes from 0 to the sailors still to
-place plus the ship's crew, or the bunks if fewer. Cancelling restores the
+place plus the ship's crew, or the bunks if fewer. Canceling restores the
 count and goes back to the list. An amount becomes the ship's crew at once;
 the ship's previous crew minus that amount joins the sailors still to place,
 so a crew can also be lowered here. The card is drawn again with the new crew
@@ -1167,7 +1167,7 @@ until the Pub redraws its backdrop after the command (`FC4:0xB5B6`). On it:
 | Item                         | Place            | Source                                                    |
 | ---------------------------- | ---------------- | --------------------------------------------------------- |
 | The ship's picture           | column 16, y 160 | `0:0x7DE5` with the ship type                             |
-| The ship's name, in colour 1 | column 42, y 144 | `DS:0xB4EA`, `ESC C1 %s ESC C0`                           |
+| The ship's name, in color 1 | column 42, y 144 | `DS:0xB4EA`, `ESC C1 %s ESC C0`                           |
 | “Captain %s” (raw 1396)      | column 34, y 162 | the captain's record (`0:0x5952`), so the first name only |
 | “Navigation %3d” (raw 1397)  | column 34, y 178 | floor(supply `+0x09` × crew / 100)                        |
 | “Lookout %3d” (raw 1398)     | column 34, y 194 | floor(supply `+0x08` × crew / 100)                        |
@@ -1435,7 +1435,7 @@ Info (`0x2D11D–0x2D17B`). Before each command but Give Gift her named panel
 is opened (`0:0x7BCD`, portrait `0x61` + record index) and afterwards it is
 taken off (`0:0x7690`, `0x2D1E5–0x2D239`). **Ask Info** (`0x2D090`) prints
 raw 398 in that panel and then loops on `MENU.DAT` 13 at column 60, y 104
-until it is cancelled; its first item is masked (`DS:0xA554 = 1`) unless the
+until it is canceled; its first item is masked (`DS:0xA554 = 1`) unless the
 shared story script's section and subsection (`DS:0xEE2`, `DS:0xEE3`) are both
 set (`0x2D0B0–0x2D0BE`). Its handlers are `0x2CD38` (story script hints) and
 `0x2D06C` (Port Info: raw 642 + port with more than 80 favor, else 403):
@@ -1455,7 +1455,7 @@ selection returns through that menu and then to the main Pub menu.
 #### Gamble
 
 **Gamble** begins at `0x2D249` and is always available: the Pub menu's
-grey-out mask (`0x2D4BA–0x2D4DB`) never disables it, and it does not depend
+gray-out mask (`0x2D4BA–0x2D4DB`) never disables it, and it does not depend
 on time, port, Fame, rank, or nation. With no gold it displays
 `MESSAGE2.DAT` raw index 10 (combined index 1010), “I don't deal with
 paupers.” Otherwise it offers **Black Jack** and **Dice** (labels at
@@ -1469,7 +1469,7 @@ The opponents are not Pub patrons. Each is a generated portrait with selector
 one dealer for Black Jack, two players for Dice.
 
 Bets are in gold pieces, from 10 to `min(500, gold)`; the prompt, raw 962
-“Place yer bet (10-500).”, is fixed. The entry cannot be cancelled and repeats
+“Place yer bet (10-500).”, is fixed. The entry cannot be canceled and repeats
 until the amount is in range (`0x3450C`, `0x5742`). Carried gold is one 32-bit
 counter; the “Gold Ingots” line (raw 960) shows it divided by 10,000 beside
 “Gold Pieces” (raw 959), so a bet draws on the same total. Gambling changes
@@ -1498,7 +1498,7 @@ dealer's; a tie goes to the dealer. A winning hand returns (stake included):
 | Ace and the Jack of suit 0 (card IDs 0 and 10)     |       6× | 966, “… Jack of Spades!” |
 | Ace and J, Q, or K                                 |       3× | 967                      |
 | Three 7s                                           |       4× | 969                      |
-| Three cards totalling 21 with consecutive card IDs |       4× | 970, “Sequence …”        |
+| Three cards totaling 21 with consecutive card IDs |       4× | 970, “Sequence …”        |
 | Five or more cards without busting                 |       4× | 971                      |
 | Any other win, including Ace and a 10              |       2× | 968                      |
 
@@ -1585,7 +1585,7 @@ opponent, instead of 2 (`0x3561F–0x35624`).
 Gambling draws `GRAPH.DAT` record 27 full-screen (`0:0x58B7` with 27,
 `0x2D2C4`) between a fade out and in (`0:0x98B1`, `0:0x98A7`). The fade-in
 targets the palette already set (`DS:0x9052`), the town's time-of-day
-palette, so the picture's colours 3 and 6 are `D361A2` and `F3A261`. The
+palette, so the picture's colors 3 and 6 are `D361A2` and `F3A261`. The
 picture uses only entries 0–7, which are the same in every time slot. The
 whole of `DATA1.009` (0x15C0 bytes) is read into a buffer kept at
 `DS:0xC786` (`0x2D281–0x2D2B9`): five 32 × 48 cards of 0x300 bytes, then six
@@ -1597,7 +1597,7 @@ interleaved per 8 pixels and drawn without a mask (`0:0x3CA`). The menu
 168, at y 8 and 224 (`0:0x707B`, `0x34C08`, `0x34C2D`). The dealer's
 generated face is at (184, 20) and the protagonist's portrait at (184, 236).
 The dealer's lines start at (256, 16) between columns 32 and 56
-(`0x34C41`–`0x34C57`). Each round clears the tables to colour 4: column 22,
+(`0x34C41`–`0x34C57`). Each round clears the tables to color 4: column 22,
 36 columns by 64, at y 104 and 320 (`0x343CD`). A card (`0x34426`) is the
 picture for card / 13, picture 4 being the back (card ID 52 for the dealer's
 hidden card). Its rank (`DS:0xB9C4`) is printed black on cream from the
@@ -1605,9 +1605,9 @@ card's corner (`DS:0xB9DF`). Cards go at column 23 + 5n, at y 112 for the
 dealer and 328 for the player (`0x34513`–`0x3452C`, `0x34A0C`, `0x34AC3`).
 “Gold Pieces” and “Gold Ingots” (959, 960) are printed at (256, 256) and
 (256, 276), and 995 at (256, 300) (`0x3452F`–`0x345A8`). The total (978,
-the number in colour 2) is printed at column 49, y 300 for the player and
+the number in color 2) is printed at column 49, y 300 for the player and
 y 80 for the dealer (`0x34A3B`, `0x34B13`). HIT and STAND open at column 65,
-y 48 and cannot be cancelled (`0x34A79`).
+y 48 and cannot be canceled (`0x34A79`).
 
 **Dice** (`0x35FF9`, windows `0x34EC5`): three style-2 windows: (16, 0) and
 (320, 128), 38 columns by 128, and (16, 256), 58 columns by 144. The faces
@@ -1620,12 +1620,12 @@ and draws a black strip 25 columns by 36 behind each hand, at (104, 60),
 (`0x34D81`). The opponents' panels use margins 14–39 and 43–68. The opening
 and closing lines start at column 14, y 16 and column 43, y 144 (`0x34E0C`,
 `0x34E21`). During the rounds, `0x34E43` first fills a strip 25 columns by
-47 with colour 7 at y 12 or y 140, then starts the line there. The
-hand names print in colour 1 at those places, and the player's at
+47 with color 7 at y 12 or y 140, then starts the line there. The
+hand names print in color 1 at those places, and the player's at
 column 14, y 268 (`0x35B3A`, `0x35DCC`). A throw (`0x3576D`) gives each
 unheld die `random(6)` and draws it (`0x34F4A`), waiting 20 units after each
 die (`0:0x57BE`). From the second throw on, every unheld die is first blacked
-out (colour 0, 3 columns by 32) and the game waits 20 units before the first
+out (color 0, 3 columns by 32) and the game waits 20 units before the first
 die (`0x35793–0x357CF`). It then sorts the hand, waits 10 units, and draws all five
 with “hold” 32 pixels under each held die (`DS:0xBA35`). The dice are at
 column 14 or 43 + 5n, at y 64, 192 and 336. Stakes (995) is printed at
@@ -1636,7 +1636,7 @@ column 14 or 43 + 5n, at y 64, 192 and 336. Stakes (995) is printed at
 (`FC4:0x43B1`, flags 0x81) over the dice, with hit boxes 112 + 40n to
 136 + 40n, y 336–360. Flag 1 lets Esc, 0 or the right button end it, and
 flag 0x80 (`DS:0xA56A`) gives it a box cursor instead of the XOR one: four
-rectangles in colour 4, 2 to 5 pixels outside the chosen box
+rectangles in color 4, 2 to 5 pixels outside the chosen box
 (`0x1877D–0x187EF`). With flag 2 clear the cursor starts on the first die
 (`0x19606`). The picker is called again after every choice
 (`0x35913–0x35932`), so the cursor goes back to die 1 each time. Each choice
@@ -1660,7 +1660,7 @@ following wait (`0x36060`) puts its ▽ at (288, 380). 1005 is then asked by a
 random opponent (`random(2)`, `0x36065`) through `0x34E43`, which erases
 his hand name and result line. The other panel keeps its own.
 
-When the game ends, both opponents' panels are filled with colour 7 beside
+When the game ends, both opponents' panels are filled with color 7 beside
 the portraits: column 12, y 8 and column 41, y 136, 27 columns by 112
 (`0x34D2A`, `0x34D47`). This removes their dice, holds and hand names.
 Below 10 gold (`0x360A6`), this happens before 1003 and 1004, and again on
@@ -1716,7 +1716,7 @@ is shown and the name entry (`2DFF:0x2DEA`) repeats until a name is given
 `0xFF`, `0x31A2B`) is the crew shared out again (`0x253B2`) and the Shipyard
 redrawn behind a fade (`0x31A49–0x31A64` → `0:0x8D4E`). New Ship then goes
 on with raw 257 (`0x31C3D`); a refused offer, or raw 239 when the gold does
-not cover the price, ends New Ship instead (`0x31C36–0x31C3A`). Cancelling
+not cover the price, ends New Ship instead (`0x31C36–0x31C3A`). Canceling
 the offer pad (raw 195) buys at the asked price (`0x31987–0x3199A` →
 `0x319EF`). After the model card, the vendor's line for the model (raw
 168–192, one per model in the table at `DS:0xB758`) is shown with a wait
@@ -1745,7 +1745,7 @@ figurehead table at `DS:0xAAC` (an empty name, then Sea Horse onwards), and
 the chosen row's index is stored as the material (`0x31AEA`).
 The hull is chosen after raw 254 in list type 15 (`FC4:0x5904` with `0x8F`:
 column 69, y 128, 7 columns by 6 rows, titled `MENU.DAT` 47 “Material”),
-which cannot be cancelled: a cancel reopens it at once (`0x31AD6–0x31AE6`).
+which cannot be canceled: a cancel reopens it at once (`0x31AD6–0x31AE6`).
 A NO to raw 255's design returns to raw 254 and the material list, not to
 the model list (`0x31B1C–0x31B23`).
 The material choice changes durability. The quoted price is handled before the
@@ -1753,7 +1753,7 @@ crew-bunk and gun-space inputs, so those inputs do not determine that quote.
 Confirming the quote or an accepted negotiated offer pays for and creates the
 order before those capacity inputs, which the shared capacity control
 `0x310FF` takes. New Ship clears `DS:0x8E9C` before calling it (`0x31CC5`),
-so the bunks input cannot be cancelled. The gun-space input goes up to the
+so the bunks input cannot be canceled. The gun-space input goes up to the
 model's maximum guns and opens even when that is 0 (`0x311C8–0x311D7`); a
 cancel there returns to the bunks input (`0x311DF–0x311E6`), as does a NO to
 raw 260. A layout whose cargo space does not hold the ship's load shows raw
@@ -1807,7 +1807,7 @@ when no exchange is needed, the player selects a stock slot, hears the
 vendor's line for the model (raw 168–192, with a wait, `0x31E78–0x31E8E`),
 confirms the ship at raw 193, and sees its price at raw 194. Declining the
 selected ship returns to the stock list. Rejecting the listed price opens raw
-195's offer prompt; cancelling it buys at the listed price (`0x31987–0x3199A`
+195's offer prompt; canceling it buys at the listed price (`0x31987–0x3199A`
 → `0x319EF`), and a Bookkeeper may supply raw 196's estimated minimum. An offer
 below the minimum draws `random(5)` at `0x319AE`: a zero (probability 1/5)
 shows raw 197, sets save byte `0x0C` bit `0x02` (the same-day Shipyard ejection
@@ -1850,7 +1850,7 @@ already needs no work. Otherwise raw index 205 supplies the repair cost and
 asks for confirmation; raw 206 follows a refusal, and raw 207 reports
 insufficient gold. Completion uses `MESSAGE2.DAT` raw index 47 (combined index
 1047), “This ship is in tiptop shape.” After each of these the ship list opens
-again (`0x31FDE`); only cancelling it ends Repair.
+again (`0x31FDE`); only canceling it ends Repair.
 
 Let `Dmax` and `Dcur` be the ship's maximum and current durability, `Tcur` and
 `Pcur` its current tacking and power, and `Tbase` and `Pbase` the model-table
@@ -1911,11 +1911,11 @@ and Rename begin at `0x324C9` and `0x3259B`.
 Paid remodels use raw index 207 when on-hand gold is insufficient. Each
 subcommand owns its ship-selection loop: Figurehead, Guns and Load Capacity
 open their ship list again after each remodel or refusal (`0x323EA`,
-`0x324A3`, `0x32573`), and only cancelling it returns to the Remodel menu;
-cancelling Remodel returns to the main Shipyard menu.
+`0x324A3`, `0x32573`), and only canceling it returns to the Remodel menu;
+canceling Remodel returns to the main Shipyard menu.
 Load Capacity quotes one tenth of the selected model's listed base price. It
 checks available gold before the capacity controls, but deducts the price only
-after a completed configuration; cancelling the controls leaves the gold and
+after a completed configuration; canceling the controls leaves the gold and
 ship allocation unchanged. See [Ships](./ships.md#load-capacity-remodeling).
 The controls accept crew bunks from the model's minimum through maximum crew
 and gun spaces from zero through the model's maximum guns. The remaining model
@@ -1970,7 +1970,7 @@ copies the row's RNG checkpoint into shared variable 8, and dispatches SNR0
 with the current port and Guild qualifier `0x06`. The Old
 Guild Worker then makes the mission-specific offer. Rejecting it leaves the
 shared story script idle and returns to the same three-row list. Accepting changes
-the shared section and returns to the Guild's main menu. Cancelling the list
+the shared section and returns to the Guild's main menu. Canceling the list
 also returns to the main menu.
 
 If a common assignment is already active (shared variable 6 below 6), **Job
@@ -2022,16 +2022,16 @@ The status screen rendered by `0x32F9D–0x331DB` contains:
 - alliance and blockade markers from the corresponding status bytes.
 
 It is written on the parchment (`FC4:0xB592`: `GRAPH.DAT` record 22 at
-(104, 136), drawn without saving what is under it), all of it in colour 0
-on an opaque background of colour 7: `0x32FAE` prints `ESC C0 ESC B7`
+(104, 136), drawn without saving what is under it), all of it in color 0
+on an opaque background of color 7: `0x32FAE` prints `ESC C0 ESC B7`
 (`DS:0xB8C0`) first, and nothing later changes the background. At column 18, y 144,
-combined raw 1368 puts “Profit” and “Friendship” in colour 1 on one line,
+combined raw 1368 puts “Profit” and “Friendship” in color 1 on one line,
 Profit as `%5d` between them, and the Friendship follows seven columns wide:
-a negative value is printed in colour 2 with its minus sign (`DS:0xB8C7`–
+a negative value is printed in color 2 with its minus sign (`DS:0xB8C7`–
 `0xB8F6`). Raw 1369, “Relations”, is at column 27 and raw 1370,
-“Alliance/Blockade”, at column 38, both y 176 in colour 1. The other five
+“Alliance/Blockade”, at column 38, both y 176 in color 1. The other five
 nations follow from column 18, y 192, 16 pixels a row: `%-8s  ` (`DS:0xB8FD`)
-with the name, the Relation five columns wide, negative ones in colour 2
+with the name, the Relation five columns wide, negative ones in color 2
 (`DS:0xB904`–`0xB92F`), then a plain “A” at column 42 for status bit `0x20`
 (alliance) and a “B” at column 51 for bit `0x10` (blockade); both can
 appear. There is no wait of its own: the vendor's two comments follow at
@@ -2073,7 +2073,7 @@ routes an opportunity to handle the audience. When the protagonist's or the
 shared context `0x15` route returns `F8`, Meet Ruler ends there (`0x30491`,
 `0x304A2`); otherwise a second menu opens, `MENU.DAT` 55 at column 30, y 104
 (`0x304DE–0x304E6`, the only building menu at that column), with no ruler on
-screen yet. **Letter of Marque** is greyed out at a foreign Palace (mask
+screen yet. **Letter of Marque** is grayed out at a foreign Palace (mask
 `DS:0xA554` = 2 when the capital's cached nation differs from the
 protagonist's, `0x304BA–0x304D4`). The screen is restored before the menu and
 after each command (`FC4:0xB5B6`, `0x304A6`, `0x3050E`).

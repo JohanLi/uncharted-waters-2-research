@@ -97,7 +97,7 @@ and sets the palette for the hour or the weather (`0x1E9B4`). Finally
 
 The fleet stays on the tile where it entered the port, and the view keeps
 its saved origin (`DS:0x118A`, save-slot offset `0x362`). Only a new game
-re-centres it (`0x1BA38`): origin = fleet − 11, kept inside the fleet's map
+re-centers it (`0x1BA38`): origin = fleet − 11, kept inside the fleet's map
 part and within rows 0–1056.
 
 **Port Call** (`0x211EE`) looks at the 12 tiles touching the sides of the
@@ -223,7 +223,7 @@ original heading (`0x374E0–0x37524`). Within its 720-tile map part the fleet
 never straddles the seam: a step that would put its left tile in the part's
 last column, or past either edge, moves one tile further, keeps its row, and
 skips the land test (`0x372F9–0x37355`). A step past the top or bottom row
-is cancelled.
+is canceled.
 
 ### Fleet speed
 
@@ -424,10 +424,10 @@ and otherwise from entry `0x1D`, which offers Anchor (`0x266B4–0x266C2`),
 and dispatches through a jump table at `0x2670F`. The menu repeats while `SI`
 stays 0 and no end state is set (`0x26762–0x26769`): View leaves it 0, so the
 menu comes back after View; Gossip sets it only when `0x2620F` returns 0,
-and that routine returns 1 when its list is cancelled or no fleet is near
+and that routine returns 1 when its list is canceled or no fleet is near
 (`0x2626A`), so the menu also comes back then; Options passes on its result,
 0 when it is left and 1 after a load (`0x26E01`, `0x26DEE`). Every other
-command, and cancelling the menu, sets 1 and returns to the sea:
+command, and canceling the menu, sets 1 and returns to the sea:
 
 | Entry | Command     | Handler                                                                        |
 | ----: | ----------- | ------------------------------------------------------------------------------ |
@@ -476,21 +476,21 @@ no further input, so the fleet keeps sailing every tick.
 
 While the left button is held over the 384 × 384-pixel view, the view acts
 as a 3 × 3 grid of 128-pixel cells in numeric-keypad order, 1 at the bottom
-left (`0x268F1–0x2695B`); the grid is fixed on the screen, not centred on the
+left (`0x268F1–0x2695B`); the grid is fixed on the screen, not centered on the
 fleet, and the button is polled every tick. The pointer takes a shape for the
-cell under it: an arrow for each outer cell and a centre mark
+cell under it: an arrow for each outer cell and a center mark
 (`0xC2E4–0xC348`). Esc, 0, or the right button (tested at `0x202A5`) pauses
 until the next key or click, which is then handled as usual
 (`0x26960–0x269C7`). While a party is ashore (`DS:0x1189 & 0x18`) only the
 tabs respond.
 
-**Destination mode** (key 5, the hub, or the view's centre cell, `0x36CAB`)
+**Destination mode** (key 5, the hub, or the view's center cell, `0x36CAB`)
 anchors the fleet and, unless a destination is already set, shows “Set your
 destination.” (`DS:0xBBBC`) in a window at column 21, y 200, 30 columns by
 32 pixels (`0:0x7648` → `0xCC48`). That window is not framed: `0xCB9B` ANDs
 the shadow's checker (`DS:0x8F44`, mode 2) over it two rows at a time, then
-draws its top and left edges in colour 7 and its bottom and right edges in
-colour 0. The string is `ESC C7 ESC B0`, and with `DS:0x87FC` = 0x300 ORed
+draws its top and left edges in color 7 and its bottom and right edges in
+color 0. The string is `ESC C7 ESC B0`, and with `DS:0x87FC` = 0x300 ORed
 into the blit mode for a background of 0 (`0x9B98`), its text goes on at
 column 23, 8 pixels down (`0xCC61`). The pointer becomes the ship's wheel,
 the 24 × 24 cursor at `DATA1.014` 0x2840 (`0x36CBC`). A cursor is
@@ -501,7 +501,7 @@ one the pointer's reported position is the driver's plus 16 on both axes
 The tile picker (`0x1AEEB`, also used by View at `0x25470`) takes 24 × 24
 cells of 16 pixels from (96, 8) and moves a 2 × 2-tile box over columns and
 rows 0–22, starting on the fleet. The box is the 32 × 32 stencil at
-`DATA1.014` 0x3820, corner brackets and a centre cross, in colour 7 (blit
+`DATA1.014` 0x3820, corner brackets and a center cross, in color 7 (blit
 mode 0x407, `0x1AD30–0x1AD6D`). The arrow keys or 8, 2, 4, 6 move it one
 tile, wrapping at the edges. Enter confirms; Esc, 0 or the right button
 cancel. The pointer is confined to the view (`1E5F:0x3218`, `0x1AF69`).
@@ -510,7 +510,7 @@ While the button is held the box follows it, with its top-left cell at
 pointer is therefore in the box's lower-right cell, and with the wheel's
 offset, the box's corner is the cell under the wheel picture's top-left
 corner. Release confirms (`0x1AE4D`).
-Cancelling leaves the fleet anchored. The chosen tile becomes fleet `+4/+6`.
+Canceling leaves the fleet anchored. The chosen tile becomes fleet `+4/+6`.
 If a port's top-left tile is chosen (`0x20DC2`), the target moves to the
 first of 12 tiles around the port (offsets (0, −2), (0, 2), (2, 0), (−2, 0),
 (−1, −2), (1, −2), (2, −1), (2, 1), (−1, 2), (1, 2), (−2, −1), (−2, 1),
@@ -585,8 +585,8 @@ heading (`MENU.DAT` entry 40), and the ships' names in two columns. The
 window is style 1 at (104, 32), 38 columns by 216, opened through `0xCB6C`
 with its shadow (`0x25681–0x25692`), its text between columns 15 and 51
 (`DS:0x87F8`, `0x87FA`). From y 48, 18 pixels a line (`DS:0x87F6`), it prints
-the commodore's first and last names in colour 1 and the nation and type in
-colour 0 (`DS:0xAE90`, `0xAE9A`); 18 pixels further down (`0x25703`) the speed
+the commodore's first and last names in color 1 and the nation and type in
+color 0 (`DS:0xAE90`, `0xAE9A`); 18 pixels further down (`0x25703`) the speed
 message and “Direction” and the heading (`DS:0xAEA4`). From y 152 the line
 height is 16 (`0x2577B`) and each ship's name is printed as `%-16s`
 (`DS:0xAEB9`) at column 15 or 33 in turn, with a line break after each second
@@ -780,13 +780,13 @@ drawn at columns 12 and 36 and at y 8 and 200 (`0x23331–0x2338E`). The left
 block is the one holding the player's x (`DS:0x0E38 + 0x0E3C`), one less when
 the player is in its left half and it is not block 0, and never block 3. The
 top block follows the same rule from the player's y (`0x232E8–0x23330`). Each
-building but 7 is labelled with its `MENU.DAT` entry 58 name, from the
+building but 7 is labeled with its `MENU.DAT` entry 58 name, from the
 entrances at `DS:0x0A60` (`ZA_DAT.DAT`). The label starts at column
 x − len / 2 − 24 × block + 13 (+10 for the Market, building 0) and at
 y = (y − 24 × block − 1) × 8. It is skipped when it would start left of
 column 12, end at column 60 or later, or start above y 8 or at y 376 or
 below (`0x233CC–0x2347A`). Labels print as `ESC C7 ESC B0` (`DS:0xAC98`), in
-two boxes of colour 4, one and two pixels out (`0x23483–0x234F3`).
+two boxes of color 4, one and two pixels out (`0x23483–0x234F3`).
 
 `0x286A6` runs the same place and coast passes, then its own fixed-tile pass
 (`0x28729–0x287A6`). It differs from `0x284F9` in three ways:
@@ -805,11 +805,11 @@ two boxes of colour 4, one and two pixels out (`0x23483–0x234F3`).
   of `0x49`, and row 44 `0x49` instead of `0x51`. Coasts and other land come
   from the coast pass and are unaffected.
 
-### Colours
+### Colors
 
 The map tiles are the first half of `DATA1.011`: 128 tiles of 16 × 16
 pixels, four bit-planes of 256 bits each, with the first plane as the lowest
-bit of the colour index. The palette is 16 entries of three bytes, stored as
+bit of the color index. The palette is 16 entries of three bytes, stored as
 blue, red, and green, 0–15 each, and shifted left by two into the VGA DAC
 (`0x6B6B`, `0x6BDA`). Entries 0–7 are the same in every sea palette. Entries
 8–15, which include the sea, land, desert, and ice, come from one of five
@@ -821,7 +821,7 @@ palettes at `DS:0xA892 + 0x30 × n`:
 |   1 | Dawn    | from 04:00                                    |
 |   2 | Day     | from 08:00; the Port Map uses it too          |
 |   3 | Dusk    | from 16:00                                    |
-|   4 | Fog     | during Fog: greys                             |
+|   4 | Fog     | during Fog: grays                             |
 
 The hour picks the palette through the table at `DS:0xA88A`, indexed by the
 clock (`DS:0x0737`) divided by 12, that is, in four-hour slots
@@ -836,7 +836,7 @@ The sea does not switch palettes at once. The game keeps two copies: the
 **target** palette `DS:0x9052`, which the routines above overwrite
 (`0x97BC`), and the **shown** palette `DS:0xC176`. A fade step (`0xEDD7`)
 moves every red, green, and blue value of the shown palette one level (of 16)
-toward the target, sends all 16 colours to the DAC, and reports whether
+toward the target, sends all 16 colors to the DAC, and reports whether
 anything changed.
 
 The per-tick routine `0x20447` runs one step at most per 20-minute tick,
@@ -868,28 +868,28 @@ no time-of-day change. At each four-hourly check that finds an anomaly
 palette for the hour during No Wind (`0x1E9B4`), and the state becomes 1.
 The anomaly's own four-hourly effect then sets the target again at its end
 (`0x1F27A`). When the anomaly has just ended, that target is the palette for
-the current hour, so the sea fades back from the storm or fog colours while
+the current hour, so the sea fades back from the storm or fog colors while
 the state is still 1. From day, fading to Fog or to the Storm (night) palette
 takes 8 or 9 ticks.
 
-The code also supports a reduced-colour display mode, flag `DS:0xC770`, but
+The code also supports a reduced-color display mode, flag `DS:0xC770`, but
 nothing in `MAIN.EXE` turns it on. When set, it would keep the day palette at
 all hours and in all weather (`0x1E9B4`, `0x1E9FA`, `0x20480`, `0x204CB`),
-send every colour inverted (15 minus each value, `0xEE16–0xEE3F`), skip
+send every color inverted (15 minus each value, `0xEE16–0xEE3F`), skip
 the two palette-cycling animations started at `0x1B6DB` and `0x111E3`, and
-merge text colour codes 0–3 into 0 and 4–6 into 4 (`0x9F17`). The flag lies
+merge text color codes 0–3 into 0 and 4–6 into 4 (`0x9F17`). The flag lies
 in memory that starts at zero, outside the saved game. The only store to
 it is `0x1B367`, which clears it when a new game starts (`0x1C2C5`), and no
 pointer to it exists, so in this version it is always 0. What display the
-mode was meant for is not recorded; inverted colours and fewer text colours
+mode was meant for is not recorded; inverted colors and fewer text colors
 fit a monochrome screen.
 
 ## The sea screen
 
 The frame is `GRAPH.DAT` record 2 (`0xD975–0xD988`). The side panel
 (`0xD3FC`) is redrawn after every tick. Its seven Status gauges (`0xE7C0`)
-are 50-pixel bars from x 26, rows y + 2 to y + 5, filled in colour 2 on
-colour 1, for values clamped to 0–100 and halved:
+are 50-pixel bars from x 26, rows y + 2 to y + 5, filled in color 2 on
+color 1, for values clamped to 0–100 and halved:
 
 | y   | Caption    | Value                                                                                           |
 | --- | ---------- | ----------------------------------------------------------------------------------------------- |
@@ -906,7 +906,7 @@ Power shows the byte this page calls tacking. A divisor of 0 counts as 1
 (`0xD6E7–0xD6F6`).
 
 All numbers are in the game's font ([Ports](ports.md#text-and-font)), black on
-colour 7 (`DS:0x8F7D`):
+color 7 (`DS:0x8F7D`):
 
 | Column, y | Format | Value                                                 |
 | --------- | ------ | ----------------------------------------------------- |
@@ -987,8 +987,8 @@ The one other writer is a cartographer's **Report** (`0x33BFA`): with at least
 
 The Chart's overview (`0x22D09`) draws `GRAPH.DAT` record 25 and lays the
 90 × 45 cells out at 6 × 6 pixels from (50, 50), the first column being the
-bitmap's column 90 − `DS:0x08D7` (30), and draws a colour-13 box over each
-uncharted one (`0x22D26–0x22DA0`). The fleet is a colour-11 box of 6 × 6 at
+bitmap's column 90 − `DS:0x08D7` (30), and draws a color-13 box over each
+uncharted one (`0x22D26–0x22DA0`). The fleet is a color-11 box of 6 × 6 at
 x = ((24 × 30 + X) mod 2160 − 12) / 4 + 50, y = (Y − 12) / 4 + 50, divided
 toward zero (`0x22DA2–0x22DFF`). The screen fades out first (`0:0x98B1`) and
 in to the sepia palette `DS:0xAB3E` after (`0:0x988D`, `0x22E01`).
@@ -1001,7 +1001,7 @@ which marks a one-cell step (`DS:0xBF42`, `0x1AEF3–0x1AF0A`): left and right
 (4 and 6) wrap within a row over all 90 columns, but up and down (8 and 2)
 use a fixed two-row margin, so up from row 0 goes to row 43, and down from
 row 43 or 44 subtracts 43 rows (`0x1AFC4–0x1B036`). The cursor is a
-one-pixel outline in colour 7 XORed over the 2 × 2 cells from the chosen
+one-pixel outline in color 7 XORed over the 2 × 2 cells from the chosen
 one, and again 540 pixels to the left, which shows at the left edge for the
 last columns (`0x1AC72–0x1ACF0`, `1E5F:0x3924`). The pointer is kept inside
 the grid (`1E5F:0x3218`); while the button is held the cursor takes the cell
@@ -1024,7 +1024,7 @@ chosen cell's at column 12, y 8, the one right of it at column 36, and the
 two below at y 200 (`0x22F43–0x22FA3`). It fades in to the sepia palette,
 waits for a key (`0x18685`), and the overview is drawn again with the picker
 starting on that cell (`0x22FB4–0x22FC1`). A block whose cell is not charted
-is a colour-9 box, 24 columns by 192 (`0x22A98–0x22AE0`). Leaving fades out,
+is a color-9 box, 24 columns by 192 (`0x22A98–0x22AE0`). Leaving fades out,
 redraws the screen and fades in to the normal palette (`0x22FEB–0x2307C`).
 
 ### Ports on the map
@@ -1068,9 +1068,9 @@ the sprite sheet in the second half of `DATA1.011`, loaded at `0xD835`:
 32 sprites of 32 × 32 pixels, extracted as
 [`ship-tileset.png`](../scripts/tilesets/output/ship-tileset.png), eight per
 row. Each sprite is 0x200 bytes: per row, two 16-pixel groups of four words
-each, a mask then the words of colour planes 0, 1, and 2. The blitter
-`0x7A8C` ANDs the mask into all four planes and ORs each colour word into its
-plane, so a set mask bit keeps the map pixel and a clear one gives colour
+each, a mask then the words of color planes 0, 1, and 2. The blitter
+`0x7A8C` ANDs the mask into all four planes and ORs each color word into its
+plane, so a set mask bit keeps the map pixel and a clear one gives color
 `p0 + 2·p1 + 4·p2`, one of entries 0–7.
 
 No Wind still draws every fleet; only a Storm or Fog hides them
@@ -1250,7 +1250,7 @@ Harbor **Sail** (`0x2D593`) first shows the fleet. With Graphics Delay on
 over x 96–479, y 8–391, each clearing one more pixel of every 16-pixel group,
 from the right on even rows (mask `0xFFFE`, shifted left) and from the left on
 odd ones (`0x7FFF`, shifted right). With it off the palette fades to black and
-the view is filled with colour 0 (`0x2D5B1–0x2D5C9`). A style-0 window at
+the view is filled with color 0 (`0x2D5B1–0x2D5C9`). A style-0 window at
 column 13, y 32, 46 columns by (ships + 2) × 24 (`0x2D550`) holds message 1390
 at column 25, y 48 and, for each ship at column 15, y 24 × (i + 3), message
 1391: its name, navigation and lookout crew (crew × supply byte `+0x09` or
@@ -1308,7 +1308,7 @@ fleet's top-left tile, (0, −1), (1, −1), (2, 0), (2, 1), (1, 2), (0, 2),
 fall outside the 24 × 24 view (`0x3ABF2–0x3AC29`). Each gets a 16 × 16 hit
 box at x = (view x + dx + 6) × 16, y = (view y + dy) × 16 + 8 (`0x3AB89`,
 `0x3AB6A`). They are picked with the shared rectangle selector (`0x18AFD`),
-which marks only the chosen tile: its cursor XORs colour 7 over that hit
+which marks only the chosen tile: its cursor XORs color 7 over that hit
 box (`0x18704`, blit mode 0x107). The choice starts at the index the last
 picker left in `DS:0xA568` when that is still below the count, else at 0
 (`0x18B08`). From the sea menu that is 3, its Go Ashore row, so the first
@@ -1325,7 +1325,7 @@ First-Mate-first spokesman (`0x8F64`).
 The open-land menu is `MENU.DAT` entry 36, “Sail / Repair / Search / Wait”
 (`0x3AB07`), at column 64, y 272 (`0x3AB0E–0x3AB16`), and the village menu
 entry 35, “Search / Entertain / Plunder / Sail / Wait” (`0x3A9CD`), at
-column 64, y 240 (`0x3AA00–0x3AA08`); neither can be cancelled. **Sail** asks “Shall we
+column 64, y 240 (`0x3AA00–0x3AA08`); neither can be canceled. **Sail** asks “Shall we
 cast off?” (message 417) and on Yes lifts the anchor (`0x39C84`). **Wait**
 sets `DS:0x1189` bits `0x28` on plain land, `0x30` on desert and `0x38` in a
 village (`0x3AB40`, `0x3AA3B`).
@@ -1341,7 +1341,7 @@ values for Tacking and Power), fills each bar with `100 × value / maximum`
 (`0:0x906A`), and sets three hit boxes over the captions, from x 192 to
 x 192 + 8 × (10, 7, 5), 16 tall. The grid picker (`FC4:0x43B1`, three boxes in
 one column, flags 1) chooses one, its cursor back on the first each time
-(`0x3A142–0x3A149`); cancelling it closes the window and returns to the ship
+(`0x3A142–0x3A149`); canceling it closes the window and returns to the ship
 list (`0x3A155`). The chosen stat is repaired (`0x39F76`): with no lumber in
 the fleet, message 419; with nothing missing, 420; otherwise message 421
 offers up to `min(lumber, floor((missing + 4) / 5))` planks, taken from the
@@ -1491,7 +1491,7 @@ patron, is found by Search on its tile instead of water.
 
 ### Loading water
 
-After a spring is found, a ship picker (`0x3A183`) repeats until cancelled.
+After a spring is found, a ship picker (`0x3A183`) repeats until canceled.
 It is list type 11, titled “Water” (`0x3A173`), whose rows are the ship's
 name padded to 17 columns and `"%4d/%4d"` (`DS:0xA5CA`): the barrels aboard
 and that number plus the free room (`0x19C96`). Repairs use list type 10
@@ -1602,8 +1602,8 @@ letter for `difficulty / 25` (message 1384), and its description, with
 message 1418 added for picture `0x1C`. The card is a style-0 window at
 (120, 32), 38 columns by 272, opened sideways (`0:0x721A`, `0x3A3C3`). The
 picture is at (136, 48) (`0:0x7A6D`). From column 24 it prints the name in
-colour 1 at y 48 (`DS:0xBD18`), the type at y 72 and the grade at y 88, the
-letter in colour 2. The description starts at (136, 112), 16 pixels a line
+color 1 at y 48 (`DS:0xBD18`), the type at y 72 and the grade at y 88, the
+letter in color 2. The description starts at (136, 112), 16 pixels a line
 between columns 17 and 50 (`0x3A447–0x3A459`). The text routine moves a word
 to the next line when it would end past the right margin (`0x97F3`), so a
 line holds at most 34 characters. The description ends with a space, and
@@ -1647,13 +1647,13 @@ Every Use line, and Equip's messages 148, 339 and 378, appears in a window
 at column 18, y 48, 28 columns by 96, style 0, opened with its shadow
 (`0x2F36F` → `0:0x756C`). The text keeps the message's own line breaks.
 Items that cannot be used answer
-message 1385 (arms), 1386 (shields), 1387 (armour) or 1388 (`0x2F4E4`). The
+message 1385 (arms), 1386 (shields), 1387 (armor) or 1388 (`0x2F4E4`). The
 Telescope and the unused items `0x1B` and `0x1C` say “We can see far!” (368),
 the Cat “Meow!” (369). Rat Poison answers 370 or 371, Lime Juice 375 or 376,
 and the Balm 373 (day, ticks 12–59) or 372 (night) when it ends a Storm, 374
 otherwise (`0x2F60D–0x2F6C1`). Without Celestial Navigation the protagonist
 asks for a mate who has it (message 757; 755 for one who has not), and on
-cancelling tries alone (759, 761). An instrument reading prints the latitude
+canceling tries alone (759, 761). An instrument reading prints the latitude
 (message 126 or 127) and then the longitude (128 or 129), followed by “.”.
 
 ### Measuring latitude and longitude
@@ -2057,7 +2057,7 @@ None remain.
   ports.
 - `MAIN.EXE 0x6B6B`, `0x6BDA`, `0x97BC`, `0x1E9A0`, `0x1E9B4`, `0x1E9FA`,
   `0x20447–0x20474`, `0xEDD7`, `0x1F302–0x1F314`, `DS:0xA88A`, `DS:0xA892`,
-  `DS:0x9052`, `DS:0xC176`, `DS:0xA890`: map colours, time-of-day palettes,
+  `DS:0x9052`, `DS:0xC176`, `DS:0xA890`: map colors, time-of-day palettes,
   and fading.
 - `MAIN.EXE 0xC022`, `0xC1F6–0xC472`, `0x7A8C`, `0xD835`, `DS:0x8F12`: fleet
   sprites.

@@ -4,13 +4,13 @@ import { crc32, deflateSync } from "node:zlib";
 import type { ByteGrid } from "./grid.js";
 import { REGULAR_TILE_SIZE, type Rgb } from "./tilesets.js";
 
-// The map uses at most 16 colours, so it is written as a 4-bit palette PNG
+// The map uses at most 16 colors, so it is written as a 4-bit palette PNG
 // straight from the tiles' palette indices. The compressed pixels do not
 // depend on the palette, so one encoding serves every sea palette.
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const BIT_DEPTH = 4;
-const COLOUR_TYPE_PALETTE = 3;
+const COLOR_TYPE_PALETTE = 3;
 
 function chunk(type: string, data: Uint8Array): Buffer {
   const output = Buffer.alloc(12 + data.length);
@@ -82,7 +82,7 @@ export async function writeWorldMapPng(
   header.writeUInt32BE(image.width, 0);
   header.writeUInt32BE(image.height, 4);
   header[8] = BIT_DEPTH;
-  header[9] = COLOUR_TYPE_PALETTE;
+  header[9] = COLOR_TYPE_PALETTE;
   await writeFile(
     path,
     Buffer.concat([

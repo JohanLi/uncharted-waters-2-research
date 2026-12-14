@@ -95,9 +95,9 @@ for i in range(2, len(times)):
         continue
     # The video only falls further behind; the longer since the last match,
     # the further it may have.
-    centre = (times[i] + offset) * FPS
-    lo = int(max(0, centre - 1.5 * FPS))
-    hi = int(min(len(frames), centre + (4 + min(quiet, 8)) * FPS))
+    center = (times[i] + offset) * FPS
+    lo = int(max(0, center - 1.5 * FPS))
+    hi = int(min(len(frames), center + (4 + min(quiet, 8)) * FPS))
     if hi <= lo:
         break
     err = error(screen, lo, hi)

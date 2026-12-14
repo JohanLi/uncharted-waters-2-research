@@ -32,7 +32,7 @@ const SUPPLY_ICON = { x: 16, y: 256, width: 16, height: 32 };
 const SUPPLIES = ["water", "food", "lumber", "shot"];
 const DIRECTIONS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
 
-// Fleet sprites: 32 × 32, a mask plane then three colour planes; a set mask
+// Fleet sprites: 32 × 32, a mask plane then three color planes; a set mask
 // bit lets the sea show through. Your own fleet's are the first 16: 8 × rig
 // (0 oared, 1 sailing) + 2 × pose + frame.
 const SPRITE_SIZE = 32;
@@ -55,7 +55,7 @@ const SEA_TILE = 0;
 
 // The GRAPH.DAT records drawn over the sea when a storm is announced, at
 // midnight with messages 473 and 474, and with the epilogue when the game ends
-// at sea. They use only the first eight colours, the same in every sea
+// at sea. They use only the first eight colors, the same in every sea
 // palette, bar a stray pixel or two.
 const EVENT_PICTURES = { storm: 58, rats: 57, scurvy: 59, "game-over": 61 };
 
@@ -81,16 +81,16 @@ function decodePanelPicture(
       const planes = data.subarray(position, position + 4);
       position += 4;
       for (let bit = 0; bit < 8; bit++) {
-        let colour = 0;
+        let color = 0;
         for (let plane = 0; plane < 4; plane++)
-          colour |= ((planes[plane]! >> (7 - bit)) & 1) << plane;
-        pixels.set(palette[colour]!, (y * width + group * 8 + bit) * 3);
+          color |= ((planes[plane]! >> (7 - bit)) & 1) << plane;
+        pixels.set(palette[color]!, (y * width + group * 8 + bit) * 3);
       }
     }
   return pixels;
 }
 
-/** RGBA, with the card colour that reaches the picture's edge made
+/** RGBA, with the card color that reaches the picture's edge made
  * transparent, so an icon sits on any page background. */
 function clearBackground(
   rgb: Uint8Array,

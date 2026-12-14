@@ -115,9 +115,9 @@ under the battle palette, so its index-10 and index-13 pixels show
 `#A26100` and `#007161`, not the Info palette's `#D37141` and `#715161`; then
 (`0x1196B`):
 
-- the mini-map, a colour-5 box at (424, 8), 208 × 192, with land cells as
-  colour-0 dots (`0x115A3`) and each ship as a dot at
-  (424 + 4 × col, 8 + 4 × row): the player's ships colour 7, allies 6, the
+- the mini-map, a color-5 box at (424, 8), 208 × 192, with land cells as
+  color-0 dots (`0x115A3`) and each ship as a dot at
+  (424 + 4 × col, 8 + 4 × row): the player's ships color 7, allies 6, the
   main enemy 2, the assisting enemy 3 (`0x11376`). Every dot is the 4 × 4
   stencil at `DS:0xA078` (rows 2, 4, 4, 2 pixels wide, a plus with its
   corners cut), the nibble at `DS:0xA07C` for odd columns (`0x11308`).
@@ -131,16 +131,16 @@ under the battle palette, so its index-10 and index-13 pixels show
   apart: within the battle code the line advance `DS:0x87F6` is changed only
   inside the Order List (`0x105B7`, back to 18 at `0x10605`). A message that
   waits (771 at `0x100D3`, 99 at `0x18017`) uses the message wait
-  `FC4:0x4638`, whose caret goes at the centre column of the margins, x 512,
+  `FC4:0x4638`, whose caret goes at the center column of the margins, x 512,
   and, the cursor being mid-line, 24 pixels under the last line
   (`0x1987E–0x198B4`, held to column 78 and y 384).
 
-The flagship panel (`0x117E1`) always shows the player's flagship, colour 0 on
-colour 7, and is redrawn after every ship's turn (`0x151C9`):
+The flagship panel (`0x117E1`) always shows the player's flagship, color 0 on
+color 7, and is redrawn after every ship's turn (`0x151C9`):
 
 | y   | x              | Value                              |
 | --- | -------------- | ---------------------------------- |
-| 216 | centred on 560 | Ship name, colour 1                |
+| 216 | centered on 560 | Ship name, color 1                |
 | 232 | 560            | Crew / crew bunks                  |
 | 248 | 560            | Durability / maximum durability    |
 | 264 | 560            | Tacking / model Tacking            |
@@ -172,7 +172,7 @@ left, or 24 pixels to the right for an assisting fleet: white for a flagship,
 blue otherwise. Sunk ships and ships that have left are not drawn (`0x1151A`); a ship that loses its last
 crew stays on the map and its hex becomes an obstacle (`0x13A63`).
 
-The view centres on the player's flagship at the start (`0x14BCD`), clamping
+The view centers on the player's flagship at the start (`0x14BCD`), clamping
 the corner to columns 0–39 and rows 0–36 (`0x14B84`), and scrolls back to it
 one hex per axis, 4 timer units per step, after each of the player's moves
 (`0xFC8F`). There is no free scrolling.
@@ -181,7 +181,7 @@ one hex per axis, 4 timer units per step, after each of the player's moves
 
 All markers are 32 × 32 stencils drawn at a hex (`0x11203`):
 
-| Kind       | Shape                               | Colour        | Meaning                       |
+| Kind       | Shape                               | Color        | Meaning                       |
 | ---------- | ----------------------------------- | ------------- | ----------------------------- |
 | 1          | `DATA1.014 0x3820`, bracketed cross | `cx` on entry | Next step                     |
 | 2          | `DATA1.014 0x3820`                  | 4             | Reachable, or selectable ship |
@@ -189,38 +189,38 @@ All markers are 32 × 32 stencils drawn at a hex (`0x11203`):
 | 4          | `DATA1.014 0x3920`, sword           | 3             | Adjacent target (boarding)    |
 | `0x80 + f` | `HDAT.PUT 0x6B40 + 0x80 × f`, arrow | 4             | A plotted step facing `f`     |
 
-Kind 1 takes its colour from `cx` (`0x11262`, blit mode `cx | 0x400` at
+Kind 1 takes its color from `cx` (`0x11262`, blit mode `cx | 0x400` at
 `0x112B1`). The plotter (`0xFB7A`) does not set it for the call at `0xFC0A`:
 the `mov cx, 0x34` at `0xFBCB` is the map width for the `imul` that follows,
-and the far call `2DFF:0x843F` at `0xFBD8` comes between, so the colour is
+and the far call `2DFF:0x843F` at `0xFBD8` comes between, so the color is
 whatever that call leaves in `cx`.
 
 Every map picker (Attack, Order and its Target, Other Ships) starts its
 cursor on the acting ship's hex (`0x10E64`, from `DS:0xA04A`), never on a
 target, and draws it before reading input (`0x193C7`). The cursor XORs
-colour 7 over the chosen cell's palette indices (`0x18704`, blit mode 1), so
-every colour in it becomes its index XOR 7. Enter or the left button
+color 7 over the chosen cell's palette indices (`0x18704`, blit mode 1), so
+every color in it becomes its index XOR 7. Enter or the left button
 chooses; Esc, `0`, or the right button cancels (`0x1939A`, `0x18698`).
 
 ### The battle menu
 
 The flagship's turn opens `MENU.DAT` entry 50 at the pointer (`0x10D7A`,
-`0x19659`); it cannot be cancelled, and it repeats until a command ends the
+`0x19659`); it cannot be canceled, and it repeats until a command ends the
 turn. It is a popup (style record 1, `FC4:0x3BC0`): an ordinary window
 (`0:0x756C`) `w + 4` columns wide and `(n + 2) × 16` tall, `w` being the
-longest item, with 16-pixel rows, each item centred, the first 16 pixels down
+longest item, with 16-pixel rows, each item centered, the first 16 pixels down
 (`0x18E32–0x18E5D`, `0x18D06`). Its x is the pointer less `4(w + 4)` when the
 pointer is further right than that, at most `(75 − w) × 8`, truncated to a
 column; its y is the pointer less 24 when the pointer is below 24, at most
 `360 − 16n` (`0x1969E–0x19714`). As in every menu, a disabled item is not
-recoloured: the 8 × 16 checkerboard at `DATA1.014 0x280` is stamped in colour
+recolored: the 8 × 16 checkerboard at `DATA1.014 0x280` is stamped in color
 7 over each of its characters (`0x18DA1` → `0:0x6791`).
 
-The same popup serves Info (`MENU.DAT` 51, `0x10718`, cancellable) and the
+The same popup serves Info (`MENU.DAT` 51, `0x10718`, cancelable) and the
 encounter's Fight, Flee or Surrender (`MENU.DAT` 54, `0x14ED6`); these three
 are its only callers. Being picker style 1, it can be dragged: a press held
 anywhere in the window but not on an item takes it off and moves an outline
-`(w + 5) × 8` by `16n + 40`, colour 7 XORed, with the pointer, and the
+`(w + 5) × 8` by `16n + 40`, color 7 XORed, with the pointer, and the
 release redraws it there without choosing
 ([Ports](ports.md#which-windows-drag)). The battle's YES/NO windows and its
 list windows drag as in port; the Plan and Order windows use the grid picker
@@ -237,16 +237,16 @@ list windows drag as in port; the Plan and Order windows use the grid picker
 | Item    | `0x10BEA` | `FC4:0x335C` returns 0                    |
 | Escape  | `0x10BF2` | the flagship is not on an edge (`0xEFBB`) |
 
-**Move** (`0xFD11`) marks the reachable hexes (`0x12FE1`) and shows message 767. Each pick of a marked neighbour ahead or 60° to either side adds a step,
-picking the course's end removes one, and cancelling finishes; after 10 steps,
+**Move** (`0xFD11`) marks the reachable hexes (`0x12FE1`) and shows message 767. Each pick of a marked neighbor ahead or 60° to either side adds a step,
+picking the course's end removes one, and canceling finishes; after 10 steps,
 or as soon as no hex is left in reach from the course's end (the marker
 routine `0xFB7A` returns 0, `0xFD6D–0xFD74`), it finishes at once. “Is it OK to follow this course?” (768) confirms; No
 starts over. The ship then moves one hex per step, 8 timer units each
 (`0xF76D`). With no steps, “In what direction should we set our sails?” (769)
 lets the ship turn 60° on the spot (`0xFF26`), which empties its turn charge.
-Only the two neighbours on the map are marked (`0x12A8A`), with the targets
+Only the two neighbors on the map are marked (`0x12A8A`), with the targets
 from where the ship lies (`0xFFFE` → `0xFB7A` → `0xF892`); unmarked hexes are
-ignored (`0x10EE6`), and cancelling or picking the ship's own hex goes back to
+ignored (`0x10EE6`), and canceling or picking the ship's own hex goes back to
 the menu (`0x10019`). The turned ship is redrawn and the game waits 8 units
 (`0x1002B` → `0x119F6`). The confirmation (768) keeps the last plotting view
 on screen: `0xFEC8` calls `0xFB7A` again, which redraws the marks still in
@@ -258,7 +258,7 @@ straight to `0xFEC8`), so the marks are still those from before that step. The a
 or turn the turn ends whether or not a target is chosen.
 
 The battle's questions (768, 770, 775, 776) clear the message box and print
-there in colour 7 (`DS:0xA132`); their YES/NO buttons go through `0x11168`,
+there in color 7 (`DS:0xA132`); their YES/NO buttons go through `0x11168`,
 which sets the text window to columns 0–79 at y 200 before the shared yes/no
 (`FC4:0x4529`), so they appear at (272, 200) until the mouse is used and at
 the pointer afterwards ([Ports](ports.md#text-and-font)).
@@ -268,7 +268,7 @@ the pointer afterwards ([Ports](ports.md#text-and-font)).
 (`0x13D04`), after the duel question “Will you challenge the enemy commodore
 to a duel?” (770) if it is the first ship of an enemy side. When the duel's
 crew test fails, “The enemy's crew has blocked your attempt.” (771) is shown
-and the ship is boarded. Cancelling the target pick returns 0 (`0x10122`), and
+and the ship is boarded. Canceling the target pick returns 0 (`0x10122`), and
 from the menu that sends the menu back (`0x10DD1`); only after a move or turn
 does the turn end anyway (`0x1019C–0x101A0`).
 
@@ -280,11 +280,11 @@ after the flagship has them (`DS:0xA554` bits `0x20` and `0x40`).
 | Entry       | Routine   | Shows                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Own Fleet   | `0x1020B` | the port's Fleet Info screen `FC4:0xD221` for the player's fleet, with a fade out and back in (`0x101A9`)                                                                                                                                                                                                                                                                                                                         |
-| Own Mates   | `0x10213` | the mate list (type 6), then the Mate Info card `FC4:0xC8D5` (mode 1) at column 6 (x 48; in port column 15); the card never waits, and the list opens again over it at once until it is cancelled (`0x1021E–0x10243`)                                                                                                                                                                                                             |
-| Own Ships   | `0x10248` | a list (type 0) of the player's ships whose left bit `+0x0C & 0x40` is clear, crewless ones included (`0x10252–0x1026F`, no crew or durability test), then Ship Info `FC4:0xC1D5` at column 6, with the Info palette `DS:0xAB6E` and the message wait; the list opens again after each card until it is cancelled (`0x102C0` → `0x10271`)                                                                                         |
-| Other Fleet | `0x102C5` | the Fleet Info screen of a commander of any other side, allies included; with one, at once (`0x102F8`), else after a list (type 6) that opens again after each screen until it is cancelled (`0x10307–0x10327`)                                                                                                                                                                                                                   |
-| Other Mates | `0x1032C` | the same commanders' Mate Info card (mode 0): with one, the card and the message wait (`0x10364–0x10371`); else the list (type 6) and cards that do not wait, the list reopening over each until it is cancelled (`0x10379–0x1039F`)                                                                                                                                                                                              |
-| Other Ships | `0x103A4` | every ship of the other sides in view, not left, marked with kind 2 (`0xFAE6`, which tests only the left bit `+0x0C & 0x40` and the view, so sunk and crewless ships' hexes are marked too; none, and nothing happens); one picked on the map (`0x110FB`, unmarked hexes ignored, and a sunk ship's hex too, its fleet slot being empty), then its card `FC4:0xC6D2` under the Info palette; repeated until the pick is cancelled |
+| Own Mates   | `0x10213` | the mate list (type 6), then the Mate Info card `FC4:0xC8D5` (mode 1) at column 6 (x 48; in port column 15); the card never waits, and the list opens again over it at once until it is canceled (`0x1021E–0x10243`)                                                                                                                                                                                                             |
+| Own Ships   | `0x10248` | a list (type 0) of the player's ships whose left bit `+0x0C & 0x40` is clear, crewless ones included (`0x10252–0x1026F`, no crew or durability test), then Ship Info `FC4:0xC1D5` at column 6, with the Info palette `DS:0xAB6E` and the message wait; the list opens again after each card until it is canceled (`0x102C0` → `0x10271`)                                                                                         |
+| Other Fleet | `0x102C5` | the Fleet Info screen of a commander of any other side, allies included; with one, at once (`0x102F8`), else after a list (type 6) that opens again after each screen until it is canceled (`0x10307–0x10327`)                                                                                                                                                                                                                   |
+| Other Mates | `0x1032C` | the same commanders' Mate Info card (mode 0): with one, the card and the message wait (`0x10364–0x10371`); else the list (type 6) and cards that do not wait, the list reopening over each until it is canceled (`0x10379–0x1039F`)                                                                                                                                                                                              |
+| Other Ships | `0x103A4` | every ship of the other sides in view, not left, marked with kind 2 (`0xFAE6`, which tests only the left bit `+0x0C & 0x40` and the view, so sunk and crewless ships' hexes are marked too; none, and nothing happens); one picked on the map (`0x110FB`, unmarked hexes ignored, and a sunk ship's hex too, its fleet slot being empty), then its card `FC4:0xC6D2` under the Info palette; repeated until the pick is canceled |
 | Order List  | `0x1052E` | a window over the map (`0xC67B`: x 0, y 32, 52 columns, `24n + 32` tall) with, per ship of the player's side still in the battle, its battle number (`+0x0D` bits 0–3, `0x105C0`) and name in blue (message 1378) at x 8, then “Flagship” (1379) at x 144, or from x 128 its Tactic, Method, and Target strings                                                                                                                   |
 
 Own Ships and Other Ships change the whole screen's palette around their
@@ -317,7 +317,7 @@ the caret at x 200, 24 pixels under the last line, before the box is
 cleared (`0x10612`).
 
 The other ship's card (`FC4:0xC6D2`) is a window at column 6, y 32, 43
-columns × 336, with the model's picture at (64, 48), a colour-2 strip at
+columns × 336, with the model's picture at (64, 48), a color-2 strip at
 (208, 128), 224 tall, and from x 64: the commander's first name with 886
 “%s's” (y 152), the ship's place from `DS:0xA78` by its battle number
 (“Flagship”, “Ship No. 1”…, y 176; `0x1040C`), 887 Guns with the name from
@@ -334,7 +334,7 @@ inventory list, then Equip or Use (`MENU.DAT` 33) against the tabs at y 264
 **Wait** asks “Is it OK to end the turn?” (775); **Escape** asks “Are you
 sure you want to flee?” (776) and removes the flagship (`0x139A4`). **Item**
 opens the item list (`1E5F:0xBD2B`) and returns to the menu. **Info** opens
-`MENU.DAT` entry 51, which can be cancelled, and shows the fleet information
+`MENU.DAT` entry 51, which can be canceled, and shows the fleet information
 screens (`DS:0x9170`); its Other Ships and Order List entries can be
 disabled (`0x1061B`). The Order List shows each live ship's battle number and
 name (message 1378), then “Flagship” (1379) or its Tactic, Method, and Target.
@@ -344,23 +344,23 @@ name (message 1378), then “Flagship” (1379) or its Tactic, Method, and Targe
 **Plan** (`0x1077B`) shows three settings of the flagship's own orders byte,
 which starts as `0x22` ([Orders](#orders)): Fight/Flee (bit `0x08`),
 Fanout/Pack (`0x04`), and Defend/Chase (`0x01`), from the strings at
-`DS:0x918C`, which start with a space. The top row, at (432, 336) in colour
+`DS:0x918C`, which start with a space. The top row, at (432, 336) in color
 7, holds the settings as they were on entry and is never redrawn
 (`0x10787–0x1079A`); arrows follow at column 57, y 352; the bottom row, at
-(432, 368) in colour 6, holds the current settings and is redrawn after each
+(432, 368) in color 6, holds the current settings and is redrawn after each
 toggle (`0x1083E–0x1085C`). The hit boxes are 48 × 16, 56 pixels apart from
 x 440, picked with the grid picker (`FC4:0x43B1`, flags 1), whose cursor
-starts on the first box every time (`0x19606–0x1960C`) and is colour 7 XORed
+starts on the first box every time (`0x19606–0x1960C`) and is color 7 XORed
 over the box (`0x18704`). Choosing one toggles it;
 on leaving, every other ship's orders become
 `(orders & 0xF0) | (flags & 0x0D) | ((flags & 1) << 1)`, so Chase also sets
 Attack.
 
 **Order** (`0x10BAA`) marks the player's other ships in view and asks “Give
-orders to which ship?” (773), then lists (`0x10939`), labels in colour 7 at
-x 432 and values in colour 6, picked with the same grid picker over 128 × 16
-boxes at x 496; cancelling the panel goes back to the ship pick, and only
-cancelling the ship pick returns to the menu (`0x10BAA–0x10BBB`):
+orders to which ship?” (773), then lists (`0x10939`), labels in color 7 at
+x 432 and values in color 6, picked with the same grid picker over 128 × 16
+boxes at x 496; canceling the panel goes back to the ship pick, and only
+canceling the ship pick returns to the menu (`0x10BAA–0x10BBB`):
 
 - Tactic at y 336: Attack or Escape (bit `0x02`); choosing it toggles bit
   `0x02` and sets bit `0x01` to match;
@@ -465,8 +465,8 @@ than `(x − 2) >> 3`, and columns 48–49 read one cell past the row
 columns 50–51 copy column 49 (`0x1438C`).
 
 `0x13F74` then gives each land hex a coast tile from a mask of its non-land
-neighbours (NW `0x80`, N `0x40`, NE `0x20`, W `0x10`, E `0x08`, SW `0x04`,
-S `0x02`, SE `0x01`; neighbours past the edge are clamped). Any mask not listed
+neighbors (NW `0x80`, N `0x40`, NE `0x20`, W `0x10`, E `0x08`, SW `0x04`,
+S `0x02`, SE `0x01`; neighbors past the edge are clamped). Any mask not listed
 keeps `0x84`:
 
 | Tile   | Masks                 |
@@ -486,7 +486,7 @@ side. No ship can enter land. Distance is counted in hexes (`0x12902`,
 cannot fire on each other.
 
 A ship faces one of six directions (unit byte `+0x0A`): 0 north, 1 northeast,
-2 southeast, 3 south, 4 southwest, and 5 northwest (neighbour table
+2 southeast, 3 south, 4 southwest, and 5 northwest (neighbor table
 `DS:0xA080`). Every ship of a fleet starts facing the same way, the fleet's
 heading at sea `h` (0–7) turned into `floor(5h / 7)` (`0x149DC`).
 
@@ -955,7 +955,7 @@ A fleet that attacks the player on its own does so only from 6:00 to 17:40
 ### Before the battle: Fight, Flee, or Surrender
 
 After the battle screen is drawn and the story script's `0xA1` routes have run
-([Cancelled battles](#cancelled-battles)), an encounter dialogue follows
+([Canceled battles](#canceled-battles)), an encounter dialogue follows
 unless either route left variable 63 set (`0x1507B`). Both sides' strength
 totals here include the supporting fleets (`0x1492B`; a fleet's rating is
 described under
@@ -1045,7 +1045,7 @@ by the spokesman in the First Mate's duty order (`0x15D3A`), and the captain
 is dismissed (`0x13EE5`) as in the
 [battle-start withdrawal](sailors.md#mate-loyalty) (`0x15D0F–0x15D5B`).
 
-### Cancelled battles
+### Canceled battles
 
 A story script's pre-battle route can cancel a battle before it starts (code 8,
 `0x150FD`). No battle is fought (`0x16444`), and the ending shows no message
@@ -1055,7 +1055,7 @@ recorded when the battle was set up (`0x14BF2`), so the naval Relation loss
 and personal-Friendship changes are applied against that fleet's nation as if
 it had been fought, including the same-nation shame and exile checks. The
 end-of-battle experience is zero, because its base is the pre-battle
-routine's result, −1 for a cancelled battle, divided by 5. The story script's after-battle routes also still run (`0x16191`), as after any other battle.
+routine's result, −1 for a canceled battle, divided by 5. The story script's after-battle routes also still run (`0x16191`), as after any other battle.
 
 Before the battle the protagonist's `0xA1` route runs first; if it cancels,
 the shared route is not run (`0x150E5–0x15105`). After the battle the shared
@@ -1126,18 +1126,18 @@ At y 328 come “Previous Page” (`DS:0xAD20`) unless on the first page and
 neither, the window waits for a key (`0x18685`) and closes. Otherwise they
 are offered through `FC4:0x39AE` (file `0x18BEE`): boxes 13 columns by 16,
 2 columns apart, from column 17, or from column 32 when Next Page is the only
-one (`0x23B89–0x23B9E`, `0x18908`). The highlight is colour 7 XORed over the
+one (`0x23B89–0x23B9E`, `0x18908`). The highlight is color 7 XORed over the
 box (`0x18704`). It starts on the index the last picker left in
 `DS:0xA568` when that is below the count, else on the first (`0x18B5E`).
 Left and right (4 and 6) step between the two, wrapping; up and down do
 nothing (`0x18967`). Enter takes the box; Esc, 0 or the right button close
 the window (`0x23BA9`). Previous Page (index 0 when it is offered) turns back
 a page, anything else forward (`0x23BAF–0x23BC0`). The entries are cleared,
-a box of colour 7 at column 16, y 40, 40 columns by 304, and redrawn
+a box of color 7 at column 16, y 40, 40 columns by 304, and redrawn
 (`0x23BC3–0x23BDC`). On leaving, the line height goes back to 18
 (`0x23BE4`).
 
-The Info menu greys out Journal while the first record's date is `0xFFFF`,
+The Info menu grays out Journal while the first record's date is `0xFFFF`,
 as in a new game (`DS:0xA554` bit `0x10`, `0x2659E–0x265B7`).
 
 ## Spoils of victory
@@ -1179,7 +1179,7 @@ prevents it.
 
 `0x154D8` then looks at the defeated side's units (`0x154FA–0x15541`). A unit
 whose durability is not 0 counts toward the surviving ships `T`, and it is a
-candidate when its hex also lies inside the battle view, which is centred on
+candidate when its hex also lies inside the battle view, which is centered on
 the player's flagship (`0:0xBD45`). Ships with no crew are candidates too.
 Only the defeated fleet's own ships are considered, so ships of another fleet
 that fought alongside it can never be captured. With no candidate the routine
@@ -1198,14 +1198,14 @@ announced and the cargo follows. Otherwise, while `K` is above 0:
 2. The ship list `FC4:0x5904` type 14 (`0x157D1`): x 464, y 64, titled “Ship
    Model” (MENU 47 item 14), one row per candidate with its instance name,
    which for a computer fleet is the model's name.
-3. Cancelling the list asks “Is this OK?” (559) in the same window; Yes ends
+3. Canceling the list asks “Is this OK?” (559) in the same window; Yes ends
    capturing, No shows the message and list again (`0x158A7`).
 4. Choosing a ship shows its card and a yes/no. The shimmer is unhooked
    (`0x157F5`, `0:0x1713`) and the palette fades to the Info palette
    (`0x157FA–0x15803`: `DS:0xAB6E`, `0:0x97BC`, `0:0x98A7`), as around
-   [Own Ships and Other Ships](#the-battle-menu), so colour 15 is the Info
+   [Own Ships and Other Ships](#the-battle-menu), so color 15 is the Info
    palette's fixed blue. The routine saves the area at (96, 128), 384 × 176,
-   fills it with colour 8 and (104, 136), 368 × 160, with colour 15
+   fills it with color 8 and (104, 136), 368 × 160, with color 15
    (`0x15803–0x1584F`), then calls the ship card `1E5F:0xD289` (file
    `0x30E79`) in mode 3; see [the ship card](#the-ship-card). After the
    yes/no (`0x19769`) the window closes and the palette fades back to the
@@ -1226,7 +1226,7 @@ supply record gets no water, food, lumber, shot, or goods, a 25% lookout and
 50% navigation share, `+0x1C` 60, and the captain, whose duty becomes 2
 (Captain); the figurehead byte is untouched. “Name the ship.” (557) then opens
 the name entry (`2DFF:0x2DEA`) for “Ship name?”, at most 8 characters, which
-repeats until a name is entered; it cannot be cancelled (`0x154AF–0x154CB`).
+repeats until a name is entered; it cannot be canceled (`0x154AF–0x154CB`).
 
 The name entry draws its keyboard window at (0, 0), 29 columns × 160
 (`0x363F4`). The prompt window (`0x36530`) for a name of up to `n`
@@ -1238,11 +1238,11 @@ underscore uses `DS:0xBAEC`, the others `0xBAF4` (`0x362A0`).
 
 The keyboard has 66 items in the shared picker's table (`0x361D5`): Esc,
 Enter, Del and Space, 40 × 16 at x 16 + 48i, y 16 (MENU.DAT 31 is printed
-from column 2 in colour 2, so “Del” starts 8 pixels into its box), then
-`0-9 A-Z a-z` (MENU.DAT 32, colour 0) in 12 columns of 8 × 16 keys, 16
+from column 2 in color 2, so “Del” starts 8 pixels into its box), then
+`0-9 A-Z a-z` (MENU.DAT 32, color 0) in 12 columns of 8 × 16 keys, 16
 pixels apart from (16, 48). The buffer starts empty (`DS:0xBAF9`) and the
 highlight on Esc (`0x36412–0x36417`), drawn before any input as the picker's
-colour-7 XOR over the item (`0x18704`). Input comes through `0x1889E`
+color-7 XOR over the item (`0x18704`). Input comes through `0x1889E`
 (`0x36432–0x364C2`): a typed `0-9`, `A-Z` or `a-z` (case kept), Space,
 Backspace, Enter or Esc moves the highlight to its item and acts on it, so
 typing T highlights T and adds it; every other key, the arrows and Del
@@ -1258,7 +1258,7 @@ empty Enter starts a fresh, empty entry.
 
 `1E5F:0xD289` (file `0x30E79`) draws `GRAPH.DAT` record 22 at (104, 136)
 (`FC4:0xB592`), the model's picture at (120, 160) (`0:0x7DE5`), the
-instance's name in colour 1 at (328, 148) (`DS:0xB7BA`), and from (256, 168),
+instance's name in color 1 at (328, 148) (`DS:0xB7BA`), and from (256, 168),
 16 pixels a line, messages 1405, 1406, 1411, 1407, `DS:0xB7C3`, 1409, and
 1410 (`0x30FAB–0x3106F`). Its mode (`dx`) picks the values
 (`0x30EB8–0x30F93`):
@@ -1338,7 +1338,7 @@ nothing erases them until the screen fades to black for the return to sea:
 - **The vendor panel** (panel 0). Panels open through `2DFF:0x4204` (file
   `0x377F4`), and only panels other than 0 save first (`0x377A8`). Closing
   the panels (`2DFF:0x42BD`, `0x378AD`) restores the others but only fills
-  panel 0's text area (256, 16, 208 × 112) with colour 7 (`0x3775B`), so its
+  panel 0's text area (256, 16, 208 × 112) with color 7 (`0x3775B`), so its
   frame at (240, 8), 240 × 128, stays, empty. “Name the ship.” (557) is
   printed into it (`0x1549C–0x154A7`) and stays through the name entry, whose
   own windows are restored; the next announcement clears and reprints the
@@ -1357,7 +1357,7 @@ first ship on it covers Remaining Cargo's frame, of which only the inside
 when the ship has nine; the area's entries are not in it. Choosing the empty
 row (`0x24FE0`) does nothing when the area is empty, and otherwise starts a
 second picker on the area (rows x 456–600, y 112 + 16i), on its first entry;
-cancelling it goes back to the ship. The closing question opens with a save at
+canceling it goes back to the ship. The closing question opens with a save at
 (240, 288), 224 × 104 (`0x24389`); No restores only it, Yes it and Remaining
 Cargo (`0x25460`, `0x25465`). The defeated captain's parting line then opens
 panel 1 at (104, 16), 312 × 144 (`0x15A8E`), over the picture, the empty

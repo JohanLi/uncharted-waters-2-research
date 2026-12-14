@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-// Helpers for drawing SVG overlays on a flat-coloured world map, one pixel per
+// Helpers for drawing SVG overlays on a flat-colored world map, one pixel per
 // tile. They read the combined map written by `pnpm draw-world-map`.
 
 export const MAP_WIDTH = 2160;
@@ -20,7 +20,7 @@ export const SAVE_X_OFFSET = 720;
 export const mapX = (saveX: number): number =>
   (saveX + SAVE_X_OFFSET) % MAP_WIDTH;
 
-export type TileColour = (tile: number) => [number, number, number];
+export type TileColor = (tile: number) => [number, number, number];
 
 const worldMapPath = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -29,11 +29,11 @@ const worldMapPath = join(
 );
 
 /** The combined world map as RGB pixels, one per tile. */
-export async function colourWorldMap(colour: TileColour): Promise<Buffer> {
+export async function colorWorldMap(color: TileColor): Promise<Buffer> {
   const worldMap = await readFile(worldMapPath);
   const pixels = Buffer.alloc(MAP_WIDTH * MAP_HEIGHT * 3);
   for (let index = 0; index < MAP_WIDTH * MAP_HEIGHT; index += 1) {
-    pixels.set(colour(worldMap[index]!), index * 3);
+    pixels.set(color(worldMap[index]!), index * 3);
   }
   return pixels;
 }

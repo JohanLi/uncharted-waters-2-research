@@ -93,7 +93,7 @@ Ali.
 
 While Ali is raising capital, the Istanbul **Lodge** keeper offers money
 outright. The choice uses the forced menu `C9 01 007B` (message 123,
-“Accept” / “Refuse”), which cannot be cancelled:
+“Accept” / “Refuse”), which cannot be canceled:
 
 - **Accept** adds 500 gold.
 - **Refuse** gives Ali a cat instead.
@@ -205,7 +205,7 @@ or in an untested building does not by itself arm the event.
 | Hear the rumor  | Any Istanbul building        | The Harbor, Bank, Lodge, Shipyard, and other businesses say a wounded Portuguese captain is recovering and Ladia is fond of him. The Harbor ejects Ali; the others do not.                                                |
 | Meet João       | Istanbul **Pub**             | Ladia introduces João. Ali tells him Atlantis's secret lies in Massawa and offers to act as a decoy under João's emblem sail. Catalina's fleet starts pursuing Ali.[^decoy] Flag 0 is set; later Pub visits are ordinary. |
 | Change the sail | Istanbul **Harbor**          | João fits his emblem sail to Ali's ship. Flag 0 is cleared and the subsection advances.                                                                                                                                   |
-| Fool Catalina   | Battle with Catalina's fleet | Before the battle, Catalina takes Ali for João; Ali claims he bought the sail. She lets him go. The battle is cancelled, her fleet is withdrawn, and the subsection advances.[^decoy]                                     |
+| Fool Catalina   | Battle with Catalina's fleet | Before the battle, Catalina takes Ali for João; Ali claims he bought the sail. She lets him go. The battle is canceled, her fleet is withdrawn, and the subsection advances.[^decoy]                                     |
 
 While Ali waits for Catalina, the only story script route is the before-battle
 route for opposing captain 1 (`0xA101`). Every building behaves normally, and
@@ -214,7 +214,7 @@ battles against any other captain are unaffected.
 A before-battle route that ends in `F8` makes `MAIN.EXE` cancel the battle
 (`0x150FD`, outcome code 8): no message, Fame, or spoils follow, but the naval
 Relation and Friendship changes are still applied against the opposing
-fleet's nation. See [Naval battle](../naval-battle.md#cancelled-battles).
+fleet's nation. See [Naval battle](../naval-battle.md#canceled-battles).
 
 ### Wait for news
 

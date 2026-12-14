@@ -50,7 +50,7 @@ The query is read-only.
 - **Speakers** follow the executable. Rulers come from the named-character
   records, crew lines from the Bookkeeper-first or First-Mate-first roster
   choice, and some lines from the protagonist. Named speakers use a lower
-  panel of their own. Lines spoken over the Palace image are labelled
+  panel of their own. Lines spoken over the Palace image are labeled
   `Palace guard`.
 - **Cartographer Locate** reproduces the full sequence and location phrase. The
   Old Map, which cannot be obtained in normal play, always reports
@@ -132,13 +132,13 @@ In brief:
   the ordinary greeting and, for the shared route, the protagonist route.
 - Variable 60 holds the opposing captain before and after a naval battle. The
   after-battle hook runs after every battle except a defeat, including one
-  cancelled by `F8` in a before-battle route; scripts tell a victory from an
+  canceled by `F8` in a before-battle route; scripts tell a victory from an
   escape by whether that captain still commands a fleet
   ([Naval battle](../game-details/naval-battle.md#after-the-battle)).
 - `F8` in a before-battle route cancels the battle (code 8). The fight,
   message, Fame, and spoils are skipped, but the naval Relation loss and
   personal-Friendship changes still apply
-  ([Cancelled battles](../game-details/naval-battle.md#cancelled-battles)).
+  ([Canceled battles](../game-details/naval-battle.md#canceled-battles)).
 
 The save-aware query models all of these. Record references are resolved as
 save addresses with per-path writes, so later branches see earlier writes.

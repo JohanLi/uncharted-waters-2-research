@@ -25,7 +25,7 @@ export interface GraphNode {
   y: number;
   /** Bit 15 of the stored X, used by the player's auto-sail search. */
   marked: boolean;
-  /** Up to four neighbour IDs, `NO_NEIGHBOR` for an empty slot. */
+  /** Up to four neighbor IDs, `NO_NEIGHBOR` for an empty slot. */
   neighbors: readonly number[];
   /** Cost byte of each link, in the same slot order. */
   costs: readonly number[];

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { repoRoot, saveSlotBase } from "../shared.js";
 import {
-  colourWorldMap,
+  colorWorldMap,
   MAP_HEIGHT,
   MAP_WIDTH,
   mapX,
@@ -34,7 +34,7 @@ const NATIONS = [
   ["Pirates", "#111111"],
 ] as const;
 
-function tileColour(tile: number): [number, number, number] {
+function tileColor(tile: number): [number, number, number] {
   if (tile < 0x34) return [30, 70, 140]; // sea and coast
   if (tile >= 0x74 && tile <= 0x7b) return [250, 250, 250]; // ports
   if (tile === 0x59) return [200, 180, 120]; // desert
@@ -43,7 +43,7 @@ function tileColour(tile: number): [number, number, number] {
 }
 
 export async function run(): Promise<void> {
-  const pixels = await colourWorldMap(tileColour);
+  const pixels = await colorWorldMap(tileColor);
   const save = await readFile(join(repoRoot, "raw", "KOUKAI2.DAT"));
 
   let svg = `<svg width="${MAP_WIDTH}" height="${MAP_HEIGHT}" xmlns="http://www.w3.org/2000/svg">`;
@@ -52,14 +52,14 @@ export async function run(): Promise<void> {
     if ((save[record + FLEET_FLAGS]! & FLEET_ACTIVE) === 0) continue;
     const x = mapX(save.readUInt16LE(record));
     const y = save.readUInt16LE(record + 2);
-    const colour = NATIONS[Math.floor(fleet / 10)]![1];
-    svg += `<circle cx="${x}" cy="${y}" r="9" fill="${colour}" stroke="white" stroke-width="3"/>`;
+    const color = NATIONS[Math.floor(fleet / 10)]![1];
+    svg += `<circle cx="${x}" cy="${y}" r="9" fill="${color}" stroke="white" stroke-width="3"/>`;
     svg += `<text x="${x + 12}" y="${y + 6}" font-family="Helvetica,Arial" font-size="18" font-weight="bold" fill="white" stroke="black" stroke-width="4" paint-order="stroke">${fleet}</text>`;
   }
   svg += `<rect x="20" y="${MAP_HEIGHT - 300}" width="230" height="280" fill="rgba(0,0,0,0.65)" rx="10"/>`;
-  NATIONS.forEach(([name, colour], index) => {
+  NATIONS.forEach(([name, color], index) => {
     const y = MAP_HEIGHT - 265 + index * 36;
-    svg += `<circle cx="50" cy="${y}" r="11" fill="${colour}" stroke="white" stroke-width="3"/>`;
+    svg += `<circle cx="50" cy="${y}" r="11" fill="${color}" stroke="white" stroke-width="3"/>`;
     svg += `<text x="72" y="${y + 8}" font-family="Helvetica,Arial" font-size="24" fill="white">${name}</text>`;
   });
   svg += `<text x="20" y="40" font-family="Helvetica,Arial" font-size="30" font-weight="bold" fill="white" stroke="black" stroke-width="5" paint-order="stroke">Fleet starting positions in a new game; labels are fleet IDs</text>`;

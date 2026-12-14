@@ -56,7 +56,7 @@ The town loop at `0x20BDC` turns input into one of four directions (1 up,
   (`0x262AE`), at y 48, 136, 196, and 176 (`0x2639B`, `0x264B5`, `0x265D4`,
   `0x266F5`).
 
-  The Info menu (`MENU.DAT` entry 28) greys out items through `DS:0xA554`
+  The Info menu (`MENU.DAT` entry 28) grays out items through `DS:0xA554`
   (`0x2654D–0x265CF`): Item with no items (bit `0x04`, `FC4:0x335C`),
   Discovery with no listed discovery (`0x08`;
   [Discovery flags](at-sea.md#discovery-flags)), Journal while it is empty

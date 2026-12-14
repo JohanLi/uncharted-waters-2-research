@@ -147,7 +147,7 @@ For example, a Balsa ordered at Industry 500 takes
 price and payment occur before the crew-bunk and gun-space inputs, so those
 inputs do not change the quote. Once paid, the order cannot be left without
 an allocation: New Ship clears `DS:0x8E9C` (`0x31CC5`), so the crew-bunk
-input cannot be cancelled, and a cancel of the gun-space input returns to the
+input cannot be canceled, and a cancel of the gun-space input returns to the
 crew-bunk input (`0x311DF–0x311E6`). The builder then records the
 construction time.
 
@@ -206,7 +206,7 @@ Durability, crew, and guns do not enter it. Since a used ship's price ignores
 the hull (`used_price_tens = b`), a ship sells back for about 40–65% of what
 the same port asks for it used.
 
-The player may accept the quoted price or enter an offer. Cancelling the
+The player may accept the quoted price or enter an offer. Canceling the
 offer pad (raw 195) buys at the quoted price (`0x31987–0x3199A` →
 `0x319EF`). Any offer at least `minimum_offer` is accepted. A lower offer is
 rejected, and the refusal, like raw 239 when the gold does not cover the
@@ -347,9 +347,9 @@ The shared capacity control at `MAIN.EXE 0x310FF..0x31265` accepts crew bunks
 from the model's minimum through maximum crew and gun spaces from zero through
 its maximum guns; the gun-space input opens even when that maximum is 0
 (`0x311C8–0x311D7`). It sets `cargo capacity = model capacity - crew bunks -
-gun spaces`. The crew-bunk input can be cancelled only when the caller sets
+gun spaces`. The crew-bunk input can be canceled only when the caller sets
 `DS:0x8E9C` (Load Capacity does, `0x32552`; New Ship does not), and a cancel
-ends the control without a change (`0x3118D–0x31194`). Cancelling the
+ends the control without a change (`0x3118D–0x31194`). Canceling the
 gun-space input or answering NO to raw 260 returns to the crew-bunk input
 (`0x311DF–0x311E6`, `0x31202–0x3120B`). The game rejects a confirmed layout
 when carried provisions and goods already exceed the proposed cargo capacity:

@@ -169,8 +169,8 @@ including their persistent contract-dependent greetings.
 
 The `before-battle:CAPTAIN_ID` and `after-battle:CAPTAIN_ID` actions run the
 naval-battle hooks with variable 60 set to the opposing captain's sailor ID.
-An `F8` in a before-battle route is reported as a cancelled battle
-([Cancelled battles](../../game-details/naval-battle.md#cancelled-battles)),
+An `F8` in a before-battle route is reported as a canceled battle
+([Canceled battles](../../game-details/naval-battle.md#canceled-battles)),
 not a building exit.
 
 The `townsperson:NAME` action prints the line shown when walking into a

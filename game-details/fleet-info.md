@@ -203,10 +203,10 @@ oared minimum. A ship whose captain byte (supply `+0x1B`) has bit `0x80`
 shows “Scrapped” in red instead (`DS:0xAD75`) and can still be picked.
 
 **The bar** (`0:0x90DF`, with column `c` and y) starts at x = 8c + 4 and is
-62 pixels wide and 8 tall. It fills columns c + 1 to c + 7 with colour 5
+62 pixels wide and 8 tall. It fills columns c + 1 to c + 7 with color 5
 (`0:0x15F06`). It then draws an outer box from x to x + 61 and an inner box
-from x + 5 to x + 56, rows y + 1 to y + 6, both in colour 0 (`1E5F:0x38D4`).
-Lines in colour 7 (`1E5F:0x370A`) then cover the outer box's top and left
+from x + 5 to x + 56, rows y + 1 to y + 6, both in color 0 (`1E5F:0x38D4`).
+Lines in color 7 (`1E5F:0x370A`) then cover the outer box's top and left
 edges and the inner box's bottom and right edges, so the outer box looks
 raised and the track sunken, with light-blue ends 4 pixels wide between
 them. `0:0x91C0` draws the value 0–100 in the track, rows y + 2 to y + 5,
@@ -247,8 +247,8 @@ table at `DS:0xA5E0`) looks for the sailor among the 10 supply records'
 captains (`+0x1B`); it prints the first name, pads it with blanks
 (`DS:0xA5B8`) to 9 columns (`0x19BC9–0x19BD6`), then, for a captain, the
 protagonist included, the name of the ship they command (slot `+0x32`) with
-the whole row in colour 6 (`DS:0xA5B0`), and for anyone else the duty's name
-(`DS:0xA1E`) in colour 0 (`DS:0xA5B4`).
+the whole row in color 6 (`DS:0xA5B0`), and for anyone else the duty's name
+(`DS:0xA1E`) in color 0 (`DS:0xA5B4`).
 
 The Crew tab draws the crew list (`0x23BF6`, in a static frame `0:0x707B`
 that saves nothing under it) before Change Captain, Change Job Duty,
@@ -274,10 +274,10 @@ item + 1 (`0x19484–0x1948D`) and leaves them there.
 then each active ship's type picture at the formation places of
 `DS:0xAC54`: (256, 160), (384, 64), (128, 64), (256, 16), (128, 208),
 (384, 208), (0, 16), (0, 160), (512, 16), (512, 160). The panel is a black
-box at y 304, 640 × 96, outlined in colours 13, 14, 10, and 0 at insets 1–4
-(`0x225A4–0x225F6`), with its left part, x 5–255, y 309–394, in colour 8 and
+box at y 304, 640 × 96, outlined in colors 13, 14, 10, and 0 at insets 1–4
+(`0x225A4–0x225F6`), with its left part, x 5–255, y 309–394, in color 8 and
 the commodore's portrait in a black 64 × 80 box at (8, 312). The text is
-919 “Commodore %s” (the first name, orange on colour 8) at (88, 314), the last
+919 “Commodore %s” (the first name, orange on color 8) at (88, 314), the last
 name at (168, 330), 920 and 921 (Navigation and Battle Level) at (88, 356)
 and (88, 378), and from (272, 320), 24 pixels apart, 922–924: Tacking and
 Crew, Power and Guns, Durability and Battles, with the
@@ -307,13 +307,13 @@ card holds:
 
 - the ship's type picture at (136, 48) and, when it has one, its figurehead
   at (272, 48): 48 × 48, four planes interleaved a byte at a time, the
-  first plane holding each colour's lowest bit, in `TRANSIT.DAT` at
+  first plane holding each color's lowest bit, in `TRANSIT.DAT` at
   `0x1980 + 0x480 × figurehead` (the file name is at `DS:0x0C44`);
 - water ÷ 10, food ÷ 10, lumber, and shot beside their 16 × 32 icons
   (`DATA1.014 0x20D0 + 0x100 × n`) at x 328 and 384, y 48 and 88, the
   numbers as `%4d` 16 pixels lower and 16 to the right;
 - a red strip at x 288, y 128, 224 tall;
-- on the left from x 136: the name in blue (884) centred on x 200 at y 152,
+- on the left from x 136: the name in blue (884) centered on x 200 at y 152,
   the model's name at 170, “Captain” (885) and the captain's names at 188
   and 204, “Guns” (887) with the gun's name at 220 and guns over gun spaces
   (888) at 236 when it has a gun type, then at y 252–332 Minimum Crew (891,
@@ -336,9 +336,9 @@ Info column 6 with mode 1 for the player's mates and 0 for other commanders
 mode 0 (`0x1627A`).
 
 - **Window:** column `c`, y 32, 43 columns × 352 (`0:0x707B`). The portrait is
-  at column `c + 2`, y 48 (`0:0x7A5A`). A colour-2 strip one column wide runs
+  at column `c + 2`, y 48 (`0:0x7A5A`). A color-2 strip one column wide runs
   at column `c + 18`, y 144, 224 tall (`0:0x906`).
-- **Name:** at column `c + 15`, y 48, in colour 1, with the first name
+- **Name:** at column `c + 15`, y 48, in color 1, with the first name
   right-aligned in eight columns (897, “%8s %-8s”).
 - **Duty line:** in mode 1, at column `c + 11`, y 80, the duty name
   (`DS:0xA1E`, by sailor `+0x26`) and “ of ” and a ship's name. The ship is
@@ -351,24 +351,24 @@ mode 0 (`0x1627A`).
 - **Right column:** at column `c + 20`, y 144, with 18-pixel lines
   (`0:0x923F(2, 1)`).
   - In mode 1, the protagonist's line is “Rank ” (899) plus the rank name in
-    colour 5, or “None” (900). A mate's line is “Wages %3d” (901) with ten
+    color 5, or “None” (900). A mate's line is “Wages %3d” (901) with ten
     times the roster's wage byte.
   - Then 902 Navigation Level and 903 Experience, three columns in. Then 904
     Battle Level and 905 Experience, the experience alone with no threshold.
   - Then 10 more pixels, 907 “Skills”, and one column in, the five skill names
-    from `DS:0xA48`: colour 0 when the sailor has the skill (`+0x28` bit
+    from `DS:0xA48`: color 0 when the sailor has the skill (`+0x28` bit
     `0x10 >> i`), else 6 (908, 909; `0x21E39–0x21E87`).
 
 ### Hero Info
 
 Hero Info (`FC4:0xD811` → `0x21EE3`) draws a window at column 15, y 32,
 39 columns by 168, style 0 (`0:0x707B`). From column 17 it prints message
-910 at y 48 (“Gold” and “Friendship” in colour 1), 911 and 912 (coins as
+910 at y 48 (“Gold” and “Friendship” in color 1), 911 and 912 (coins as
 gold mod 10,000 and ingots as gold / 10,000) at y 72 and 88, 913 (“Fame”) at
 y 112, and the three fame lines (914, names from `MENU.DAT` entry 42) at
 y 136, 152 and 168. From column 36 and y 72, 16 pixels apart, it prints the
 six nations (915, names at `DS:0xA2C`), with no Piracy line. A friendship
-byte below 100 is printed in colour 2 (916) as its distance below 100 with
+byte below 100 is printed in color 2 (916) as its distance below 100 with
 a minus sign: `"  -%d"` under 10, `"-%3d"` at 100, `" -%2d"` otherwise. One
 of 100 or more is printed as `" %3d"` of its excess (`DS:0xAC34–0xAC45`,
 `0x22002–0x22095`). The message wait (`FC4:0x4638`) follows, its caret 24
@@ -434,7 +434,7 @@ x 440, y 64) and names the best known port in the named panel.
 `0x252FE` keeps the crew list on screen and an unloading area, “Remaining
 Cargo” (748), at (440, 64), 176 × 208, its entries from y 112, the names at
 x 456 and amounts as `%4d` at x 568. A ship picked in the crew list opens at
-(176, 64), 176 × 208: its name in blue centred at y 80, then Water and Food
+(176, 64), 176 × 208: its name in blue centered at y 80, then Water and Food
 (÷ 10), Lumber, and Shot at y 112–160, and its goods from y 176, amounts at
 x 304 (`0x25229`, `0x24CB9`). One picker covers the ship's rows, an empty row
 below them, and the area's entries. A ship row asks, with the number pad, how
@@ -482,7 +482,7 @@ more answers “You don't have to worry about my wages. I like working for
 you!” (220). Otherwise the Bookkeeper-first spokesman (`0:0x8F3F`,
 `0x26130`) asks the new wage (222, or 221 when it is the spokesman's own)
 from the current wage to 2,000; the mate thanks (223), Loyalty rises by a fifth of the raise, up to 100, and the wage byte
-becomes the amount ÷ 10. Cancelling the number pad (`DS:0x8E9E`, `0x26166`)
+becomes the amount ÷ 10. Canceling the number pad (`DS:0x8E9E`, `0x26166`)
 restores the window (`0x261FF`) and the mate list opens again (`0x2629F`).
 
 **Rations** (`0x26045`) opens a window at (456, 224), 176 × 96, with Water and

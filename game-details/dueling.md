@@ -222,7 +222,7 @@ negation score = 2 × (2 × d + 5) × (4 - pd) - floor(R / 2)
 ```
 
 The negation score is computed at `0x178A1–0x178BC`. Dodge (`d = 2`)
-therefore negates most often and Parry least: without armour and with a
+therefore negates most often and Parry least: without armor and with a
 preceding move of 1, the scores are 30, 42 and 54.
 
 The hit is reduced to zero when `negation score >= random(100)`; otherwise the
@@ -326,7 +326,7 @@ selection is at `0x178CC–0x17A4D`.
 
 The duel runs at `0x17DD4`. The screen (`0x17A4E`) is `GRAPH.DAT` record 23
 at (0, 0), with record 24 at (80, 168) when the duel is in port (`DS:0x0E32`
-is not `0xFF`). Its colours are the battle palette's entries 0–7.
+is not `0xFF`). Its colors are the battle palette's entries 0–7.
 
 | Element                                | Position                                                                       | Code                             |
 | -------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------- |
@@ -334,14 +334,14 @@ is not `0xFF`). Its colours are the battle palette's entries 0–7.
 | Portraits                              | opponent (96, 56), protagonist (480, 56)                                       | `0:7A5A`                         |
 | Opponent's weapon and armor, `%s`      | (200, 56), (200, 80)                                                           | `0x17A4E`                        |
 | Protagonist's weapon and armor, `%14s` | (328, 56), (328, 80)                                                           | `0x17A4E`                        |
-| Turn box                               | cleared at (208, 112), 224 × 48, colour 7; text from (224, 128), columns 28–53 | `0x166CC`                        |
+| Turn box                               | cleared at (208, 112), 224 × 48, color 7; text from (224, 128), columns 28–53 | `0x166CC`                        |
 | Balance numbers, `%3d   `              | opponent's points (184, 360), protagonist's (408, 360)                         | `0x168DF`                        |
-| Damage, `-%d` in colour 2              | (208, 360) on the opponent's side, (432, 360) on the protagonist's             | `0x1721A`                        |
+| Damage, `-%d` in color 2              | (208, 360) on the opponent's side, (432, 360) on the protagonist's             | `0x1721A`                        |
 | Move picker                            | window (560, 240), 80 × 96, rows 24 pixels apart                               | `0x167EB`, `0x16833` → `0x194DE` |
 
 The turn box shows `DS:0xA4B4`, "Turn %2d : Attack", or message 1376 with
 "Defense"; the colon is a two-byte Shift-JIS character. The picker cannot be
-cancelled.
+canceled.
 
 ### The fight
 
@@ -353,8 +353,8 @@ over a strip of 48 cells: `DATA1.000` at sea, `DATA1.001` in port, shown from
 the protagonist's fencer, then the opponent's, then at sea the foreground
 pictures `DATA1.002` and `DATA1.003` at strip cells 0–8 and 39–47 (`0x16C99`).
 
-All these pictures are cells of 8 pixels in 4 bytes: colour bits 0, 1 and 2,
-then a mask. Where the mask bit is set, the colour is ORed onto the picture
+All these pictures are cells of 8 pixels in 4 bytes: color bits 0, 1 and 2,
+then a mask. Where the mask bit is set, the color is ORed onto the picture
 below; elsewhere it replaces it (`0:22C9`).
 
 The protagonist's fencer is `IAP<n>.LZW`, where n is the protagonist ID plus 1;

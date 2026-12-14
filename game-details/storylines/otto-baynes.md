@@ -367,7 +367,7 @@ Fleet 18 is reactivated even though section 1 deactivated it.
 | South American report | Enter any building in port IDs 42–56 **except Santo Domingo** (48).             | A townsperson says the fleet left toward the Amazon but one late division may still be at Santo Domingo.                                                                   |
 | Santo Domingo battle  | Fight any fleet with ID 15–19.                                                  | The before-battle hook advances. Harbors meanwhile point to Santo Domingo.                                                                                                 |
 | The fleet slips again | The same battle ends in anything but a defeat.                                  | The five fleets move to `(1977, 678)`, near the Amazon, and are set to pursue Otto (objective 7). +1,000 Piracy Fame, capped at 50,000.                                    |
-| Catalina's plea       | Encounter any fleet with ID 15–19 again. Harbors meanwhile point to the Amazon. | Otto finds wreckage of a great battle; Catalina arrives and asks him to spare Ezequiel. The battle is cancelled and the five fleets are sent home to Seville.              |
+| Catalina's plea       | Encounter any fleet with ID 15–19 again. Harbors meanwhile point to the Amazon. | Otto finds wreckage of a great battle; Catalina arrives and asks him to spare Ezequiel. The battle is canceled and the five fleets are sent home to Seville.              |
 | End of section        | Reach **voyage day 5**.                                                         | The story script advances to section 5.                                                                                                                                    |
 
 The battle hooks accept any of the five fleet IDs and do not test the
@@ -402,7 +402,7 @@ an easy victory, but Otto orders a retreat. The route then:
   flags `0x01`, clearing their story bit;
 - executes `F8`, which cancels the pending battle (end code 8,
   `MAIN.EXE 0x150F0–0x150FD`; see
-  [Cancelled battles](../naval-battle.md#cancelled-battles)), which still
+  [Canceled battles](../naval-battle.md#canceled-battles)), which still
   applies the naval Relation and Friendship changes against Spain; and
 - advances the subsection and resets variable 8 to 0.
 
@@ -410,7 +410,7 @@ Until voyage day 5, a new before-battle route watches for Otto attacking one
 of those retreating fleets (`SNR3.DAT 0x1898–0x18F8`):
 
 - On each of the first four attempts, Catalina says, “$n, please don't break
-  your promise to me.” Variable 8 is incremented and the battle is cancelled.
+  your promise to me.” Variable 8 is incremented and the battle is canceled.
 - On the fifth attempt Catalina calls Otto a bully and announces the
   punishment. Matthew adds that with abilities this low they will never make
   it back to London and suggests restarting the game. The route sets variable

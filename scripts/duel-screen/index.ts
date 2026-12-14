@@ -56,23 +56,23 @@ interface Duel {
 
 class Screen {
   readonly pixels = new Uint8Array(WIDTH * HEIGHT);
-  set(x: number, y: number, colour: number) {
+  set(x: number, y: number, color: number) {
     if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT)
-      this.pixels[y * WIDTH + x] = colour;
+      this.pixels[y * WIDTH + x] = color;
   }
-  or(x: number, y: number, colour: number) {
+  or(x: number, y: number, color: number) {
     if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT)
-      this.pixels[y * WIDTH + x]! |= colour;
+      this.pixels[y * WIDTH + x]! |= color;
   }
-  fill(x: number, y: number, width: number, height: number, colour: number) {
+  fill(x: number, y: number, width: number, height: number, color: number) {
     for (let row = 0; row < height; row++)
       for (let column = 0; column < width; column++)
-        this.set(x + column, y + row, colour);
+        this.set(x + column, y + row, color);
   }
 }
 
-/** Cells of 8 pixels in 4 bytes: colour bits 0, 1, 2, then a mask. Where the
- * mask is set the colour is ORed onto what's below; elsewhere it replaces it. */
+/** Cells of 8 pixels in 4 bytes: color bits 0, 1, 2, then a mask. Where the
+ * mask is set the color is ORed onto what's below; elsewhere it replaces it. */
 function blit(
   screen: Screen,
   data: Uint8Array,
@@ -89,12 +89,12 @@ function blit(
         const bit = 0x80 >> pixel;
         const px = x + cell * 8 + pixel;
         if (clip && (px < clip[0] || px >= clip[1])) continue;
-        const colour =
+        const color =
           (data[at]! & bit ? 1 : 0) |
           (data[at + 1]! & bit ? 2 : 0) |
           (data[at + 2]! & bit ? 4 : 0);
-        if (masked && data[at + 3]! & bit) screen.or(px, y + row, colour);
-        else screen.set(px, y + row, colour);
+        if (masked && data[at + 3]! & bit) screen.or(px, y + row, color);
+        else screen.set(px, y + row, color);
       }
 }
 
@@ -191,10 +191,10 @@ async function draw(duel: Duel, output: string) {
     for (let row = 0; row < image.height; row++)
       for (let column = 0; column < image.width; column++) {
         const at = (row * image.width + column) * 3;
-        const colour = indexOf.get(
+        const color = indexOf.get(
           `${image.pixels[at]},${image.pixels[at + 1]},${image.pixels[at + 2]}`,
         );
-        screen.set(x + column, y + row, colour ?? 0);
+        screen.set(x + column, y + row, color ?? 0);
       }
   };
   stamp(23, 0, 0);
@@ -295,8 +295,8 @@ async function draw(duel: Duel, output: string) {
   }
 
   const rgb = new Uint8Array(WIDTH * HEIGHT * 3);
-  screen.pixels.forEach((colour, index) =>
-    rgb.set(palette[colour]!, index * 3),
+  screen.pixels.forEach((color, index) =>
+    rgb.set(palette[color]!, index * 3),
   );
   const base = sharp(Buffer.from(rgb), {
     raw: { width: WIDTH, height: HEIGHT, channels: 3 },
