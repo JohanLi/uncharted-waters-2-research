@@ -189,10 +189,15 @@ the Commodore's Leadership:
 
 ```text
 monthly change = 2 × W − A + L
-new Loyalty    = clamp(old Loyalty + monthly change, 0, 100)
+new Loyalty    = min(100, old Loyalty + monthly change)    (unsigned)
 ```
 
-A mate already at 100 bypasses this update and remains at 100. The Loyalty
+The sum is a 16-bit word. The game bounds it with an unsigned maximum with
+0 (`0xA15B`), which never changes it, and then an unsigned minimum with 100
+(`0xA154`), at `0x1E0EF–0x1E107`. A negative sum is therefore a large
+unsigned number, and the mate's Loyalty becomes 100 instead of 0. Only a
+mate at exactly 100 bypasses this update and remains at 100 (`0x1E0E9`).
+The Loyalty
 calculation uses the stored wage whether or not the wages were actually paid
 ([Wages](#wages)).
 
@@ -348,12 +353,21 @@ move up to two port IDs a month; the rest stay put
 ## Temporary vagabonds
 
 These recruits disappear after being defeated and are only available while not sailing.
-All of them are drawn with generic portraits (sailor byte `+0x13` bits `0xC0`). When
-one loses his fleet in a naval battle, `MAIN.EXE 0x1533A` clears his byte `+0x29` bit
-`0x20`, and from then on each month's pass at `0x1DC64` has a 1-in-3 chance of reusing
-the record for a brand-new generic sailor (`0x1D71D`). Many ordinary fleet captains
-(for example IDs 8–68 and 114) have generic portraits too and can vanish the same
-way ([After the battle](naval-battle.md#after-the-battle)). How new sailors are
+All of them are drawn with generic portraits (sailor byte `+0x13` bits `0xC0`).
+
+A captain who loses his fleet in a battle with the player becomes an
+unemployed sailor: duty 0, fleet `0xFF`, and port `random(42)`
+(`MAIN.EXE 0x1531B–0x1534B`). For a generic-portrait captain `0x1533A` also
+clears byte `+0x29` bit `0x20`, and from then on each month's pass at
+`0x1DC64` has a 1-in-3 chance of reusing the record for a brand-new generic
+sailor (`0x1D71D`). A captain who loses his fleet to another computer fleet
+also gets duty 0 and fleet `0xFF`; a generic-portrait one is freed the same
+way with port `0xFF`, a fixed-portrait one likewise one time in ten
+(`random(10) = 0`), and the other fixed-portrait ones go to port
+`random(42)` (`0x1F9D0–0x1FA12`). Many ordinary fleet captains (for example
+IDs 8–68 and 114) have generic portraits too and can vanish the same way
+([After the battle](naval-battle.md#after-the-battle),
+[Fleet regeneration](fleets.md#fleet-regeneration)). How new sailors are
 generated, and how defeated fleets draft unemployed sailors of their nation
 as commanders, is in [Fleet regeneration](fleets.md#fleet-regeneration).
 
