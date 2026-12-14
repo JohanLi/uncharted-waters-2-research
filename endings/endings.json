@@ -1,0 +1,409 @@
+{
+ "rate": 291.30419921875,
+ "parts": {
+  "story-0": {
+   "events": 3163
+  },
+  "story-1": {
+   "events": 3143
+  },
+  "story-2": {
+   "events": 3531
+  },
+  "story-3": {
+   "events": 3465
+  },
+  "story-4": {
+   "events": 3646
+  },
+  "story-5": {
+   "events": 3202
+  },
+  "duke-0": {
+   "events": 20,
+   "next": {
+    "part": "story-0",
+    "event": 1672,
+    "after": 5
+   }
+  },
+  "duke-0-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-0-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-0-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-0-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-0-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-0-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-0",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1": {
+   "events": 20,
+   "next": {
+    "part": "story-1",
+    "event": 1457,
+    "after": 5
+   }
+  },
+  "duke-1-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-1-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-1",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2": {
+   "events": 20,
+   "next": {
+    "part": "story-2",
+    "event": 1891,
+    "after": 5
+   }
+  },
+  "duke-2-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-2-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-2",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3": {
+   "events": 20,
+   "next": {
+    "part": "story-3",
+    "event": 1769,
+    "after": 5
+   }
+  },
+  "duke-3-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-3-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-3",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4": {
+   "events": 20,
+   "next": {
+    "part": "story-4",
+    "event": 2006,
+    "after": 5
+   }
+  },
+  "duke-4-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-4-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-4",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5": {
+   "events": 20,
+   "next": {
+    "part": "story-5",
+    "event": 1688,
+    "after": 5
+   }
+  },
+  "duke-5-0": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5-1": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5-2": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5-3": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5-4": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  },
+  "duke-5-5": {
+   "events": 162,
+   "next": {
+    "part": "duke-5",
+    "event": 0,
+    "after": 0
+   }
+  }
+ },
+ "checks": {
+  "story-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "story-1": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "story-2": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "story-3": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "story-4": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "story-5": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-0-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-1-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-2-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-3-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-4-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  },
+  "duke-5-0": {
+   "pause": "7e628031d29f51f6d73c199ae0d4ba4e",
+   "end": "5b95c9b75ae3cae807152aa117703beb"
+  }
+ }
+}

@@ -452,7 +452,8 @@ never into combat, and no item of either type exists.
 
 The opening (`OPEN.EXE`) and the endings (`END.EXE`) are separate programs
 with their own art files. How the opening's screens are put together is in
-[The opening](opening.md).
+[The opening](opening.md), and how the endings run is in
+[The endings](ending.md).
 
 - **Every ending picture is used.** `ENDGRP.DAT` holds 59 records and
   `END.EXE` draws all of them: seven shared pictures, the ending pictures
