@@ -915,6 +915,17 @@ directly, so it keeps its arrow while the fleet is anchored. The movement
 routine skips the speed calculation for a stopped fleet (`0x37491`), so the
 panel keeps showing the last speed.
 
+The date is not redrawn when the calendar moves. Its three parts are printed
+by separate routines, each only at sea (`DS:0x0E32` = `0xFF`) and each
+through `0xC4A6`, which prints a value plus 1: the month when the calendar
+loop starts a month (`0xC4EC`, called at `0x1B2CA`), the day before each
+day's play (`0xC516`, at `0x1B2DF`), and the year when the loop starts
+(`0x1B2AF`) and in the year-end routine (`0xC4D3`, at `0x1B22B`). Midnight's
+reports and the month end's wage report come before the next day starts, so
+they are shown under the date of the day that has ended. At the time limit
+the year-end routine prints the new year, 1554, beside “Dec. 31” as the
+screen begins to fade ([Game over at sea](#game-over-at-sea)).
+
 ## Charted areas and known ports
 
 The Chart command ([Other map views](#other-map-views)) shows only charted
@@ -1918,6 +1929,16 @@ same `DS:0x05EC` byte also takes `0x88` when the player confirms “Is it okay
 to end this game?” (message 881) in the in-game menu (`0x26D2E–0x26D4B`).
 
 Each epilogue begins with the in-game date and the protagonist's name.
+
+The date comes from the calendar bytes as the day loop leaves them. The loop
+adds 1 to the day byte after each day and to the month byte after its inner
+loop, also when an end state was set during the day (`0x1B2E9`, `0x1B309`),
+so both count from 1 by then: the routine prints the day byte as it is
+(`0x1C9CE`) and takes the month name from `DS:0x8ECE`, one word before the
+table of names at `DS:0x8ED0`. The year is the year byte plus 1, after “15”
+(`0x1C9C7–0x1C9CC`). For 1016 the year-end routine has already advanced the
+year byte, while the month byte is 12 and the day byte 31, so that epilogue
+is dated Dec 31, 1554, a year after the last day played.
 
 The screen: the routine silences the effect channel (`0x1C750`), fades the
 palette to black (`0:0x98B1`) and clears the screen (`0:0x7F7`). For 1013,
