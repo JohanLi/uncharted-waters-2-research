@@ -99,9 +99,10 @@ hostile check. If the shared route leaves shared variable 63 nonzero, the
 protagonist route is not matched or dispatched at all (`0x20A32`).
 
 Variable 63 of each story script's 64-word variable array is a
-greeting-suppression word. The dispatchers zero it before each run, and a
-route sets it with `0C 3F 0001`. The ordinary building main handlers test the
-shared and protagonist words and skip the ordinary vendor greeting when either
+greeting-suppression word. The route matchers zero it each time they are
+called, whether or not a route matches (`0x3908E` shared, `0x391CF`
+protagonist), and a route sets it with `0C 3F 0001`. The ordinary building
+main handlers test the shared and protagonist words and skip the ordinary vendor greeting when either
 is nonzero, while still offering the menu. The save-aware query models both
 this suppression and the shared-to-protagonist gate. Details are in the
 [reverse-engineering notes](./scripts/REVERSE_ENGINEERING.md#mainexe-story-script-vm).
@@ -207,7 +208,11 @@ renders the text. Two further placeholders read the active story script's VM
 variables: `$dNN` inserts variable `NN` (two decimal digits) as a decimal
 number, and `$rNN` inserts the string referenced by variable `NN`, such as a
 port name in a Guild contract. The executable expander at `MAIN.EXE 0x383E4`
-handles all four forms. Generated output preserves the placeholders.
+handles all four forms. `$rNN` copies the string at the data-segment address
+that variable `NN` holds (`0x38468–0x384A8`); `D0` and `DC` store a field's
+address in a variable (`0x38DC0`). The variables are saved words, so a
+reference set in one dispatch still works in a later one, and after a save
+and load. Generated output preserves the placeholders.
 
 ### `SNR*.DAT`
 
@@ -234,7 +239,8 @@ A building event is dispatched using a two-byte route key:
 For protagonist story scripts:
 
 - selectors `0x00` through `0x63` are the 100 regular port IDs;
-- selector `0xA3` means any regular port;
+- selector `0xA3` means any regular port (in `SNR0`, any port below 130,
+  supply ports included);
 - the qualifier is usually the building/context ID;
 - qualifier `0xFF` is a wildcard context;
 - selector `0xA0` is an at-sea voyage-day hook;
@@ -272,10 +278,15 @@ then protagonist and shared audience context `0x15`. `Job Assignment` reuses Gui
 executable records the selected job. `Treat` makes no story-script-dispatch call;
 its royal-invitation path is executable logic. The route matcher
 (`MAIN.EXE 0x390D9` shared, `0x3922E` protagonist) makes a single pass in table
-order and takes the first entry that matches. A `0xA3` selector matches any
-regular port and a `0xFF` qualifier matches any context wherever that entry
-occurs in the table, so a wildcard placed before a specific entry wins.
-Callers never pass those wildcard values themselves.
+order and takes the first entry that matches; the table ends at an entry
+whose selector byte is `0xFF` (`0x390ED`, `0x39242`). A `0xA3` selector
+matches any port ID below 130 in the shared table (`0x390FB`), supply ports
+included, and below 100 in the protagonist's (`0x39250`); a `0xFF` qualifier
+matches any context. Both work wherever that entry occurs in the table, so a
+wildcard placed before a specific entry wins. Callers never pass those
+wildcard values themselves. The protagonist matcher finds no route while the
+protagonist's section is `0xFF` (`0x391DA`) or bit `0x40` of `DS:0x0E28` is
+clear (`0x391E4`).
 
 The active section and subsection determine which route table is eligible.
 After a route is chosen, its bytecode may branch on story script flags, VM
@@ -401,8 +412,12 @@ Markdown explicitly warns that file order is not necessarily runtime order.
 ### Choices
 
 `E9 <flag>` replaces the usual final `C7` presentation with a choice prompt.
-The result is stored in the named story script flag and can control later branches.
-For example, João's message 309 uses `E9 10` and records the answer in flag 16.
+It always shows the YES/NO prompt (`0x38E71` → `0x37EDE`), whatever was
+printed before it. Yes sets the named story script flag. No clears that flag
+and every lower flag in the same flag byte: it ANDs byte `n >> 3` with
+`0xFE << (n & 7)`, clearing bits 0 through `n & 7` (`0x37F07–0x37F1E`). The
+result can control later branches. For example, João's message 309 uses
+`E9 10` and records the answer in flag 16.
 
 ## Presentation, state, and game actions
 
@@ -414,13 +429,13 @@ The following operations matter when describing what the player experiences:
 | `CA <track>`                  | **Confirmed** | Select background-music track                                          |
 | `CB <x:u16> <y:u16> <index>`  | **Decoded**   | Draw a zero-based record from the protagonist's `EVENTn.DAT` file      |
 | `E8 <sailor ID>`              | **Decoded**   | Start a duel against the specified sailor                              |
-| `E9 <flag>`                   | **Confirmed** | Present a choice and store its result in a story script flag           |
+| `E9 <flag>`                   | **Confirmed** | Present a YES/NO choice; Yes sets the flag, No clears flags (above)    |
 | `EB <variable> <bound:u16be>` | **Decoded**   | Store a random value from zero through `bound - 1`                     |
 | `2C <flag> <value>`           | **Confirmed** | Write a persistent story script flag                                   |
 | `AC` / `AD`                   | **Decoded**   | Branch according to whether a story script flag is set/clear           |
 | `FE <destination>`            | **Decoded**   | Unconditional jump                                                     |
 | `F0`                          | **Decoded**   | Advance subsection after the interpreter returns                       |
-| `F1`                          | **Decoded**   | Advance section, reset subsection, and clear story script flags        |
+| `F1`                          | **Decoded**   | Advance section (`0xFF` past the last), reset subsection, clear flags  |
 | `F2`                          | **Decoded**   | Stop story script interpretation                                       |
 | `F8`                          | **Confirmed** | Force a building exit, or cancel the battle in an `0xA1` route         |
 | `C9 <variable> <message>`     | **Decoded**   | Show a forced menu built from the lines of an MES entry                |
@@ -430,6 +445,13 @@ The following operations matter when describing what the player experiences:
 | `F9` / `FA`                   | **Decoded**   | Start a pending ship, then commission and name it                      |
 | `FB <sailor>`                 | **Decoded**   | Add a sailor to the party as an unassigned mate                        |
 | `F4 <ending>`                 | **Decoded**   | Play the protagonist's ending and exit to `END.EXE`                    |
+
+`F1` increments the section, zeroes the subsection and the four flag bytes
+(flags 0–31), and reloads the section (`0x38FBB–0x38FE9`). When the next
+entry of the section-offset table is the `0xFFFFFFFF` terminator, the loader
+stores
+section `0xFF` instead (`0x385C7–0x385DF`); a protagonist script in section
+`0xFF` matches no route (`0x391DA`).
 
 ### Music and clearing example
 

@@ -173,7 +173,9 @@ qualifier of `0xFF` is a wildcard. For protagonist scripts, selectors
 for any regular port. In port routes, the qualifier is the building/context ID.
 For example, `0xA301` means any regular port's Pub and `0xA303` means any
 regular port's Harbor. The shared-SNR matcher accepts 130 port selectors
-(`0x00`–`0x81`) before its `0xA3` fallback.
+(`0x00`–`0x81`), and its `0xA3` fallback matches the same 130 ports, supply
+ports included (`0x390FB`); the protagonist's `0xA3` matches ports below 100
+(`0x39250`).
 
 ## MAIN.EXE story script VM
 
@@ -479,8 +481,10 @@ shared state has the same layout at `DS:0x0EE2`, with variables at
 `DS:0x0EEC`. Two variables in each array have executable-side meaning.
 Variable 60 (`DS:0x0EDA` and `DS:0x0F64`) receives the `0xA1`/`0xA2` battle
 qualifier described above. Variable 63 (`DS:0x0EE0` and `DS:0x0F6A`) is a
-greeting-suppression word: the dispatch routines zero it before interpreting
-(`0x3914B`, `0x391CF`, `0x38FFB`, and `0x3908E`), and a script sets it with
+greeting-suppression word: the route matchers zero it before they look for a
+route (`0x3908E`, `0x391CF`), so it is 0 even when no route matches, and the
+interpreters zero it again before running one (`0x38FFB`, `0x3914B`); a
+script sets it with
 `0C 3F 0001`. There are 231 such reachable writes across all seven
 story scripts: 11 in SNR0, 38 in SNR1, 20 in SNR2, 10 in SNR3, 20 in SNR4, 22 in
 SNR5, and 110 in SNR6. The ordinary building main handlers test both words after entry
@@ -864,7 +868,9 @@ Slot-relative `0x32`–`0x35` (`0x00C9`–`0x00CC`) hold the story script flags 
 32-bit little-endian bit array: flag `n` is bit `n & 7` of byte `n >> 3`.
 `2C <flag> 01` sets the corresponding persistent bit, and both the `E9`
 choice writer at `0x37EDE` and the flag comparisons at `0x38AE5` use the same
-indexing. The flag bytes are cleared when a section advances. Slot-1 file
+indexing. A YES to `E9` sets bit `n & 7`; a NO ANDs the byte with
+`0xFE << (n & 7)` (`0x37F07–0x37F1E`), which clears that bit and every lower
+bit of the same byte, flags `n & ~7` through `n`. The flag bytes are cleared when a section advances. Slot-1 file
 offset `0x1E19` corresponds to runtime `DS:0x2BAA`, which `MAIN.EXE` passes as
 the qualifier for the at-sea `0xA0` route.
 
