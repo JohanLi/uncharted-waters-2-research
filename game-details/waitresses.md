@@ -94,9 +94,13 @@ new favor = min(100, old favor + gain)
 
 Discovery difficulties run from 10 through 100, so an ordinary story adds
 2–11 favor and a preferred story adds 4–22. A preferred story always performs
-this update. A nonpreferred story performs it only while shared waitress flag
-`0x40` is clear. A successful story sets that flag; the preferred path first
-clears it, which is why the preferred interaction remains repeatable.
+this update. A nonpreferred story performs it only while day flag `0x40`
+(`DS:0xE34`, save-slot byte `0x0C`) is clear. Every story that raises favor
+sets that flag, a preferred one too; the preferred path first clears it
+(`0x2C815`), which is why the preferred interaction remains repeatable
+(`0x2C815–0x2C845`). The day change clears the whole byte at midnight
+(`0x1E974`), so a nonpreferred story raises favor once a day, shared by all
+waitresses.
 
 This calculation is at `MAIN.EXE 0x2C7D8–0x2C845`. The preference class is
 read from bits 4–5 of the waitress record's byte `+0x0F`, and favor is byte
@@ -262,10 +266,11 @@ and while carrying the recovered artifact it comments on that artifact. These
 answers do not select the informant, reveal the exact person or port, advance
 the search, or complete the mission.
 
-The artifact reaction adds **10 favor**, capped at 100, if shared waitress flag
-`0x40` is clear, then sets that flag. It therefore shares its one-time gate
-with a nonpreferred story. A preferred story is different: that path explicitly
-clears the flag before applying its own gain. The waitress command begins at
+The artifact reaction adds **10 favor**, capped at 100, if day flag `0x40`
+(`DS:0xE34`) is clear, then sets that flag (`0x2CDDE`). It therefore shares
+its once-a-day gate, cleared at midnight, with a nonpreferred story. A
+preferred story is different: that path explicitly clears the flag before
+applying its own gain. The waitress command begins at
 `MAIN.EXE 0x2D102`; the royal-mission Job Info handler and its favor update are
 at `0x2CD38–0x2D06B`. See
 [the royal-mission notes](storylines/royal-missions.md#waitress-job-info)

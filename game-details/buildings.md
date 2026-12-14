@@ -76,7 +76,7 @@ The entry messages map to `MESSAGE.DAT` raw indices as follows:
 | Harbor                        |                56 |           `0x2DD5E` | Fixed; other Harbor modes contain equivalent call sites.                                                                                                                                                                                                        |
 | Lodge                         |                66 |           `0x2EB5D` | Fixed.                                                                                                                                                                                                                                                          |
 | Palace, titled admission      |               444 |           `0x30A9C` | `%s %s` is the protagonist's title and last name.                                                                                                                                                                                                               |
-| Palace, invited commoner      |               576 |           `0x30AAA` | Fixed Palace Guard line.                                                                                                                                                                                                                                        |
+| Palace, untitled admission    |               576 |           `0x30AAA` | Fixed Palace Guard line, for any admitted protagonist without a title, an untitled pirate included; the greeting goes by rank alone (`0x30A6E–0x30AB0`).                                                                                                        |
 | Palace, rejected commoner     |                84 |           `0x30A60` | Acknowledged, then returns outside without a menu.                                                                                                                                                                                                              |
 | Palace, hostile reception     |               443 |           `0x30A08` | Uses the protagonist's names and diverts into the hostile Palace path.                                                                                                                                                                                          |
 | Guild                         |                85 |           `0x332FC` | Fixed.                                                                                                                                                                                                                                                          |
@@ -465,7 +465,9 @@ full local dock uses raw index 288. Otherwise the player selects a ship and,
 if it has crew, confirms that all of them will be dismissed. The ship is moved
 to a reserve record at the current port, its captain becomes an unassigned
 mate, and raw index 282 confirms that the dock will watch it. Provisions and
-cargo remain attached to the stored ship; its crew does not.
+cargo remain attached to the stored ship; its crew does not, and the crew
+health byte (supply `+0x1C`) of both records in the move is set to 0
+(`0x2E005–0x2E00A`).
 
 **Commission** (`0x2E048`) refuses with raw index 283 when no ship is stored at
 this port. It also refuses with raw index 285 when every employed sailor who
@@ -473,7 +475,8 @@ can command a ship is already doing so, up to the ten-ship active-fleet limit.
 After the player selects and confirms a stored ship, the game moves it into
 the first free active-fleet slot and assigns the first available mate in
 roster order as captain. The ship returns with its stored provisions and
-cargo but no crew. Raw index 286 confirms completion.
+cargo but no crew, and again both records' crew health (supply `+0x1C`) is
+set to 0 (`0x2E140–0x2E145`). Raw index 286 confirms completion.
 
 **Exchange** (`0x2E18A`) replaces a selected non-flagship active ship with a
 selected ship stored at this port. With no ship stored here it refuses with
@@ -641,16 +644,25 @@ The maximum savings balance is 1,000,000 gold. A loan's available credit is:
 credit line = 10,000 × rank² + signed account balance + 1,000
 ```
 
-A nonpositive result fails the credit test. The loan is recorded by subtracting
-the borrowed amount from the signed balance.
+The loan is recorded by subtracting the borrowed amount from the signed
+balance. Borrow and Repay store a debt `B` as `trunc(B / 100) − 1` in the
+hundreds word and the rest in the remainder byte (`0x2EFC7–0x2EFE2`,
+`0x2F10F–0x2F12F`): that is the floor for a debt that is not a round
+hundred, but a debt of exactly 900 is stored as −10 hundreds and remainder
+100. The month-end interest stores
+`floor(B / 100)`, −9 and 0 for the same debt (`0x1CB20–0x1CB45`).
 
 Rank is the protagonist's Fame-record byte `+0x0D`, the number of titles
 (`0x2EE97–0x2EEA4`). Borrow refuses while the balance is positive, so the
 balance in the formula is zero or a debt, and the most a protagonist can owe
 after borrowing is `10,000 × rank² + 1,000`: 1,000 gold with no title, 11,000
-as a Page, up to 811,000 as a Duke. The credit test itself compares the
-balance's hundreds word with `−100 × rank² − 10` (`0x2EEDB–0x2EEF5`), the
-same limit at hundred-gold resolution. Carrying 1,000,000 gold or more shows
+as a Page, up to 811,000 as a Duke. The credit test reads only the balance's
+hundreds word and passes when it is above `−100 × rank² − 10`
+(`0x2EEDB–0x2EEF0`), otherwise raw 113. A loan is therefore refused unless
+the credit line is above 100 gold, or exactly 100 when the debt was last
+stored by the month-end interest: a debt of exactly `10,000 × rank² + 900`
+written by Borrow or Repay is refused, though its credit line is 100.
+Carrying 1,000,000 gold or more shows
 raw 112, but the branch at `0x2EEF7–0x2EF12` has no exit: the routine then
 falls through to the credit-line message and amount prompt, so the loan is
 still offered.
@@ -706,7 +718,7 @@ reduced to a fifth of what was owed.
 
 | Command  | Branch or stage                         |     Raw index | Substitution or continuation                                             |
 | -------- | --------------------------------------- | ------------: | ------------------------------------------------------------------------ |
-| Deposit  | On-hand gold is at most 1,000           |           100 | Refuses the deposit (`0x2EC12–0x2EC21`).                                 |
+| Deposit  | On-hand gold is at most 1,000           |           100 | The Bookkeeper-first spokesman refuses (`0x2EC12–0x2EC37`).              |
 | Deposit  | Savings have reached 1,000,000          |           101 | Refuses the deposit.                                                     |
 | Deposit  | Account is in debt                      |           102 | Requires repayment first.                                                |
 | Deposit  | Existing positive savings               |           103 | Supplies the current balance.                                            |
@@ -715,6 +727,7 @@ reduced to a fifth of what was owed.
 | Deposit  | Positive amount entered                 |           106 | Supplies the deposited amount, then raw index 103 shows the new balance. |
 | Withdraw | Account is empty or in debt             |           104 | The command ends.                                                        |
 | Withdraw | Less than 100 gold of carrying room     |           107 | Refuses because the protagonist already has enough gold.                 |
+| Withdraw | Before the prompt                       |           103 | Supplies the balance and waits (`0x2EDB6–0x2EDC4`).                      |
 | Withdraw | Amount prompt                           |           108 | Maximum is the positive savings balance.                                 |
 | Withdraw | Result would exceed 600,000,000 on hand |           109 | Refuses the withdrawal.                                                  |
 | Withdraw | Valid amount                            |           110 | Supplies the amount, then raw index 103 shows the remaining savings.     |
@@ -904,8 +917,14 @@ purchases raise its category to 90 or more. It returns once the rate falls
 below 90 again. The quantity prompt's maximum is
 `min(floor(gold / price), ship's free cargo space)`, passed to the number
 input as a 32-bit value (`0x29FCA–0x2A022`); there is no other per-transaction
-cap. A ship holds at most five different goods (cargo bytes `+0x16..+0x1A`);
-a purchase needs an empty slot or one already holding that good.
+cap. A ship has five goods slots (cargo bytes `+0x16..+0x1A`). The ship
+choice is the Remaining Space list (type 4), which opens even with one ship
+(`0x29F7B–0x29F92`). The chosen ship must have both free cargo space and an
+empty goods slot (`0x29DB8` returns 3, `0x29F95–0x29FA8`), so a ship with all
+five slots loaded cannot take more of a good it already carries; any other
+choice reopens the ship list without a message. The goods go to the first
+slot that is empty or already holds them (`0x2A051–0x2A070`), so an empty
+slot before the one holding them starts a second slot of the same goods.
 
 For transaction value `V` (quantity × per-lot price) and port Economy `E`,
 the rate adjustments are:
@@ -964,7 +983,7 @@ dialogue and reward thresholds:
 | Current port is a national capital |         2 | Supplies the port and nation names; investment is unavailable. |
 | Accumulated investment is 50,000   |         7 | Refuses further investment.                                    |
 | Investment is available            |         8 | Opens the amount input.                                        |
-| No gold is available               |        28 | Ends the command.                                              |
+| No gold is available, after raw 8  |        28 | The Bookkeeper-first spokesman; ends the command.              |
 | Zero entered                       |        13 | “Come back again.”                                             |
 | 1–499 gold                         |        14 | “What? Is this all?! Thanks for nothing!”                      |
 | 500–9,999 gold                     |        15 | “Thank you very much.”                                         |
@@ -1212,7 +1231,8 @@ order:
 3. **A nation after the player** (`0x2BBD5–0x2BC5D`): when `random(200)` is
    below the protagonist's Luck (sailor byte `+0x1B`), the seven nation
    records (`0:0x5938`) are walked in order; each is passed over when
-   `random(3)` is not 0, and otherwise taken when its strategic mode (`+0x03`)
+   `random(3)` is 0 (`0x2BBFD–0x2BC07`), so it is considered two times in
+   three, and when considered it is taken when its strategic mode (`+0x03`)
    is 3 or 7. The first taken prints raw 37, “By the way,”, a space
    (`0:0x4991`), and raw 40, “did you know that %s is after you?”, with the
    nation's name (`DS:0xA2C`), or for the pirates the string at `DS:0xB508`,
@@ -1314,11 +1334,18 @@ that ability's index:
 candidate score = (candidate Navigation Level + candidate Battle Level) × A
 player score    = (player Navigation Level + player Battle Level)
                   × player ability i
-threshold       = player score + floor(player score × rank / 10)
+threshold       = player score + trunc(player score × rank / 10)
 ```
 
 The offer is reached when `random(20) + candidate score < threshold`
 (`0x2C58B–0x2C5E0`), where rank is the protagonist's Fame-record byte `+0x0D`.
+Everything is computed in 16-bit words: the two scores keep the low word of
+their products, `player score × rank` keeps its low word and is divided as a
+signed number (`imul cx; cdq; idiv`, `0x2C5C6–0x2C5CC`), and the comparison is
+unsigned (`jae`, `0x2C5E0`). Once `player score × rank` reaches 32,768 the
+rank term turns negative: a Duke whose levels add up to 45 with ability 90
+(player score 4,050, product 36,450) gets a threshold of
+4,050 − 2,908 = 1,142 instead of 7,695.
 The probability is therefore `clamp(threshold − candidate score, 0, 20) / 20`.
 Rank adds a 10% bonus per title to the player score; it is not a multiplier,
 so a protagonist with No Rank can still hire. Ties in the candidate's
@@ -1455,7 +1482,8 @@ Every round shuffles a fresh 52-card deck (`0x34348`: 208 swaps with
 `random(52)`). The player's first card is dealt face up **before** the bet;
 the dealer's first card stays face down. After the second card the player
 chooses HIT or STAND (`DS:0xBA01`, `0xBA07`; Esc counts as HIT) until
-standing, busting, or holding 7 cards (`0x34A8A`). An Ace counts 11 unless
+standing or busting. A hand of 7 cards still gets the choice once, and either
+answer ends it (`0x34A6C–0x34A93`). An Ace counts 11 unless
 that would bust, and J, Q, and K count 10 (`0x346B4`, `0x344D0`). The dealer
 then draws to 17 or more, standing on soft 17, up to 6 cards (`0x34AEF`,
 `0x34AF4`), even after the player has busted. The dealer reacts to the bet
@@ -1537,7 +1565,20 @@ When all three have one pair of the same value, `0x3522B` returns code 2
 (`0x35684`). When all three have nothing, no branch writes the result, and it
 returns a stale stack word: the hand-label pointer `0xBA54` pushed at
 `0x35B62`. As a signed value this is negative, so it settles like code 3.
-Either way the player loses instead of getting the stake back.
+Either way the player loses instead of getting the stake back. The same
+stale word is returned when all three have three of a kind, or all three four
+of a kind, and the player ties the second opponent and beats the first: the
+branch for code 6 sits behind a `je` taken only on flags just found unequal
+(`0x353B1–0x353BF`), so that hand settles as a loss instead of 1.5×; the
+mirror case, a tie with the first opponent, gets code 5.
+
+Two pair has two more slips, which change only whose panel shows 998 and who
+throws first next round. When both opponents beat the player on the first
+pair compared and tie each other on it, the result is code 3 without their
+second pairs being compared (`0x35570–0x3558A` → `0x3545D`). When the player
+ties the second opponent's first pair, the first opponent's is lower, and the
+second opponent's second pair is higher, the result is code 1, the first
+opponent, instead of 2 (`0x3561F–0x35624`).
 
 ##### Screens
 
@@ -1622,11 +1663,12 @@ his hand name and result line. The other panel keeps its own.
 When the game ends, both opponents' panels are filled with colour 7 beside
 the portraits: column 12, y 8 and column 41, y 136, 27 columns by 112
 (`0x34D2A`, `0x34D47`). This removes their dice, holds and hand names.
-Below 10 gold (`0x360A6`), this happens before 1003 and 1004. After No to
-1005 (`0x360CF`), it happens before 1006–1009, and also when neither line
-follows. The two lines go in the two panels one after the other, and a
-single message wait follows (`FC4:0x4638`). The wait's ▽ is centred between
-the margins of the second panel, a line below its text.
+Below 10 gold (`0x360A6`), this happens before 1003 and 1004, and again on
+the way to `0x360CF`. After No to 1005 (`0x360CF`), it happens before
+1006–1009, and also when neither line follows; with 1–9 gold left, 1006–1009
+can follow 1003 and 1004. The two lines go in the two panels one after the
+other, and a single message wait follows (`FC4:0x4638`). The wait's ▽ is
+centered between the margins of the second panel, a line below its text.
 
 ##### Odds
 
@@ -1643,10 +1685,12 @@ betting: about +41% of the bet with an Ace, −1% with a ten-value card, and
 Black Jack uses `MESSAGE.DAT` raw 959–983: 963–965 react to the bet (see Black Jack), 966–971
 announce the player's wins, 972–977 the dealer's, 978 is the total, and
 979–983 open and close the game (980 when the gold falls below 10, 982 and
-983 on leaving more than 500 up or down). Dice uses raw 984–999 and
-`MESSAGE2.DAT` raw 0–9 (combined 1000–1009): 1001–1002 open the game,
-1003–1004 when the player is broke, 1005 replays, and 1006–1009 on leaving
-more than 500 up or down. These are called through `push cs; call 0x39336`,
+983 on leaving more than 500 up or down, after 980 too unless the gold is 0;
+`0x34C89–0x34D26`). Dice uses raw 984–999 and `MESSAGE2.DAT` raw 0–9
+(combined 1000–1009): 1001–1002 open the game, 1003–1004 when the gold falls
+below 10, 1005 replays, and 1006–1009 on leaving more than 500 up or down,
+after 1003–1004 too unless the gold is 0 (`0x360A6–0x360DE`). These are
+called through `push cs; call 0x39336`,
 a near call, so `general-message-call-sites.json` (which scans far calls)
 does not list them.
 
@@ -1671,10 +1715,16 @@ is shown and the name entry (`2DFF:0x2DEA`) repeats until a name is given
 (`0x30D9F–0x30DC8`). Only when a ship was traded in (`DS:0xB78C` not
 `0xFF`, `0x31A2B`) is the crew shared out again (`0x253B2`) and the Shipyard
 redrawn behind a fade (`0x31A49–0x31A64` → `0:0x8D4E`). New Ship then goes
-on with raw 257 (`0x31C3D`). Its construction sequence is:
+on with raw 257 (`0x31C3D`); a refused offer, or raw 239 when the gold does
+not cover the price, ends New Ship instead (`0x31C36–0x31C3A`). Cancelling
+the offer pad (raw 195) buys at the asked price (`0x31987–0x3199A` →
+`0x319EF`). After the model card, the vendor's line for the model (raw
+168–192, one per model in the table at `DS:0xB758`) is shown with a wait
+before raw 253 (`0x31BAE–0x31BC4`). Its construction sequence is:
 
 | Stage                          | Raw index | Continuation                                                    |
 | ------------------------------ | --------: | --------------------------------------------------------------- |
+| Model description              |   168–192 | The vendor's line for the model (`DS:0xB758`), with a wait.     |
 | Select model                   |       253 | Confirms the chosen model.                                      |
 | Select hull material           |       254 | Opens the material list.                                        |
 | Confirm current design         |       255 | Follows the displayed ship statistics.                          |
@@ -1701,9 +1751,15 @@ the model list (`0x31B1C–0x31B23`).
 The material choice changes durability. The quoted price is handled before the
 crew-bunk and gun-space inputs, so those inputs do not determine that quote.
 Confirming the quote or an accepted negotiated offer pays for and creates the
-order before those capacity inputs. Cancelling either numeric input does not
-cancel the order: it continues with the model's default bunks and gun-space
-allocation. Confirming a proposed allocation stores the chosen limits instead.
+order before those capacity inputs, which the shared capacity control
+`0x310FF` takes. New Ship clears `DS:0x8E9C` before calling it (`0x31CC5`),
+so the bunks input cannot be cancelled. The gun-space input goes up to the
+model's maximum guns and opens even when that is 0 (`0x311C8–0x311D7`); a
+cancel there returns to the bunks input (`0x311DF–0x311E6`), as does a NO to
+raw 260. A layout whose cargo space does not hold the ship's load shows raw
+20 and ends the control (`0x3121A–0x3122B`), which an order with nothing
+aboard never reaches, so a New Ship order always ends with a confirmed
+allocation, stored as the ship's limits.
 The executable calculates the New Ship quote from the catalog base price, hull
 material, and the port's Shipyard Price Index. Its shared negotiation routine
 also determines the minimum acceptable offer from the protagonist's Charm.
@@ -1747,16 +1803,19 @@ and raw 167 is followed directly by raw 200's ship selector without an extra
 Yes/No prompt. Its credit uses the selected ship's
 catalog price, hull material, and current Shipyard Price Index, and raises
 available gold for the purchase checks. After an exchange, or immediately
-when no exchange is needed, the player selects a stock slot, confirms the
-ship at raw 193, and sees its price at raw 194. Declining the selected ship
-returns to the stock list. Rejecting the listed price opens raw 195's
-offer prompt; a Bookkeeper may supply raw 196's estimated minimum. An offer
+when no exchange is needed, the player selects a stock slot, hears the
+vendor's line for the model (raw 168–192, with a wait, `0x31E78–0x31E8E`),
+confirms the ship at raw 193, and sees its price at raw 194. Declining the
+selected ship returns to the stock list. Rejecting the listed price opens raw
+195's offer prompt; cancelling it buys at the listed price (`0x31987–0x3199A`
+→ `0x319EF`), and a Bookkeeper may supply raw 196's estimated minimum. An offer
 below the minimum draws `random(5)` at `0x319AE`: a zero (probability 1/5)
 shows raw 197, sets save byte `0x0C` bit `0x02` (the same-day Shipyard ejection
-flag), and ends the visit; any other result (4/5) shows raw 198 and returns to
-the Shipyard menu. The query tool follows these as `...:<offer>:ejected` or
-`...:<offer>:refused`. Raw 863 accepts a negotiated
-price. Insufficient gold produces raw 239 without buying the ship.
+flag), and ends the visit; any other result (4/5) shows raw 198 and ends Used
+Ship, back at the Shipyard menu (`0x31EB5`). The query tool follows these as
+`...:<offer>:ejected` or `...:<offer>:refused`. Raw 863 accepts a negotiated
+price. Insufficient gold produces raw 239 without buying the ship, which also
+ends Used Ship.
 
 Once a price is accepted and affordable, the game deducts gold and creates
 the active-fleet ship, then displays raw 199 and asks for a name of at most
@@ -1790,7 +1849,8 @@ it; see
 already needs no work. Otherwise raw index 205 supplies the repair cost and
 asks for confirmation; raw 206 follows a refusal, and raw 207 reports
 insufficient gold. Completion uses `MESSAGE2.DAT` raw index 47 (combined index
-1047), “This ship is in tiptop shape.”
+1047), “This ship is in tiptop shape.” After each of these the ship list opens
+again (`0x31FDE`); only cancelling it ends Repair.
 
 Let `Dmax` and `Dcur` be the ship's maximum and current durability, `Tcur` and
 `Pcur` its current tacking and power, and `Tbase` and `Pbase` the model-table
@@ -1808,13 +1868,21 @@ values.
 
 | Condition or stage            | Raw index | Continuation                                                   |
 | ----------------------------- | --------: | -------------------------------------------------------------- |
+| No ship                       |         — | Ends the command without a message (`0x31FFC–0x32000`).        |
 | Only the flagship exists      |       208 | Refuses the command.                                           |
 | Ship selection                |   200–201 | Selects and confirms the ship.                                 |
 | Selected ship is the flagship |   209–210 | Requires confirmation and selection of a replacement flagship. |
-| Cargo remains aboard          |       211 | Requires confirmation before discarding it.                    |
+| Load remains aboard           |       211 | Requires confirmation before discarding it.                    |
 | Crew remains aboard           |       212 | Requires confirmation before dismissing them.                  |
 | Sale offer                    |       213 | Supplies the price and asks for final confirmation.            |
-| Sale declined                 |       214 | Returns to ship selection.                                     |
+| Sale declined                 |       214 | Starts Sell again (`0x320AD`).                                 |
+
+Raw 211 is asked whenever the ship's whole load (`0xB08A`: water and food in
+tens, lumber, shot and goods) is nonzero (`0x32017–0x32021`), so a ship
+carrying only water or food is asked too. Raw 209, 211 and 212 are said
+through the First-Mate-first spokesman (`0:0x8F64`, `0x3156E`, `0x32023`,
+`0x32056`), and raw 210 in the same window after `0:0x7C8F` clears its text
+(`0x31594`).
 
 The save-aware query follows this sequence with colon-separated selectors:
 confirm the chosen ship, confirm any flagship replacement and select the new
@@ -1822,7 +1890,9 @@ flagship, confirm discarding cargo and dismissing crew when present, then
 accept or decline raw 213's deterministic sale offer. A `No` at any guard
 returns to ship selection without selling. Accepting the final offer removes
 the selected ship, adds the quoted gold, and applies the replacement flagship
-choice when one was required. The quoted value uses the ship's stored hull
+choice when one was required. Sell then starts again (`0x320B0–0x320B4` →
+`0x31FF5`): it counts the ships anew and shows raw 208 once only the flagship
+is left, otherwise the ship list. The quoted value uses the ship's stored hull
 material and the current Shipyard Price Index; it does not depend on current
 durability or crew.
 
@@ -1839,8 +1909,10 @@ and Rename begin at `0x324C9` and `0x3259B`.
 | Rename           |           273, 275 | Chooses a ship and opens the name-entry control.                                                                  |
 
 Paid remodels use raw index 207 when on-hand gold is insufficient. Each
-subcommand owns its ship-selection loop; cancelling it returns to the Remodel
-menu, and cancelling Remodel returns to the main Shipyard menu.
+subcommand owns its ship-selection loop: Figurehead, Guns and Load Capacity
+open their ship list again after each remodel or refusal (`0x323EA`,
+`0x324A3`, `0x32573`), and only cancelling it returns to the Remodel menu;
+cancelling Remodel returns to the main Shipyard menu.
 Load Capacity quotes one tenth of the selected model's listed base price. It
 checks available gold before the capacity controls, but deducts the price only
 after a completed configuration; cancelling the controls leaves the gold and
@@ -1848,7 +1920,8 @@ ship allocation unchanged. See [Ships](./ships.md#load-capacity-remodeling).
 The controls accept crew bunks from the model's minimum through maximum crew
 and gun spaces from zero through the model's maximum guns. The remaining model
 capacity becomes cargo space. If carried provisions and goods exceed that
-space, raw message 20 rejects the configuration and returns to the inputs.
+space, raw message 20 rejects the configuration and ends the controls without
+a change or a charge (`0x3121A–0x3122B`), back at the ship list.
 The normal Figurehead list has up to eight choices based on port Economy, and
 the normal Guns list has up to six based on both Economy and Industry. The
 “great selection” line is shown only when a qualifying rare roll expands one
@@ -1924,7 +1997,8 @@ shared variable 16, drawn once with `random(42)`:
 When no shared mission is active but a royal invitation is armed (shared flags
 16 and 17), the Guild mentions it instead of listing jobs: raw indices 410–413
 name the ruler of Portugal, Spain, the Ottoman Empire, or England, and raw
-index 932 names the Governor-General of Italy or Holland.
+index 932 names the Governor-General of Italy or Holland. A pirate (nation
+6) gets the job list instead (`0x32EF9–0x32F00`).
 
 The assignment families, deadlines, rewards, progress interactions, and
 failure effects are documented in
@@ -1995,8 +2069,9 @@ Italian and Dutch Governor-Generals in the initial save. The Gold and Ship aid
 lines keep the Palace image rather than the ruler portrait.
 
 **Meet Ruler** begins at `0x3044A`. It first gives shared and protagonist story
-routes an opportunity to handle the audience. If neither route consumes the
-interaction, a second menu opens, `MENU.DAT` 55 at column 30, y 104
+routes an opportunity to handle the audience. When the protagonist's or the
+shared context `0x15` route returns `F8`, Meet Ruler ends there (`0x30491`,
+`0x304A2`); otherwise a second menu opens, `MENU.DAT` 55 at column 30, y 104
 (`0x304DE–0x304E6`, the only building menu at that column), with no ruler on
 screen yet. **Letter of Marque** is greyed out at a foreign Palace (mask
 `DS:0xA554` = 2 when the capital's cached nation differs from the
@@ -2080,32 +2155,43 @@ windows.
   slot holding items `0x23`–`0x28` (`0x1CA6C–0x1CA87`), so every permit,
   including one bought at an Item Shop, disappears then.
 
-The two document requests scan the twenty item slots first. An existing
-nation-specific item takes precedence over an empty slot; with neither an
-existing item nor an empty slot, the request cannot proceed.
+The two document requests scan the twenty item slots first (`0x301D5`,
+`0x302E1`). Finding the nation's item ends the request at once with raw 864
+or 872; with no empty slot the Bookkeeper-first spokesman refuses with raw
+865. Every empty slot met in the scan replaces the one noted before it, so a
+granted letter or permit goes into the last empty slot of the twenty.
 
 **Defect** begins at `0x3051D`. In the ruler's panel raw 458 waits for a
 key before the YES/NO (`0x30543–0x30548`); NO gives raw 459, YES raw 460
-before the changes. It asks for confirmation, changes affiliation,
-updates personal Friendship, and clears the old national fleet state used by
-the protagonist. Its menu predicate and exact Friendship changes are covered
-under [Defection](friendship.md#defection).
+before the changes. It changes the affiliation nibble of sailor `+0x29`,
+writes the current port into the player fleet's home-port byte `+0x26`
+(`0x305BC–0x305C3`), turns the new nation's target `+0x02` from 7 (the
+player) to 6 (`0x305DC–0x305E2`), and updates personal Friendship: the old
+nation loses 30 when it has at least 30, and the new nation's becomes
+`max(100, min(200, f + 10))` (`0x30609–0x30621`). Its menu predicate and
+the Friendship changes are covered under
+[Defection](friendship.md#defection).
 
 Royal aid builds up each month (`0x1DB6C`, part of the monthly national
 update). For each nation, let `X = rank × that nation's Guild Profit`, using
 the protagonist's rank and the nation record's word `+0x00`:
 
 - with the protagonist's stored Friendship toward the nation at 130 or more
-  (displayed +30), gold aid `+0x05` rises by `floor(X / 3000)`, capped at 100
-  (thousands of gold); `+0x06` rises by `floor(X / 1000)`, capped at 100,
+  (displayed +30), gold aid `+0x05` rises by `trunc(X / 3000)`, capped at 100
+  (thousands of gold); `+0x06` rises by `trunc(X / 1000)`, capped at 100,
   though nothing reads it; the ship type `+0x07` is set to
-  `min(floor(X / 4000), 7)`; and the ship count `+0x08` rises by
-  `min(floor(X / 4000), 10)`;
+  `min(trunc(X / 4000), 7)`; and the ship count `+0x08` rises by
+  `min(trunc(X / 4000), 10)`;
 - with Friendship below 70 (displayed −30), all four are reset: 0, 0, `0xFF`,
   and 0;
 - in between they are left unchanged.
 
-A protagonist with No Rank therefore accrues nothing. Defect clears the new
+`X` is a signed product (`imul`, `0x1DB9B`), and each byte is updated as a
+byte: `+0x05` and `+0x06` add the quotient's low byte, wrapping past 255,
+before the cap of 100 is applied (`0x1DBB1–0x1DBC1`, `0x1DBD5–0x1DBE5`), so a
+large monthly gain can leave less aid than before. The ship count `+0x08` has
+no cap and wraps past 255 (`0x1DC12`). A protagonist with No Rank therefore
+accrues nothing. Defect clears the new
 nation's `+0x05` to `+0x07` to 0 but leaves its ship count (`0x305E8–0x305EE`).
 
 **Gold** begins at `0x3063A`. It is royal aid, not a contribution. The current
@@ -2137,9 +2223,17 @@ Balsa is given only when such a month (after a loss of rank, say) or Defect,
 which sets the type to 0 without clearing the count, leaves ships still
 pending. It refuses when no ship aid is pending or when the fleet
 and ship-instance lists cannot accept another vessel, and also requires an
-eligible mate to captain it. On success it creates the specified ship, lets the
-player name it, assigns it to the fleet, decrements the cached aid count, and
-directs the player to the Shipyard. The naming (file `0x307BF`) prints message
+eligible mate to captain it. A ship of the aid already waiting at this port
+gets the same raw 461 as no aid (`0x30720–0x3073F`). Otherwise raw 464 names
+the model, and the pending-ship routine `0x3804B`, which no other command
+calls, creates it as a finished construction order at this port: the first
+free active-fleet slot gets status `0x20` (pending), durability
+`floor(9 × base durability / 10)` and the model's tacking and power, the
+supply record's captain byte is the port with bit `0x80`, and the port's
+construction days are set to 0 (`0x380DC–0x3818A`). The command then
+decrements the cached aid count, lets the player name the ship, and directs
+the player to the Shipyard (raw 463), where New Ship hands it over (raw 250
+and 263, above). The naming (file `0x307BF`) prints message
 555, “Name your ship.”, in the vendor's window (`0:0x8D95`), then opens the
 name entry with its fixed “Ship name?” prompt (`2DFF:0x2F40` with dx 8,
 `DS:0xBB12`) and keyboard (`2DFF:0x2DEA`), and afterwards prints message 552
@@ -2223,10 +2317,15 @@ through the main handler at `0x33F17`:
   price is
   `min(60,000, 100 × (floor(5,000 / (floor(Charm / 5) + 1)) + 200))` gold.
   Payment sets Cartography skill bit `0x08`.
-- **Report** (`0x33BFA`) refuses when there are no newly charted cells.
-  Otherwise it pays for every unreported cell, awards Adventure Fame, resets
-  that counter, and uses a special completion response once 3,300 total cells
-  are known. All five cartographers pay 80 gold and 5 Fame per cell.
+- **Report** (`0x33BFA`) refuses when there are no newly charted cells, with
+  raw 506 and then raw 583. Otherwise it pays for every unreported cell,
+  awards Adventure Fame, and resets that counter. Once the charted-cell count
+  (`DS:0x1192`) is 3,300 or more, it first opens a window with `GRAPH.DAT`
+  record 63, says raw 507, and then charts the whole map: every row of the
+  bitmap at `DS:0x0F6C` is set to all 90 columns (`0x33C2A–0x33C98`). Raw 508
+  and raw 582 with the payment follow either way, and raw 509 only below
+  3,300 cells (`0x33C9A–0x33CFF`). All five cartographers pay 80 gold and 5
+  Fame per cell.
 - **Locate** (`0x33D59`) shows raw 785 and asks raw combined 1419, “Is it
   okay?” Declining ends silently. It then requires more than 20,000 gold
   (otherwise raw 239) and scans the inventory for items 80–88. One map is used
@@ -2330,6 +2429,19 @@ A non-ejecting story route does not: it can be followed by either a hostile
 confrontation or the ordinary greeting and menu, depending on the random
 gates. The Lodge is an explicit exception: its branch at `0x20A61` continues
 into hostile processing even after `F8`.
+
+In an eligible building where the stored Friendship with the port's nation
+is below 80, the confrontation follows only when `random(3)` is 0 and
+`random(100)` is above that Friendship plus 20 (`0x20AB0–0x20ADB`). When
+either roll fails, the First-Mate-first spokesman (`0:0x8F64`) says raw 838,
+“Commodore, be careful. This is a %s port.”, with the nation's name, and the
+building then opens normally (`0x20AE0–0x20B00`). The confrontation
+(`0x20837–0x20925`) runs in this order: raw 839 from the same spokesman,
+raw 840 in the building's window (`0:0x8D95`) with the protagonist's last
+name (sailor `+0x09`), then the protagonist's window opens (`0:0x7C27`) and
+the escape is rolled. When caught, the protagonist says raw 841 and the building's window
+raw 845 (`0x208A7–0x208C2`); on an escape, the protagonist says raw 842 and
+the First-Mate-first spokesman raw 843 (`0x208FD–0x20925`).
 
 The Palace's **Defect** entry is enabled only at a foreign capital and only
 when no royal invitation, offer, or accepted royal mission is active. Its

@@ -281,13 +281,15 @@ target item:
 map item ID = target artifact item ID - 10
 ```
 
-It checks for an empty inventory slot, deducts exactly 1,000 gold pieces, adds
-the derived map, and sets bit `0x20` on the discovery record linked from the
-map's item byte `+0x14`. If Treat was used to reach the transaction, the pub's
-ordinary Treat charge is separate from this fixed map price. A full inventory
-or insufficient money prevents the sale, and owning the map prevents buying it
-again. The Pub details are in
-[Pub command dialogue](../buildings.md#pub-command-dialogue).
+A carried map gets raw 879 and no offer. Otherwise the sailor offers it
+(raw 604 and 605, YES/NO); on Yes, less than 1,000 gold gets raw 607, and
+enough gold gets “Here's the map. Good luck!” (raw 606) before the inventory
+is checked. With no empty slot, raw 880 follows and nothing is charged.
+Otherwise the sale adds the derived map, sets bit `0x20` on the discovery
+record linked from the map's item byte `+0x14`, and deducts exactly 1,000
+gold pieces (`0x2BFB9–0x2BFFD`). If Treat was used to reach the transaction,
+the pub's ordinary Treat charge is separate from this fixed map price. The
+Pub details are in [Pub command dialogue](../buildings.md#pub-command-dialogue).
 
 The target coordinates already reside in the persistent discovery record. The
 map purchase adds the record's `0x20` bit, and successful searching later adds
@@ -314,9 +316,9 @@ response (`MAIN.EXE 0x2CD38–0x2D06B`) reflects the current stage:
   informant, this changes to “Someone in the pub might have an idea.”
 - While the map is carried, she identifies it and suggests asking a
   cartographer what area it depicts.
-- While the recovered artifact is carried, she reacts to the discovery. If the
-  shared `0x40` waitress-interaction flag is clear, this reaction also raises
-  her relationship value by 10, capped at 100, and sets the flag.
+- While the recovered artifact is carried, she reacts to the discovery. If
+  day flag `0x40` (`DS:0x0E34`, cleared at midnight) is clear, this reaction
+  also raises her relationship value by 10, capped at 100, and sets the flag.
 
 None of these responses changes the special-search variables or completes a
 mission stage.

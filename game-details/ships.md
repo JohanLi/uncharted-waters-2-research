@@ -145,9 +145,11 @@ The calculation reads the model's base durability, not the hull-adjusted value.
 For example, a Balsa ordered at Industry 500 takes
 `floor((100 - 10) × 30 / 100) = 27` days with any available hull. The quoted
 price and payment occur before the crew-bunk and gun-space inputs, so those
-inputs do not change the quote. Once paid, cancelling a capacity input keeps
-the order with the model's default crew-bunk and gun-space allocation; the
-builder still records the construction time.
+inputs do not change the quote. Once paid, the order cannot be left without
+an allocation: New Ship clears `DS:0x8E9C` (`0x31CC5`), so the crew-bunk
+input cannot be cancelled, and a cancel of the gun-space input returns to the
+crew-bunk input (`0x311DF–0x311E6`). The builder then records the
+construction time.
 
 The remaining days are stored per port in the saved regular-port metadata byte
 at `+0x25` (see [Ports](ports.md#saved-37-byte-regular-port-metadata-record));
@@ -204,9 +206,12 @@ Durability, crew, and guns do not enter it. Since a used ship's price ignores
 the hull (`used_price_tens = b`), a ship sells back for about 40–65% of what
 the same port asks for it used.
 
-The player may accept the quoted price or enter an offer. Any offer at least
-`minimum_offer` is accepted. A lower offer is rejected and ends that
-negotiation. On four of five random outcomes the vendor gives an ordinary
+The player may accept the quoted price or enter an offer. Cancelling the
+offer pad (raw 195) buys at the quoted price (`0x31987–0x3199A` →
+`0x319EF`). Any offer at least `minimum_offer` is accepted. A lower offer is
+rejected, and the refusal, like raw 239 when the gold does not cover the
+price, ends New Ship or Used Ship (`0x31C36`, `0x31EB5`). On four of five
+random outcomes the vendor gives an ordinary
 refusal; on the remaining outcome the vendor angrily ejects the player and
 sets a temporary Shipyard flag (`MAIN.EXE 0x319AE..0x319D5`). While that flag
 is set, entering any Shipyard immediately causes another ejection before its
@@ -247,9 +252,12 @@ limit checks. The selected active ship is replaced when the purchase is
 accepted.
 
 The Sell command uses the same deterministic value after its applicable ship,
-flagship, cargo, and crew confirmations. Declining any confirmation returns to
-ship selection; accepting the final offer removes the ship and credits the
-quoted amount.
+flagship, load, and crew confirmations; the load question (raw 211) is asked
+whenever the ship's whole load (water and food in tens, lumber, shot and
+goods; `0xB08A`) is nonzero (`0x32017–0x32021`). Declining any confirmation
+returns to ship selection; accepting the final offer removes the ship and
+credits the quoted amount, and Sell starts again (`0x320B0–0x320B4` →
+`0x31FF5`), with raw 208 once only one ship is left.
 
 ### Used-ship purchase state
 
@@ -337,10 +345,17 @@ successfully.
 
 The shared capacity control at `MAIN.EXE 0x310FF..0x31265` accepts crew bunks
 from the model's minimum through maximum crew and gun spaces from zero through
-its maximum guns. It sets `cargo capacity = model capacity - crew bunks - gun
-spaces`. The game rejects a confirmed layout when carried provisions and goods
-already exceed the proposed cargo capacity. On success it stores the new
-limits, caps assigned crew and loaded guns to them, then charges the quote.
+its maximum guns; the gun-space input opens even when that maximum is 0
+(`0x311C8–0x311D7`). It sets `cargo capacity = model capacity - crew bunks -
+gun spaces`. The crew-bunk input can be cancelled only when the caller sets
+`DS:0x8E9C` (Load Capacity does, `0x32552`; New Ship does not), and a cancel
+ends the control without a change (`0x3118D–0x31194`). Cancelling the
+gun-space input or answering NO to raw 260 returns to the crew-bunk input
+(`0x311DF–0x311E6`, `0x31202–0x3120B`). The game rejects a confirmed layout
+when carried provisions and goods already exceed the proposed cargo capacity:
+raw 20 is shown and the control ends without a change (`0x3121A–0x3122B`). On
+success it stores the new limits, caps assigned crew and loaded guns to them,
+then charges the quote.
 
 ### Figureheads and guns
 
