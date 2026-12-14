@@ -95,6 +95,12 @@ and by the pair's status:
 | 71–110            | `i` higher              |      6 |   3 or 0 | 2 or 0 (rule 8)  |
 | 71–110            | `j` higher or equal     |      6 |   3 or 0 | 2 or 0 (rule 8)  |
 
+“More than twice” halves the larger side's Guild Profit, truncating toward
+zero, and compares the result with the other's, on signed 16-bit words
+(`cdq; sub ax,dx; sar ax,1; cmp`, `0x1D15A–0x1D175`): `i` counts as more
+than twice `j` when `trunc(GP_i / 2) > GP_j`, so `GP_i = 2 × GP_j + 1` does
+not.
+
 The rules draw against the stored Relation `R` (`0x1D1EF–0x1D230`): “3 or 0” is
 3 when `random(100) < R`; rule 8 gives 2 when `random(100) > R`; rules 9 and
 10 give 2 when `30 + random(20)` or `30 + random(10)` exceeds `R`. A Relation
@@ -123,7 +129,15 @@ Only these routines write the Relation bytes `+0x0B..+0x11`:
 | Royal mission: negotiate a treaty                                      | +10 in both directions, capped at stored 100                                  | `SNR0` section 8     |
 | Monthly drift (status value 1, above)                                  | the reverse Relation +3 to +7, then both set equal; no cap                    | `0x1D305–0x1D31B`    |
 | A player battle ends with an even code ([below](#naval-victory-rules)) | home→target −3 to −7, then copied to target→home                              | `0x15E5F`, `0x15E6F` |
-| Computer fleets fight                                                  | −2 or −3 ([details](npc/fleet-objectives.md#battles-between-computer-fleets)) | `0x1FC7D–0x1FCE6`    |
+| Computer fleets fight                                                  | −2 or −3 ([details](npc/fleet-objectives.md#battles-between-computer-fleets)) | `0x1FC41–0x1FCE6`    |
+
+When two computer fleets fight, the two nations are not taken from the attacker. The first is the byte `DS:0xC1F8`,
+written only by the port handler, for a fleet with objective 0–2 or 9 (`0x39C4D–0x39C62`), so it is the nation of
+whichever fleet last returned home, invested, traded or guarded in a port. The second is the target captain's fleet
+byte divided by 10, read after the fight's losses. When the target fleet has been destroyed, that byte is already
+`0xFF` and the second nation reads as 25. If the first nation is then a national one (below 6), the subtraction lands
+on byte `+0x0B + 25` of its 32-byte record (`0x1FC72–0x1FC7D`), which is byte `+0x04` of the next record: the next
+nation's merchant-fleet destination ([Guild intelligence](#guild-intelligence)). This is a bug in the original.
 
 The monthly drift is the only way Relations rise without the player. It needs
 a pair with neither flag and either a stored Relation of 0–30 with the first
@@ -186,13 +200,15 @@ else:
     nation[n][0x02] = candidate
 
 # pirates (record 6)
-candidate = the m in 0..5 with the highest (100 − pirate relation[m]) × nation[m].GuildProfit
-            (default 0)
+candidate = the m in 0..5 with the highest ((100 − pirate relation[m]) × nation[m].GuildProfit) mod 65536
+            (first strict maximum; default 0)
 nation[6][0x02] = 7 if 100 + random(50) < |200 − protagonist Friendship with pirates| else candidate
 ```
 
-Here _relation_ is the stored byte at `+0x0B + m`. The loop skips the nation's own index (0x1CDAD), so byte `+0x02` never
-names the nation itself. The only other writer is **Defect**, which changes the new nation's `+0x02` from 7 to 6
+The pirates' product is a 16-bit `mul word` whose high word is dropped: only `ax` is compared, unsigned
+(`0x1CE5A–0x1CE6C`). A large product can therefore wrap below a small one, and a stored Relation above 100 makes
+`100 − relation` a 16-bit value near 65,536 before the multiplication. Here _relation_ is the stored byte at
+`+0x0B + m`. The loop skips the nation's own index (0x1CDAD), so byte `+0x02` never names the nation itself. The only other writer is **Defect**, which changes the new nation's `+0x02` from 7 to 6
 (0x305D5–0x305E2), because the player can no longer be their own nation's target.
 
 The merchant destination (`0x1D051`) starts from the nation's mode m and
@@ -412,14 +428,18 @@ random(3) must equal 0
 random(100) must be greater than stored Friendship + 20
 ```
 
-The second condition becomes increasingly likely as Friendship worsens. When it triggers, the player is warned that
-"some gruff-looking men are approaching." The same Swordplay-and-Battle-Level escape check is then used. If the
-player is caught, three quarters of their carried gold is seized and personal Friendship with the port's nation
-increases by 20 stored points, equivalent to a 20-point displayed improvement. Unlike the Palace punishment, this does
-not reset Friendship to neutral.
+The second condition becomes increasingly likely as Friendship worsens. When both hold, the confrontation
+(`0x20837–0x20925`) runs: the First Mate (`0:0x8F64`) says raw 839, "Commodore, some gruff-looking men are
+approaching."; the men answer in the building's window (`0:0x8D95`) with raw 840, which names the protagonist by last
+name (sailor `+0x09`); the protagonist's window opens (`0:0x7C27`) and the same Swordplay-and-Battle-Level escape check
+is rolled. On an escape the protagonist says raw 842, "We'd better make a run for it!", and the First Mate raw 843,
+"Whew! We managed to escape." If the player is caught, the protagonist says raw 841, "Arrgh, we're surrounded!", and the
+men raw 845; three quarters of the carried gold is seized and personal Friendship with the port's nation increases by 20
+stored points, equivalent to a 20-point displayed improvement (`0x208A7–0x208FB`). Unlike the Palace punishment, this
+does not reset Friendship to neutral.
 
-The arrival warning, "Commodore, be careful. This is a %s port," is associated with the same hostile-port state, but is
-separate from the random confrontation inside an eligible building.
+When the building is eligible but either roll fails, the First Mate says raw 838, "Commodore, be careful. This is a %s
+port.", with the nation's name, and the building then opens normally (`0x20AE0–0x20B00`).
 
 ## Catalina's opening Spain-Friendship event
 
@@ -435,16 +455,31 @@ These rules run at the end of a battle whose outcome code is even: 2 (the enemy 
 8 (a battle cancelled by a story script before it started); see
 [How a battle ends](naval-battle.md#how-a-battle-ends). Nightfall, fleeing, and surrender skip them (`0x15DED`).
 
-For a normal national-fleet battle, the home→target Relation is reduced by `random(5) + 3`, 3 to 7 points, clamped at
-stored zero (displayed Relation −30), and the target→home Relation is then set to the same value (`0x15E5F–0x15E6F`). This Relation deduction occurs before
-the personal-Friendship class is selected, but after the Fame diplomatic class is selected.
+`home` is the protagonist's affiliation (sailor byte `+0x29 & 0x0F`, 6 for Piracy) and `target` the opposing fleet's
+nation, its fleet ID divided by 10 (6 for a pirate fleet) (`0x15DF7–0x15E2A`). In every such battle, pirates on either
+side included, the home→target Relation is reduced by `random(5) + 3`, 3 to 7 points, clamped at stored zero (displayed
+Relation −30), and the target→home Relation is then set to the same value (`0x15E41–0x15E6F`); the pirate record 6 has
+these cells like any nation. This Relation deduction occurs before the personal-Friendship class is selected
+(`0x15E5F`, then `0x15E83` → `0x15240`), but after the Fame diplomatic class is selected.
+
+The update then runs in this order (`0x15E83–0x1603A`):
+
+1. the class selects the parameters below;
+2. the protagonist's Friendship with the target nation falls by the class-based loss, unless the target is a pirate
+   fleet (`0x15ED2`);
+3. a pirate protagonist's update ends here (`0x15F03`), with the Relation and target-Friendship losses only;
+4. otherwise a different-nation target changes the home Friendship (`0x15F14–0x15F68`), and a same-nation target takes
+   the [same-nation branch](#same-nation-targets) instead (`0x15F6B`).
 
 ### Diplomatic class
 
 Let `home` be the current player's nation, `target` the defeated fleet's nation, and `relationRaw` the stored
-home→target Relation at the start of the battle. The class starts at zero. A matching national Letter of Marque
-(`0x1D + home`) changes the initial class to one. Only then are the following tests made, overwriting it in order;
-without a matching Marque the class stays 0 whatever the Relations or flags (`0x152A5`):
+home→target Relation when the class is computed: the battle-start value for Piracy Fame, the value after the naval
+Relation loss for personal Friendship. The class starts at zero. A matching national Letter of Marque
+(`0x1D + home`) changes the initial class to one. The test is a byte compare, `home − item == 0xE3` (`0x1525A`), so
+for a pirate protagonist (home 6) the matching item is `0x23`, Portugal's Tax Free Permit. Only then are the following
+tests made, overwriting it in order; without a matching item the class stays 0 whatever the Relations or flags
+(`0x152A5`):
 
 ```text
 if relationRaw <= 40:                         class = 2
@@ -481,7 +516,10 @@ Relation loss             = random integer 3..7
 ```
 
 Positive Friendship is capped at stored 200 (displayed +100). Negative Friendship is floored at stored zero (displayed
-−100). Pirate-group targets use a separate path and do not receive the ordinary target-Friendship loss.
+−100). Pirates are not a separate path. Beating or driving off a pirate fleet skips only the target-Friendship loss
+(`0x15ED2`): the home↔Piracy Relation still falls, and a national protagonist's home Friendship still changes by the
+class multiplier. A pirate protagonist who beats a national fleet still lowers the Piracy↔target Relation and loses the
+target-Friendship amount with that nation, but gets no home change (`0x15F03`).
 
 ### Same-nation targets
 
@@ -494,6 +532,10 @@ class-based target loss      = floor(target scale × random(10..14) / 30)
 additional same-nation loss  = random(10..14)
 same-nation Relation loss    = random(3..7)
 ```
+
+The Relation loss is the ordinary one, written before the class is chosen, here to the diagonal cell; the same-nation
+branch itself writes no Relation (`0x15F6B–0x15F88`). A pirate protagonist never reaches this branch, even against a
+pirate fleet: that battle skips the target loss and ends after the Relation loss (`0x15ED2`, `0x15F03`).
 
 Without the player's own Letter of Marque the class is 0, target scale 30, so the first loss is 10–14 and the complete
 same-nation Friendship loss 20–28. With the Marque and a high diagonal Relation, class 5 supplies target scale 90, making
@@ -575,7 +617,10 @@ multiplier.
 - `MAIN.EXE` `0x327C5–0x328A2`: port-controller selection and the personal-Friendship effects of a controller change.
 - `MAIN.EXE` `0x0E074–0x0E100` and `0x2E55F–0x2E643`: blockade-dependent hostile-port actor setup.
 - `MAIN.EXE` `0x1D13F–0x1D245`: national-state update that branches on both status flags.
-- `MAIN.EXE` `0x1CD7F–0x1CEB2`: monthly target-nation selection (nation record `+0x02`).
+- `MAIN.EXE` `0x1CD7F–0x1CEB2`: monthly target-nation selection (nation record `+0x02`); the pirates' 16-bit product at
+  `0x1CE5A–0x1CE6C`.
+- `MAIN.EXE` `0x1FC41–0x1FCE6` and `0x39C4D–0x39C62`: Relation loss after a fight between computer fleets, and the port
+  handler's write of `DS:0xC1F8`.
 - `MAIN.EXE` `0x33178–0x331C4`: Relations-screen alliance and blockade markers.
 - `MAIN.EXE` `0x0A198–0x0A1B1`: `random(n)`, returning `0..n−1`.
 - `SNR2.DAT` `0x07C3–0x07D7`: Catalina's section-0 day-one-at-sea route, Spain-Friendship write, and section advance.
