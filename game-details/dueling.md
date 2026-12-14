@@ -418,7 +418,13 @@ In a naval battle (`0x17FFB`) the opponent is remembered in `DS:0xA0A6`, and
 the balance is reset to 100 only for a new opponent, so a timed-out duel
 resumes. Each battle's setup (`0x15099`) sets the balance back to 100 and the
 remembered opponent to 0 at its end (`0x15142`), so this lasts one battle
-only. The challenger is the attacking ship's captain. After the duel
+only. The challenger is the attacking ship's captain. Between duels the stored
+balance is the protagonist's points: the protagonist's own challenge runs on
+it as it is (`0x100B9`), and an enemy's challenge turns it into
+`200 − balance` before the duel, so that it holds the enemy's points as the
+challenger, and back again after it (`0x13D81`, `0x13D93`). A timed-out duel
+therefore resumes from the same standing whichever side challenges next.
+After the duel
 (`0x17ECF`), a win clears the turn box and shows message 83, "We defeated the
 opponent.", with the caret; it gives the protagonist 10 × the opponent's
 Battle Level in battle experience, and a loss or time-out 3 ×, through the

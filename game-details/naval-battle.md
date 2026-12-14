@@ -22,7 +22,7 @@ damage are:
 | ---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |    `+0x00` | The ship's captain's sailor record                                                                                                                                                |
 |    `+0x02` | The ship's fleet slot: crew (`+0`), durability (`+2`), maximum durability (`+3`), Tacking (`+4`), Power (`+5`), guns (`+6`), gun type (low 3 bits of `+8`)                        |
-|    `+0x0D` | Battle role (below), side number (bits 4–5), and slot number (bits 0–3)                                                                                                           |
+|    `+0x0D` | Battle role (below), side number (bits 4–5), and the ship's number in the battle (bits 0–3: the flagship 0, then list order, `0x145CE–0x145EB`)                                   |
 |    `+0x0E` | Shots remaining                                                                                                                                                                   |
 |    `+0x10` | Firepower at each distance (below)                                                                                                                                                |
 |    `+0x15` | Gun range                                                                                                                                                                         |
@@ -78,8 +78,12 @@ flagship is its active ship with the highest **maximum durability**, the
 earlier slot winning a tie; crew and current durability are not compared.
 After a battle in which the old flagship lost maximum durability to critical
 hits, another ship can therefore lead the fleet next time. A ship with no crew
-can be chosen too; the side then loses as soon as its first turn comes, because
-a crewless flagship counts as defeated ([How a battle ends](#how-a-battle-ends)). The flagship
+can be chosen too. A crewless flagship counts as defeated
+([How a battle ends](#how-a-battle-ends)), but the turn loop skips a crewless
+ship (`0x1517C–0x15196`) and the flagship test runs only at the end of a
+ship's turn (`0xF88E` for computer-controlled ships, `0x10DD7` for the
+player's flagship). The first ship of any side that can act therefore still
+takes its turn, and the battle ends after it. The flagship
 becomes the side's first unit and moves first; the other ships follow in slot
 order.
 
@@ -162,10 +166,10 @@ hook before a fade-out or an Info screen.
 A ship's sprite is `HDAT.PUT + 0x1A00 + 0x280 × (6 × set + facing)`: an AND
 mask of 0x80 bytes, then a four-plane image OR'ed on top (`0x113D5`). The set
 is 0 for the player's side and 1 for other fleets, plus 2 for an oared ship
-(instance byte `+0x12` bit `0x10` clear). A ship with crew also shows its slot
-digit in an 8 × 16 black cell at the hex's top left, or 24 pixels to the right
-for an assisting fleet: white for a flagship, blue otherwise. Sunk ships and
-ships that have left are not drawn (`0x1151A`); a ship that loses its last
+(instance byte `+0x12` bit `0x10` clear). A ship with crew also shows its battle
+number (`+0x0D` bits 0–3, `0x11502`) in an 8 × 16 black cell at the hex's top
+left, or 24 pixels to the right for an assisting fleet: white for a flagship,
+blue otherwise. Sunk ships and ships that have left are not drawn (`0x1151A`); a ship that loses its last
 crew stays on the map and its hex becomes an obstacle (`0x13A63`).
 
 The view centres on the player's flagship at the start (`0x14BCD`), clamping
@@ -281,7 +285,7 @@ after the flagship has them (`DS:0xA554` bits `0x20` and `0x40`).
 | Other Fleet | `0x102C5` | the Fleet Info screen of a commander of any other side, allies included; with one, at once (`0x102F8`), else after a list (type 6) that opens again after each screen until it is cancelled (`0x10307–0x10327`)                                                                                                                                                                                                                   |
 | Other Mates | `0x1032C` | the same commanders' Mate Info card (mode 0): with one, the card and the message wait (`0x10364–0x10371`); else the list (type 6) and cards that do not wait, the list reopening over each until it is cancelled (`0x10379–0x1039F`)                                                                                                                                                                                              |
 | Other Ships | `0x103A4` | every ship of the other sides in view, not left, marked with kind 2 (`0xFAE6`, which tests only the left bit `+0x0C & 0x40` and the view, so sunk and crewless ships' hexes are marked too; none, and nothing happens); one picked on the map (`0x110FB`, unmarked hexes ignored, and a sunk ship's hex too, its fleet slot being empty), then its card `FC4:0xC6D2` under the Info palette; repeated until the pick is cancelled |
-| Order List  | `0x1052E` | a window over the map (`0xC67B`: x 0, y 32, 52 columns, `24n + 32` tall) with, per ship of the player's side still in the battle, its slot number and name in blue (message 1378) at x 8, then “Flagship” (1379) at x 144, or from x 128 its Tactic, Method, and Target strings                                                                                                                                                   |
+| Order List  | `0x1052E` | a window over the map (`0xC67B`: x 0, y 32, 52 columns, `24n + 32` tall) with, per ship of the player's side still in the battle, its battle number (`+0x0D` bits 0–3, `0x105C0`) and name in blue (message 1378) at x 8, then “Flagship” (1379) at x 144, or from x 128 its Tactic, Method, and Target strings                                                                                                                   |
 
 Own Ships and Other Ships change the whole screen's palette around their
 cards (`0x10271–0x102AA`, `0x103FB–0x10460`): the shimmer is unhooked
@@ -315,10 +319,10 @@ cleared (`0x10612`).
 The other ship's card (`FC4:0xC6D2`) is a window at column 6, y 32, 43
 columns × 336, with the model's picture at (64, 48), a colour-2 strip at
 (208, 128), 224 tall, and from x 64: the commander's first name with 886
-“%s's” (y 152), the ship's place from `DS:0xA78` (“Flagship”, “Ship No. 1”…,
-y 176), 887 Guns with the name from `DS:0x9CE` by the status byte's low three
-bits (“None” for 0, y 200), and for a ship with guns 888 loaded guns / gun
-spaces at (152, 224). Then, from (224, 128), 32 pixels apart, 895 with the
+“%s's” (y 152), the ship's place from `DS:0xA78` by its battle number
+(“Flagship”, “Ship No. 1”…, y 176; `0x1040C`), 887 Guns with the name from
+`DS:0x9CE` by the status byte's low three bits (“None” for 0, y 200), and for
+a ship with guns 888 loaded guns / gun spaces at (152, 224). Then, from (224, 128), 32 pixels apart, 895 with the
 first four labels of MENU.DAT 41 and the long bar `0:0x8F89`/`0:0x906A` at
 column 30, y 148 + 32i, for durability / maximum, Tacking / the model's,
 Power / the model's, and crew / crew bunks (`0x21912–0x21B14`).
@@ -332,12 +336,13 @@ sure you want to flee?” (776) and removes the flagship (`0x139A4`). **Item**
 opens the item list (`1E5F:0xBD2B`) and returns to the menu. **Info** opens
 `MENU.DAT` entry 51, which can be cancelled, and shows the fleet information
 screens (`DS:0x9170`); its Other Ships and Order List entries can be
-disabled (`0x1061B`). The Order List shows each live ship's slot number and
+disabled (`0x1061B`). The Order List shows each live ship's battle number and
 name (message 1378), then “Flagship” (1379) or its Tactic, Method, and Target.
 
 ### Plan and Order
 
-**Plan** (`0x1077B`) shows three settings, Fight/Flee (bit `0x08`),
+**Plan** (`0x1077B`) shows three settings of the flagship's own orders byte,
+which starts as `0x22` ([Orders](#orders)): Fight/Flee (bit `0x08`),
 Fanout/Pack (`0x04`), and Defend/Chase (`0x01`), from the strings at
 `DS:0x918C`, which start with a space. The top row, at (432, 336) in colour
 7, holds the settings as they were on entry and is never redrawn
@@ -361,7 +366,7 @@ cancelling the ship pick returns to the menu (`0x10BAA–0x10BBB`):
   `0x02` and sets bit `0x01` to match;
 - Method at y 352: Fire or Rush (bit `0x10`);
 - Target at y 368: Delegate without bit `0x80`; with it, Support or Enemy
-  followed by the target's fleet slot label, `DS:0xA8C[(+0x0D) & 0x0F]`
+  followed by the target's label by its battle number, `DS:0xA8C[(+0x0D) & 0x0F]`
   (“Flagship”, “No. 1”…; `0x10A06`, and the Order List's `0x10502`) of the
   unit at `+0x06`. Support is shown when
   the target's unit byte `+0x0D` has bit `0x20` (sides 2 and 3, the assisting
@@ -489,7 +494,10 @@ heading at sea `h` (0–7) turned into `floor(5h / 7)` (`0x149DC`).
 
 Each fleet is placed relative to the defender (`0x14AF5`, `0x14A10`). With
 `Δ` its offset in world tiles, its flagship's target hex is
-`x = 8·clamp(Δx + 2, 0, 4) + 10`, `y = 8·(clamp(Δy + 2, 0, 4) + 1)`. If that
+`x = 8·clamp(Δx + 2, 0, 4) + 10`, `y = 8·(clamp(Δy + 2, 0, 4) + 1)`. `Δ` is a
+plain difference of world coordinates (`0x14B26–0x14B3A`); it does not wrap
+at the map's seam, so a fleet across x = 0 from the defender is clamped to
+the far side. If that
 hex is off the map or not empty (`& 0xE0`), both coordinates are re-rolled as
 the target `+ random(16) − 8` until one fits (`0x14A23–0x14A60`). Each other
 ship takes the flagship's hex `+ random(8) − 4` on each axis, re-rolled until
@@ -652,22 +660,29 @@ crew       −= min(crew, floor(D / 2) + random(3))
 
 A volley can also do extra damage. When `D` is below 10 there is a 1-in-5
 chance to check for it; from 10 it is always checked. `random(19)` then
-chooses:
+chooses, through the jump table at `0x13B28`:
 
 | `random(19)` | Extra damage                   |
 | -----------: | ------------------------------ |
-|          0–2 | maximum durability             |
-|          3–6 | Power                          |
-|         7–10 | Tacking                        |
-|        11–12 | maximum durability and Power   |
-|        13–14 | maximum durability and Tacking |
-|        15–16 | Power and Tacking              |
-|        17–18 | all three                      |
+|          0–3 | maximum durability             |
+|          4–7 | Power                          |
+|         8–11 | Tacking                        |
+|        12–13 | maximum durability and Power   |
+|        14–15 | maximum durability and Tacking |
+|        16–17 | Power and Tacking              |
+|           18 | all three                      |
 
 From `D` 20, a second roll replaces this with at least two of them:
 `random(7)` 0–1 gives maximum durability and Power, 2–3 maximum durability and
-Tacking, 4–5 Power and Tacking, and 6 all three. From `D` 40, all three are
-always damaged.
+Tacking, 4–5 Power and Tacking, and 6 all three (`0x13B90`). The `random(19)`
+roll is still drawn first, and its result is discarded. From `D` 40, all three
+are always damaged.
+
+These rolls come before the durability and crew loss: the code draws
+`random(5)`, `random(19)` and `random(7)` as needed, then applies the
+durability loss, draws the crew loss's `random(3)`, and only then lowers the
+parts, drawing a separate `random(3)` for the Power loss and for the Tacking
+loss (`0x13B02–0x13C69`).
 
 - **Maximum durability** drops by 1, but not below a quarter of the model's
   durability.
@@ -750,6 +765,14 @@ ship aimed at it (`0x13ACE` → `0x13959`). From then on the turn loop skips it,
 A player ship left this way keeps its place in the fleet, and crew can be
 moved to it afterwards.
 
+Only the target of an attack is handled this way. A boarding attacker that
+loses its last crew to the target's strike back is not passed to `0x13A63`,
+since `0x13D9E–0x13DD4` tests only the target's crew; nor is the flagship of
+an assisting fleet after a duel with its commodore, which only gets crew 0
+(`0x18090`). Such a ship keeps its ship bit on the map, which blocks its hex
+all the same, and Target orders aimed at it stay; the turn loop skips it like
+any other crewless ship.
+
 Either way, a player attack that sinks the ship or clears its crew earns the
 finishing Battle experience, 10 × the target's maximum durability.
 
@@ -757,7 +780,9 @@ finishing Battle experience, 10 × the target's maximum durability.
 
 The battle's outcome code (`DS:0xA075`) selects its ending (`0x15AC5`). A side
 loses when its flagship has no crew, has durability 0, or has left the battle
-(`0x128E4`, `0xF7F4`). A duel between the commodores also ends the battle
+(`0x128E4`, `0xF7F4`). This test runs at the end of each ship's turn
+(`0xF88E`, `0x10DD7`); the turn loop itself only reads the stored code
+(`0x15167`). A duel between the commodores also ends the battle
 (`0x18077`), except against the commodore of an assisting fleet (role `0x40`):
 the duel then only sets that ship's crew to 0, whichever side won it
 (`0x1807D–0x18093`), and the battle goes on. That branch skips the code that
@@ -826,16 +851,23 @@ neither.
 ### After the battle
 
 Unless the game is over, `MAIN.EXE 0x16126–0x16185` then checks every computer
-fleet that took part, on either side. Its captain loses the fleet (`0x15302`:
-the captain's fleet byte `+0x24` becomes `0xFF` and he is moved to a random
-port) when any of these holds:
+fleet that took part, on either side. Its captain loses the fleet (`0x15302`)
+when any of these holds:
 
 - the fleet's flagship has sunk, has no crew, or has durability 0;
 - the battle ended in a duel won by the protagonist (code 6); or
 - the captain's sailor byte `+0x29` lacks bit `0x20`.
 
-Losing the fleet empties all ten of its ship slots and marks the fleet
-inactive (`0x15302–0x15359`); the fleet record is later given a new captain by
+Losing the fleet (`0x1531B–0x15359`) writes:
+
+- the fleet record: strength `+0x28` 0, the active bit (`+0x29` bit `0x01`)
+  cleared, and the commander byte `+0x2A` `0xFF`;
+- the captain: duty `+0x26` 0 (none; a fleet commander has 1), fleet `+0x24`
+  `0xFF`, and port `+0x25` `random(42)`, one of ports 0–41;
+- each of the ten ship slots: only its status byte `+0x08`, set to 0, which
+  marks the slot empty; the slot's other bytes are left as they were.
+
+The fleet record is later given a new captain by
 the ordinary fleet regeneration ([Fleets](fleets.md#fleet-regeneration)). A
 captain drawn with a generic portrait (sailor byte `+0x13` bits `0xC0`) also
 has bit `0x20` cleared (`0x1533A`), which frees his sailor record: each month it
@@ -859,8 +891,11 @@ For endings 2, 4, and 6 the defeated captain then speaks a parting line
 | Merchant (IDs ending 1–4) |      832 |  836 |
 | Any other                 |      831 |  835 |
 
-A story script flag set by a before- or after-battle route (`DS:0x0F6A` or
-`DS:0x0EE0`) skips this line (`0x161A7–0x161B8`); nothing else is skipped.
+Variable 63 (`DS:0x0F6A` or `DS:0x0EE0`) left set by either after-battle
+(`0xA2`) route skips this line (`0x161A7–0x161B8`); nothing else is skipped.
+A before-battle route's setting does not carry over, because each `0xA2`
+find routine clears its variable 63 before it looks for a route (`0x16191`
+→ `0x3908E`, `0x1619C` → `0x391CF`).
 
 ### Leaving the battle
 
@@ -1252,28 +1287,37 @@ cargo capacity (instance `+0x16`) minus its remaining shots and its share of
 the goods below:
 
 ```text
-water  += floor((30 + random(5)) × free / 100)
-food   += floor((30 + random(5)) × free / 100)
-lumber += floor((2 + random(2)) × free / 100)
+water  += floor(((30 + random(5)) × free mod 65536) / 100)
+food   += floor(((30 + random(5)) × free mod 65536) / 100)
+lumber += floor(((2 + random(2)) × free mod 65536) / 100)
 shot   += the ship's remaining shots
 ```
 
-The multiplication is unsigned (`mul di`), so a ship whose shots and goods
-share exceed its capacity yields about 20,000 water and food. Water and food
-are counted in cargo units, a tenth of the supply value.
+`free` is a 16-bit word and the multiplication is unsigned (`mul di`), and
+each product is cut to its low 16 bits before the division by 100
+(`mul di; mov cx,0x64; sub dx,dx; div cx` at `0x156A5–0x156AC`, likewise
+`0x156BC` and `0x156D2`). A ship therefore adds at most 655 of each. A ship
+whose shots and goods share exceed its capacity has a `free` near 65,536, and
+yields an amount of 0–655 that the wrapped product decides. Water and food are
+counted in cargo units, a tenth of the supply value.
 
 Goods depend on the defeated fleet's cargo record (`+0x21` type, `+0x22`
-amount), which is rewritten with the result:
+amount), which is rewritten with the result. Only the type is tested
+(`0x15589`, `cmp byte [bx+0x21],0xFF`):
 
-- If the fleet carries goods, the amount becomes
-  `floor(amount × candidates / T)`, split evenly among the candidates.
-- If it carries none, a fleet whose ID ends in 1–4 (pirate fleets 61–64
+- If the fleet has a goods type, the amount becomes
+  `floor(amount × candidates / T)`, split evenly among the candidates. A type
+  with an amount of 0 yields no goods and is not rolled again.
+- If its type is `0xFF`, a fleet whose ID ends in 1–4 (pirate fleets 61–64
   included) has a 1-in-2 chance of goods sized from the candidates' total
-  capacity `C`: with chance 9 in 10 type `10 + random(6)` (Sugar, Cheese,
-  Fish, Grain, Olive Oil, or Wine), `floor(C / 5)` of them; otherwise type
-  `26 + random(7)` (Coral, Amber, Ivory, Pearl, Tortoise Shell, Gold, or
-  Silver), `floor(floor(C / 4) / 5)`.
-- Other fleets yield no goods.
+  capacity `C`: when `random(10)` is not 0, type `10 + random(6)` (Sugar,
+  Cheese, Fish, Grain, Olive Oil, or Wine), `floor(C / 5)` of them; when it
+  is 0, type `26 + random(7)` (Coral, Amber, Ivory, Pearl, Tortoise Shell,
+  Gold, or Silver), `floor(floor(C / 4) / 5)` (`0x155D9–0x15622`). The rolled
+  type is written to `+0x21` even when its amount comes out 0, so the fleet
+  then keeps that type with no goods.
+- Other fleets, and the failed 1-in-2 roll, yield no goods: the amount is set
+  to 0 and the type stays `0xFF` (`0x15624`).
 
 The supplies and goods, but not the gold, therefore scale with how many
 enemy ships are on screen when the battle ends: each one adds its supplies and
@@ -1350,13 +1394,22 @@ A computer fleet's ships all use the fleet commander as captain (side record
 `+6`, `0x1480A`), so the fleet ID tested is the commander's and every ship of
 a merchant fleet starts with Flee. The flagship is then chosen (`0x144DC`,
 [Flagship](#flagship)) and its orders are replaced outright with `0x22`
-(`0x14581`): Pack, Attack, Defend, and Rush, plus bit `0x20`. Nothing
+(`0x14581–0x14585`): Pack, Attack, Defend, and Rush, plus bit `0x20`. The
+routine runs for every side and does not test whose fleet it is, so the
+player's flagship gets `0x22` too. Nothing
 reads that bit: every later write to the orders byte keeps it (`0x108AD`,
 `0x10B19`, `0x10B42`, `0x10B51`, `0x1398B`), and the game finds a side's
 flagship through the side record's first pointer (`0x1457A`) instead. So a merchant fleet's escorts flee from the first turn
 whatever their strength, while its flagship stays and fights. It flees only
-through the [morale check](#morale). Every computer flagship likewise starts
-with Rush, even when it has shot.
+through the [morale check](#morale). Every flagship likewise starts with
+Rush, even when it has shot.
+
+[Plan](#plan-and-order) shows and toggles the player's flagship's own orders
+byte (`0x1077B`, `0x107FF–0x10817` on the unit at `DS:0xA03C`), so it always
+opens on Fight, Fanout, and Defend, the settings of `0x22`. Leaving it without
+a change clears the low four bits of every escort's orders (`0x108AD`): the
+Order List's Pack, Escape, and Defend, so the escorts stop attacking and move
+to the least exposed hex.
 
 The Strategy and Tactic select how a ship moves (`0xF6D2`, far-pointer table
 `DS:0x90B2` indexed by `orders & 0x0F`):
@@ -1400,11 +1453,14 @@ a right turn, under the real [movement point](#wind-and-movement-points) and
 crewless hull, and cost no more than the points left. A hex becomes a
 candidate only when the ship could take **one more** legal step from it
 (`0x133CC–0x133D3`), so a hex reachable only by spending almost all its
-points is never chosen; the starting hex is always a candidate (`0x135B8`).
-Candidates are then removed for every living ship of the mover's own and
-allied fleets, the mover included: the hex directly ahead of that ship, and
-its last free neighbour when five of its six are occupied (`0x13537`,
-`0x1340F`).
+points is never chosen. The starting hex is marked a candidate before it is
+scored (`0x135B8`), and the search cannot enter it again, since the ship's
+own hex is occupied. Candidates are then removed for every living ship of the
+mover's own and allied fleets, the mover included: the hex directly ahead of
+that ship, and its last free neighbor when five of its six are occupied
+(`0x13537`, `0x1340F`). Removal resets the hex's whole map byte to `0x0F`
+(`0x134F8–0x13502`, `0x13520–0x1352D`), so a removed hex also loses any
+facing and attack flag it recorded.
 
 **Attack value.** On a ship with Attack or Chase, every hex the search enters
 is scored for the facing the ship arrives with; the starting hex is scored for
@@ -1418,6 +1474,13 @@ if d = 1:
     v = enemy boarding value (+0x16) × (2 with Rush, else 1)
 if v ≥ value[hex]: value[hex] = v, and the hex records that facing
 ```
+
+Recording a facing writes the hex's whole map byte as the facing plus `0x80`
+(`0x13293–0x1329C`, `0x132C5–0x132CE`). On a hex the search enters, the
+candidate bit `0x10` is set afterwards (`0x133D3`). The starting hex was
+marked before its scoring, so it loses the candidate bit as soon as an
+attack can be scored from it for any of its three facings, and it remains a
+candidate only when none can.
 
 The firepower and boarding values are the **enemy's** (`0x13272`, `0x132AD`),
 not the moving ship's own, and `v` is kept in one byte, so 256 or more wraps:
@@ -1517,14 +1580,26 @@ the battle; if none is in reach, the ship ends its turn without attacking.
 (`0x136CD`) must arrive with that facing, so the ship ends with a target in
 its broadside arc; of several such courses the last one found, trying left,
 straight, then right at each step, wins. Otherwise it takes the course with
-the fewest turns, the first found on ties. A ship that stays in its hex only turns in place,
-to the recorded facing or else toward its target (`0x137F5`); this costs no
-points and does not empty the turn charge (`0xF7AD`). When the destination
-is its own hex, the path holds that one facing (`0x13936`), and `0xF76D`
-sails it as a step with argument 0: the ship is redrawn and the game waits 8
-units even when the facing is unchanged, and the turn charge grows to
-`min(100, charge + turn rate)` (`0xF7BB–0xF7DB`). It then attacks once
-when its hex recorded a facing: its own target if the player set one,
+the fewest turns, the first found on ties. A ship turns in place only when
+its destination is its own hex (`0x13929–0x1393C`): it turns to the recorded
+facing or else toward its target (`0x137F5`), the path holds that one facing
+(`0x13936`), and `0xF76D` sails it as a step with argument 0. This costs no
+points and does not empty the turn charge (`0xF7AD`); the ship is redrawn
+and the game waits 8 units even when the facing is unchanged, and the turn
+charge grows to `min(100, charge + turn rate)` (`0xF7BB–0xF7DB`).
+
+`0x138F7` fills the path with `0x0F` before plotting it. When no course
+reaches the destination, or none arrives with the recorded facing (`0x13674`,
+`0x136BC`), the path stays empty and `0xF76D` does nothing: the ship neither
+moves nor turns, its turn charge is unchanged, and no wait follows. This
+happens when the ship has no candidate at all, since the routines then return
+hex (0, 0) (`0xF37A–0xF37F`, `0xF4EC`, `0xF641`): for example a ship that
+cannot take a step while an attack can be scored from its own hex. The attack
+test reads the ship's own hex (`0xF755–0xF760`), so such a ship attacks from
+where it stands, with its present facing, when that hex recorded one.
+
+After the move the ship attacks once when its hex recorded a facing: its own
+target if the player set one,
 otherwise the first enemy it can attack in list order, starting with that
 fleet's flagship (`0x13EC8`, `0x13E53`), with Fire or Rush deciding between
 firing and boarding as [above](#orders). A ship with neither Attack nor Chase
