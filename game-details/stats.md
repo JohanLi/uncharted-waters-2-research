@@ -169,8 +169,9 @@ stays at its starting value unless it is lowered.
   `floor(price × (500 − Charm) / 500)`
   ([Shipyard prices and negotiation](ships.md#shipyard-prices-and-negotiation)).
 - Lowers the price of skill lessons:
-  `min(60,000, 100 × (floor(5,000 / (floor(Charm / 5) + 1)) + 200))` gold
-  ([lessons](buildings.md#collector-and-cartographer-dialogue)).
+  `min(60,000, 100 × (floor(5,000 / (floor(Charm / 5) + 1)) + 200))` gold,
+  the product cut to 16 bits before the min, which changes the price only
+  below Charm 50 ([lessons](buildings.md#collector-and-cartographer-dialogue)).
 
 ### Luck
 
