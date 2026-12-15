@@ -194,7 +194,7 @@ listed above:
 - `0x39085`/`0x39129` match and dispatch shared-SNR routes;
   `0x391C6`/`0x3927C` do the same for protagonist routes.
 - The ordinary building dispatcher invokes its shared and protagonist entry
-  hooks at `0x20A1B–0x20A4C`, tests their returned interaction-control words at
+  hooks at `0x20A1C–0x20A4C`, tests their returned interaction-control words at
   `0x20A53–0x20A6D`, and only then enters the general hostile-building path at
   `0x20A70`. A zero written by `F8` normally short-circuits before that path;
   the explicit Lodge branch at `0x20A61` bypasses that short-circuit.

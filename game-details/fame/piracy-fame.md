@@ -204,7 +204,7 @@ The relevant calculations are located at:
   state, Battle-Level calculation, diplomatic modifier, and capped Fame award;
 - `MAIN.EXE` `0x1492C–0x149D7`: totals the cached strength ratings for the two
   participating sides;
-- `MAIN.EXE` `0x14D11–0x14DFB`: identifies national Merchant fleets, compares
+- `MAIN.EXE` `0x14D12–0x14DFB`: identifies national Merchant fleets, compares
   the two strength totals, and selects pre-combat surrender state 2;
 - `MAIN.EXE` `0x15240–0x152FB`: matching-national-Marque scan and diplomatic
   class selection;

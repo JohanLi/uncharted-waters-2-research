@@ -2461,7 +2461,7 @@ matcher or dispatcher call site.
 
 For the ordinary buildings eligible for hostile-country encounters, story script
 entry hooks run first. The dispatcher calls shared and protagonist story script
-matching at `MAIN.EXE 0x20A1B–0x20A4C`, evaluates their returned menu-control
+matching at `MAIN.EXE 0x20A1C–0x20A4C`, evaluates their returned menu-control
 values, and reaches the hostile path at `0x20A70` only if interaction may
 continue. An `F8` result therefore normally prevents the later hostile check.
 A non-ejecting story route does not: it can be followed by either a hostile
@@ -2566,7 +2566,7 @@ Entering a building (`0x209F7` → `0:0x8D4E`) clears the screen, draws the
 backdrop, and draws only the vendor image at (104, 16), record building ID + 6
 or 20 for a Mosque (`0xE37B`, `0xE370`). The text window beside it is not
 part of that picture: each building's handler opens it when it greets, after
-the story script routes have run (`0x20A1B–0x20A4C`). A story scene played on
+the story script routes have run (`0x20A1C–0x20A4C`). A story scene played on
 entry, such as João's first visit to the Lisbon residence, therefore shows
 the vendor image alone until the vendor speaks.
 
@@ -2757,7 +2757,7 @@ routes, and `SNR0.DAT` (guild jobs and royal missions) has none:
 | Sakai (98)   | Brother Enrico                         | [João, section 5](storylines/joao-franco.md#section-5-neo-atlantis-40000-fame)                                                                                                                                             | `0x6207` in `SNR1.DAT`                         |
 
 Entering a residence runs the same route matchers as any other building
-(`0x20A1B`, `0x20A39`), with the residence as building 7. They scan the table
+(`0x20A1C`, `0x20A39`), with the residence as building 7. They scan the table
 in order and take the first route whose port byte equals the port (or is
 `A3`, any regular port) and whose building byte equals 7 or is `FF`
 (`0x390D9–0x39113`, `0x3922E–0x39266`). A whole-port or any-port route
@@ -2815,7 +2815,7 @@ Muscat, Quatar, Shiraz, Trebizond, and Tripoli.
   our mosque."
 - `raw/GRAPH.DAT` records 6–17 contain the twelve ordinary building-vendor
   images in building-ID order; record 20 contains the Mosque vendor.
-- `MAIN.EXE` file offsets `0x32BFA-0x32C39` load the current port's
+- `MAIN.EXE` file offsets `0x32BF9-0x32C39` load the current port's
   `CHIP_NO.DAT` byte and classify tileset `2` as the Mosque variant.
 - `MAIN.EXE` file offsets `0x209A8-0x209C3` hard-code the Item Shop's two
   opening ranges without consulting its inventory.

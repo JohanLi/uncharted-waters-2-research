@@ -347,9 +347,10 @@ mode 0 (`0x1627A`).
   then three columns on, 898 “Age %3d”, on the next line.
 - **Attributes:** seven of them, from column `c + 2`, y 144 + 32i, as
   “%-12s%3d” (`DS:0xAC21`), each with the bar `0:0x90DF`/`0:0x91C0` at
-  y 164 + 32i (`0x21CE4–0x21D54`).
-- **Right column:** at column `c + 20`, y 144, with 18-pixel lines
-  (`0:0x923F(2, 1)`).
+  y 164 + 32i (`0x21CE4–0x21D54`), in the colors `0:0x923F(2, 1)` sets
+  first (`DS:0xBF3A`, `DS:0xBF3C`, at `0x21CDF`).
+- **Right column:** at column `c + 20`, y 144, with the default 18-pixel
+  lines (`DS:0x87F6`).
   - In mode 1, the protagonist's line is “Rank ” (899) plus the rank name in
     color 5, or “None” (900). A mate's line is “Wages %3d” (901) with ten
     times the roster's wage byte.

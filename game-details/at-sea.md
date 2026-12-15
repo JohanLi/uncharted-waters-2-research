@@ -222,8 +222,11 @@ at 45° to the right and then 45° to the left, at the speed computed for the
 original heading (`0x374E0–0x37524`). Within its 720-tile map part the fleet
 never straddles the seam: a step that would put its left tile in the part's
 last column, or past either edge, moves one tile further, keeps its row, and
-skips the land test (`0x372F9–0x37355`). A step past the top or bottom row
-is canceled.
+skips the land test (`0x372F9–0x37355`). A step above row 0 is canceled. A
+step onto row 1079, the last, moves one row further in the same way, keeping
+the column and skipping the land test (`0x3731F–0x3734C`); the stored row is
+taken mod 1080 (`0x37443–0x37452`), so the fleet comes out on row 0. The rows
+there are land, so no fleet reaches them.
 
 ### Fleet speed
 

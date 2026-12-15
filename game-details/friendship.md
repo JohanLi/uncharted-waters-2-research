@@ -412,7 +412,7 @@ The general port-building check applies to the Market, Pub, Shipyard, Lodge, Gui
 Fortune. It excludes the Harbor, Palace, special NPC residence, Church or Mosque, and ports controlled by Piracy.
 
 This check occurs after the shared and protagonist story script entry dispatches.
-At `MAIN.EXE 0x20A1B–0x20A4C`, the building dispatcher runs both story script
+At `MAIN.EXE 0x20A1C–0x20A4C`, the building dispatcher runs both story script
 matchers and interpreters. It then tests their caller-owned interaction-control
 values at `0x20A53–0x20A6D`; a normal nonzero result continues into the hostile
 eligibility code at `0x20A70`, while an `F8` zero result normally exits before

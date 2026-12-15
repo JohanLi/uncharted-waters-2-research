@@ -288,7 +288,7 @@ after the flagship has them (`DS:0xA554` bits `0x20` and `0x40`).
 
 Own Ships and Other Ships change the whole screen's palette around their
 cards (`0x10271–0x102AA`, `0x103FB–0x10460`): the shimmer is unhooked
-(`0x16D13`), the palette fades from the battle palette to the Info palette
+(`0x6D13`, `0:0x1713`), the palette fades from the battle palette to the Info palette
 (`0xEDBC` loads it, `0xEEA7` fades), the card waits for a key (Own Ships:
 the message wait `FC4:0x4638` at `0x10299`), then the map is
 redrawn without it (`0x119ED`) and the palette fades back to `DS:0xA0F0` with
@@ -1084,7 +1084,7 @@ The journal is not part of the main save record. It is a separate 0x300-byte
 block (handle `DS:0x0E12`, allocated at `0x1C399`) holding 48 records of 16
 bytes, cleared to `0xFF` for a new game (`0x1BADD–0x1BB01`). Saving writes it
 straight after the 0x79C8 bytes from `DS:0x0E28`, so it fills save-slot
-offsets `0x79C8–0x7CC7` (`0x1BD30–0x1BD7D`; loading, `0x1BF86–0x1BFC4`). A
+offsets `0x79C8–0x7CC7` (`0x1BF86–0x1BFC4`; loading, `0x1BD30–0x1BD7D`). A
 record holds six words and 4 unused bytes (`0x2355B`): the date
 `(year byte × 12 + month) × 31 + day` (`0xFFFF` when empty), a type, and four
 parameters. Adding an entry (`0x235E1`) fills the first empty record, or

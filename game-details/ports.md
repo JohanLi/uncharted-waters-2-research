@@ -261,7 +261,7 @@ either fixed or clamped to 100, so the towns differ only in the port name.
   `0xDF56–0xDFA0` (`DS:0x1439`, then entry 6) are the same on both paths.
   Supply ports have no graphics of their own beyond the map and tileset above.
 
-The Mosque test at `0x32BFA` indexes a 100-byte stack copy of `CHIP_NO.DAT` by
+The Mosque test at `0x32BF9` indexes a 100-byte stack copy of `CHIP_NO.DAT` by
 port ID without a range check. It is reached only through a building with ID
 10, and the supply-port town has no such building.
 
@@ -315,7 +315,7 @@ labels and switch back with `ESC F1`, such as `ESC C6 ESC F4 Navigation:%3d
 ESC C0 ESC F1` in `MESSAGE2.DAT`. A speaker label is part of the message
 text, so it wraps with the line like any other word.
 
-A story script message is printed with paging on (`2DFF:0x7920`): `DS:0x880E`
+A story script message is printed with paging on (`0x37920`, `2DFF:0x4330`): `DS:0x880E`
 is set, and the text's top and bottom (`DS:0x880A`, `0x880C`) come from the
 speaking window's record at `DS:0xBC18 + 24n` (+0x12 and +0x12 + +0x16). The
 vendor window and both portrait panels have text 112 pixels tall. At each

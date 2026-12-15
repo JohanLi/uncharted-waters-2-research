@@ -71,7 +71,7 @@ register offsets 9 and 12, channel 5's at 10 and 13 (`0x56A`, `0x598`).
 |   11 | level depth, signed, out of 127                                                                  |
 |   12 | level share of the modulator, out of 15                                                          |
 |   13 | level share of the carrier, out of 15                                                            |
-|   14 | LFO start: 0 keeps the free-running tick count, 1 restarts it, `n` ≥ 2 waits `4n + 1` ticks      |
+|   14 | LFO start: 0 free-running count (waveform 4 restarts), 1 restart, `n` ≥ 2 `4(n − 1) + 1` ticks   |
 |   15 | LFO on when non-zero                                                                             |
 
 The total levels are adjusted by the channel volume (`0x96A`): the carrier,
@@ -85,16 +85,20 @@ carry counts one LFO tick, about 61.4 Hz, and `0x11A6` then steps every
 channel's LFO (`0x1110`) and increments the free-running count `0x5CE`.
 
 While the note is keyed on, each step loads the range word from `0x600` and
-the speed. The first step after the key-on applies byte `0x14`; the waveform
-then runs (`0x1016`), giving a value from −32767 to 32767:
+the speed. The first step after the key-on applies byte `0x14`
+(`0x114F–0x116C`): for `n` ≥ 2 it stores `4(n − 1)` in the channel's counter
+(the byte is decremented before the shifts at `0x115F–0x1167`), and the
+`inc` at `0x11A2` makes it `4(n − 1) + 1`, which then counts down a tick at a
+time (`0x117D`). The waveform then runs from the table at `0x100C`
+(`0x1016`), giving a value from −32767 to 32767:
 
 | Waveform | Routine  | Shape                                                                                         |
 | -------: | -------- | --------------------------------------------------------------------------------------------- |
 |        0 | `0xF7F`  | a sawtooth: the value grows by speed per tick and wraps                                       |
 |        1 | `0xFC1`  | a square wave: the count divided by `0x7FFF / speed`, `0x7FFF` when even, `−0x7FFF` when odd   |
 |        2 | `0xF88`  | a triangle: 2 × speed per tick, turning back where it would overflow                           |
-|        3 | `0xFAC`  | a single rise to `0x7FFF`, then held                                                          |
-|        4 | `0xFE2`  | random steps                                                                                  |
+|        3 | `0xFE2`  | random steps                                                                                  |
+|        4 | `0xFAC`  | a single rise to `0x7FFF`, then held                                                          |
 
 `0x1030` turns the value into a pitch offset `p = value × depth / 127`.
 For `p ≥ 0` the F-number grows by `F × p / 0x7FFF × range / 0x7FFF`, moving
@@ -194,10 +198,18 @@ frame (frame index 3, `0x17726`): voice `DS:0x0D5A` when the hit does damage,
   effects share channel 0. Its triangle LFO (speed 70) repeats every 938
   LFO ticks, about 15.3 seconds.
 
-**Waveform 4** (`0xFE2`): every `(0x7FFF / speed) | 1` counts of the
-channel's LFO counter, the driver's shared seed (`0x5D0`, 0x37D when the
-driver is loaded) becomes `seed × 0x383 mod 0x7FFF` (signed `imul`, then
-`idiv`). The waveform's value is the seed, so the pitch only rises.
+**Waveform 4** (`0xFAC`), the level-up's: each tick adds the speed to the
+value (`0xF66`), from 0 after the restart, until the sum would pass
+`0x7FFF`; the value is then set to `0x7FFF` and held (`0xFB8`). At the
+level-up's speed of 10,000 the value reaches the top in four ticks, so the
+pitch rises once and stays. With byte `0x14` = 0 this waveform restarts its
+count instead of taking the free-running one (`0x116E`).
+
+**Waveform 3** (`0xFE2`), which no effect uses: every
+`(0x7FFF / speed) | 1` counts of the channel's LFO counter, the driver's
+shared seed (`0x5D0`, 0x37D when the driver is loaded) becomes
+`seed × 0x383 mod 0x7FFF` (signed `imul`, then `idiv`). The waveform's
+value is the seed, so the pitch only rises, by random steps.
 
 The remake renders these with `tools/fm-sfx.ts`, the Storm as a loop of one
 LFO period after the attack.

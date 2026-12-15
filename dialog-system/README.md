@@ -92,7 +92,7 @@ uses the Palace's `Meet Ruler` audience hook, while a random hostile Palace
 encounter is tested on entry and can suppress the menu before that command is
 available.
 
-`MAIN.EXE 0x20A1B–0x20A4C` dispatches the shared and protagonist entry routes
+`MAIN.EXE 0x20A1C–0x20A4C` dispatches the shared and protagonist entry routes
 before the hostile-building path beginning at `0x20A70`. Story dispatch
 therefore has earlier order, but a non-ejecting story continues into the
 hostile check. If the shared route leaves shared variable 63 nonzero, the
