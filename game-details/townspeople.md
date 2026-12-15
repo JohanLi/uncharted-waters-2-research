@@ -160,7 +160,9 @@ When the player tries to step next to a townsperson, the game shows that
 townsperson's line (`MAIN.EXE 0x0B800`), but only if the talk counter
 `DS:0x8EE8` has reached 10. Showing a line resets the counter to 0. Each
 other move attempt adds one, up to 10, whether or not the player can move.
-Entering a town sets it to 10 (`0x0E198`). While the counter is below 10, the
+Entering a town whose port differs from the previous-port byte `DS:0x0E33`
+sets it to 10 (`0x0E118–0x0E198`); the counter is not saved and starts at 10,
+so returning from a building or loading a save in the same port keeps it. While the counter is below 10, the
 townsperson is an obstacle that the player walks around; see
 [Walking in port](port-walking.md#the-move-routine). The line depends on who
 was bumped, not on where they are standing. The line is shown in a window of

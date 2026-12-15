@@ -497,10 +497,13 @@ Supply ports use the separate handler at `MAIN.EXE 0x2E4E8`. Their three
 commands are **Sail**, **Supply**, and **Rename Port**: they reuse the ordinary
 Sail and Supply handlers but do not offer Moor.
 
-Rename Port begins at `0x2E411` and accepts at most eight characters.
-Canceling restores the previous name. A proposed name is compared with all
-other 129 port names; raw index 927 rejects a duplicate, while raw index 928
-confirms a unique name and includes it in the response. Selecting the existing
+Rename Port begins at `0x2E411` with raw 926, “Ye want to rename this port?
+Give it a nice name, please.” (`0x2E42D`), and accepts at most eight
+characters. Canceling restores the previous name. A proposed name is compared
+with all other 129 port names; raw index 927 rejects a duplicate, restores
+the previous name and ends the command without asking again
+(`0x2E4A7–0x2E4C5`), while raw index 928 confirms a unique name and includes
+it in the response. Selecting the existing
 name is allowed because the current port is excluded from the duplicate scan.
 
 ### Item Shop command dialogue
@@ -1774,11 +1777,22 @@ Only one construction order can be pending at a port. New Ship normally uses
 a free reserve-ship slot, regardless of how many ships are active in the
 fleet. If reserve storage is full but an active slot is free, raw message 377
 refuses another order; if all ten active-fleet slots and all thirty reserve
-slots are occupied, the game opens a ship-exchange route before model
-selection. Raw 167 is followed directly by the shared ship-sale sequence,
+slots are occupied, the game is meant to open a ship-exchange route before
+model selection. The test reads the first entry of the free-slot list built
+by `FC4:0x2F14` (`0x18154`), which puts the reserve's free slots first and the
+fleet's after them, and says 377 when that entry is below 10
+(`0x31D66–0x31D70`). With no slot free the list gets no entry, and the test
+reads whatever an earlier list left in its first word (`DS:0x073A`): the ship
+lists (`FC4:0x2E8A`, `0x180CA`) leave a fleet slot there, so 377 is the usual
+answer, and the exchange opens only when the last list written was a free
+reserve slot. Raw 167 is followed directly by the shared ship-sale sequence,
 starting with ship selection at raw 200; there is no separate Yes/No choice
-after raw 167. Once the sale is confirmed, the freed active slot holds the
-pending order and the model-selection sequence resumes. Forty is the combined
+after raw 167, and the model-selection sequence resumes with the picked ship
+in `DS:0xB78C` and `DS:0xB78E` (`0x31DC5`). Nothing is sold yet: the ship's
+sale value counts toward the price (`0x3186C`), and once the order is paid
+the purchase writer replaces it in its slot (`0x30C2A`), keeping its crew and
+guns up to the new limits, and New Ship makes that slot the pending order
+(status `0x20`, `0x31C71`). Forty is the combined
 storage-slot count, not the active-fleet limit: at most ten ships can be active
 in the fleet at once.
 
@@ -2309,13 +2323,21 @@ rumor is therefore true with probability `min(Luck + 1, 80) / 80`.
 A cartographer opens **Contract**, **Learn Skills**, **Report**, and **Locate**
 through the main handler at `0x33F17`:
 
-- **Contract** (`0x33A70`) requires Cartography. Accepting clears the active
-  bit on the other cartographer records, activates the current cartographer,
-  and resets the unreported-chart-cell counter.
+- **Contract** (`0x33A70`) says raw 495, then requires Cartography (raw 496
+  without it). Raw 497 is shown with a wait and raw 447, “But you can't sell
+  the information elsewhere, OK?”, asks YES/NO (`0x33A9D–0x33ABD`); a NO gets
+  raw 499. Accepting clears the active bit on the other cartographer records,
+  activates the current cartographer, says raw 500, and resets the
+  unreported-chart-cell counter.
 - **Learn Skills** (`0x33B02`) teaches Cartography only when all three required
   abilities—Seamanship, Knowledge, and Intuition—are at least 75. The lesson
-  price is
-  `min(60,000, 100 × (floor(5,000 / (floor(Charm / 5) + 1)) + 200))` gold.
+  price is meant to be
+  `min(60,000, 100 × (floor(5,000 / (floor(Charm / 5) + 1)) + 200))` gold, but
+  the multiplication by 100 is a 16-bit `imul` whose low word alone goes to
+  the unsigned min (`0x33B99–0x33B9E`), so the product is cut to 16 bits
+  first. With Charm 5–49 the price comes out lower and uneven: 7,856 at
+  Charm 5–9, 55,528 at 10–14, 13,928 at 15–19, 54,464 at 20–24, 37,764 at
+  25–29, 25,864 at 30–34, 16,964 at 35–39, 9,964 at 40–44 and 4,464 at 45–49.
   Payment sets Cartography skill bit `0x08`.
 - **Report** (`0x33BFA`) refuses when there are no newly charted cells, with
   raw 506 and then raw 583. Otherwise it pays for every unreported cell,
@@ -2374,20 +2396,30 @@ Cartography is known, Locate without any item 80–89, and Report after one use
 during the visit.
 
 Professor Juliano's Naples residence (`0x34030`) offers Celestial Navigation,
-and Dr. Wolf's Hamburg residence (`0x3418C`) offers Gunnery. Both handlers:
+and Dr. Wolf's Hamburg residence (`0x3418C`) offers Gunnery. Both test the
+skill, then three abilities in turn, then quote the Cartography lesson price,
+16-bit cut included (`0x340EB–0x3410A`, `0x3422C–0x3424B`), but their lines
+differ:
 
-1. ask whether the protagonist wants the lesson;
-2. refuse if the skill is already known;
-3. test three skill-specific ability thresholds;
-4. quote the same Charm-dependent lesson-price formula used for Cartography;
-   and
-5. deduct the price and set the corresponding skill bit when accepted.
+- **Juliano** says raw 750 with a wait and asks raw 1420, “So you want to
+  learn celestial navigation.” With the skill (bit `0x10`) he says raw 751; an
+  ability below its level gets raw 752 with the ability's name from the table
+  at `DS:0x0A52`, then raw 1079 with the level. Otherwise raw 503 states the
+  price; too little gold gets raw 504, and raw 505 asks before the payment.
+  Every way out, the lesson included, ends with raw 753 (`0x3414B`).
+- **Wolf** asks raw 743. With the skill (bit `0x04`) he says raw 744; an
+  ability below its level gets raw 745 with its name, then raw 1080 with the
+  level. Otherwise raw 567 asks with the price, and too little gold gets raw
+  747. Every way out ends with raw 749 (`0x34286`); after a lesson raw 749
+  comes before the payment (`0x34297–0x342B4`).
 
-Their exact ability requirements are:
+The abilities and levels come from the tables at `DS:0xB9AA` and `DS:0xB9AE`
+and the levels each handler stores on its stack (`0x34037–0x34040`,
+`0x34193–0x3419B`), tested in this order:
 
 | Teacher           | Skill taught         | Required abilities                        |
 | ----------------- | -------------------- | ----------------------------------------- |
-| Professor Juliano | Celestial Navigation | Seamanship 80, Knowledge 70, Intuition 70 |
+| Professor Juliano | Celestial Navigation | Seamanship 70, Knowledge 80, Intuition 70 |
 | Dr. Wolf          | Gunnery              | Leadership 75, Knowledge 65, Courage 80   |
 
 The other ID 7 locations are story residences. They do not expose a standing
