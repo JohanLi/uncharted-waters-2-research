@@ -478,14 +478,21 @@ roster order as captain. The ship returns with its stored provisions and
 cargo but no crew, and again both records' crew health (supply `+0x1C`) is
 set to 0 (`0x2E140–0x2E145`). Raw index 286 confirms completion.
 
-**Exchange** (`0x2E18A`) replaces a selected non-flagship active ship with a
-selected ship stored at this port. With no ship stored here it refuses with
-raw index 283 (`0x2E19C`). The active captain and crew transfer to the
-commissioned ship. If that crew exceeds the commissioned ship's configured
+**Exchange** (`0x2E18A`) replaces a selected active ship with a selected
+ship stored at this port. With no active ship it ends silently (`0x2E192`),
+and with no ship stored here it refuses with raw index 283 (`0x2E19C`). The
+outgoing ship is picked after raw 280 from every active ship, the flagship
+included (`0x2E1AE` → `FC4:0x2E8A`, `0x180CA`); only Store leaves the
+flagship out and says raw 279. The active captain and crew transfer to the
+commissioned ship, the protagonist too when the flagship is exchanged
+(`0x2E2C3`). If that crew exceeds the commissioned ship's configured
 maximum, raw index 281 asks permission to dismiss the excess; otherwise the
-generic ship confirmation at raw index 201 is used. The outgoing hull becomes
-the locally stored ship, and each physical ship retains its own provisions
-and cargo. Raw index 287 confirms the exchange.
+generic ship confirmation at raw index 201 is used, and a NO goes back to
+raw 280 and the outgoing pick (`0x2E27C`). The crew's health (supply
+`+0x1C`) goes with the crew, and the stored ship's is set to 0
+(`0x2E2A0–0x2E2A6`). The outgoing hull becomes the locally stored ship, and
+each physical ship retains its own provisions and cargo. Raw index 287
+confirms the exchange.
 
 All three commands return to the Moor submenu. Leaving that submenu returns to
 the Harbor menu. Its list construction and dispatch loop occupy

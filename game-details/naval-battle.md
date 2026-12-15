@@ -183,17 +183,16 @@ All markers are 32 × 32 stencils drawn at a hex (`0x11203`):
 
 | Kind       | Shape                               | Color        | Meaning                       |
 | ---------- | ----------------------------------- | ------------- | ----------------------------- |
-| 1          | `DATA1.014 0x3820`, bracketed cross | `cx` on entry | Next step                     |
+| 1          | `DATA1.014 0x3820`, bracketed cross | 2             | Next step                     |
 | 2          | `DATA1.014 0x3820`                  | 4             | Reachable, or selectable ship |
 | 3          | `DATA1.014 0x38A0`, circled cross   | 6             | Target in gun range           |
 | 4          | `DATA1.014 0x3920`, sword           | 3             | Adjacent target (boarding)    |
 | `0x80 + f` | `HDAT.PUT 0x6B40 + 0x80 × f`, arrow | 4             | A plotted step facing `f`     |
 
 Kind 1 takes its color from `cx` (`0x11262`, blit mode `cx | 0x400` at
-`0x112B1`). The plotter (`0xFB7A`) does not set it for the call at `0xFC0A`:
-the `mov cx, 0x34` at `0xFBCB` is the map width for the `imul` that follows,
-and the far call `2DFF:0x843F` at `0xFBD8` comes between, so the color is
-whatever that call leaves in `cx`.
+`0x112B1`), which the marker routine itself sets to 2 for its odd-column
+test (`mov cx, 2; idiv cx` at `0x11229`) and does not change before kind 1
+reads it, so kind 1 is always color 2, whatever the caller leaves in `cx`.
 
 Every map picker (Attack, Order and its Target, Other Ships) starts its
 cursor on the acting ship's hex (`0x10E64`, from `DS:0xA04A`), never on a
@@ -455,8 +454,9 @@ tile fills an 8 × 8 block (rows `8r…8r+7`, columns `8c+2…8c+9`); tiles `0x3
 or above become land (`0x84`, map bit `0x80`), the others sea (1).
 
 Then, for every sea block, each hex within 4 of it (rows `8r−4…8r+11`, columns
-`8c−2…8c+13`, clipped to the map) becomes water: tile 0 or 1 at random where
-the test cell `(x >> 3, y >> 3)` is land, else tile 1 (`0x142B1–0x1437F`).
+`8c−2…8c+13`, clipped to columns 2–49 at `0x142B1–0x142D2`) becomes water:
+tile 0 or 1 at random where the test cell `(x >> 3, y >> 3)` is land, else
+tile 1 (`0x142B1–0x1437F`).
 Both are water; the low five bits of a map byte only pick the tile graphic
 (`0x1162F`). Land therefore survives only more than 4 hexes from any sea
 block, which gives straight coasts. The test uses the shifted column rather

@@ -117,11 +117,11 @@ export type KnownMusicTrack =
   | "pietro-theme"
   | "ali-theme"
   | "european-port-theme" // Mast in the Mist
+  | "african-and-new-world-port-theme" // Empty Eyes
   | "middle-eastern-port-theme" // Moslem Dance
   | "indian-port-theme" // The Mahout
-  | "east-asian-port-theme" // Land of Luxury
+  | "asian-port-theme" // Land of Luxury
   | "supply-port-theme"
-  | "americas-africa-port-theme" // Empty Eyes
   | "battle-theme" // The Chase
   | "post-battle-theme" // Capturing Enemies' Ships
   | "palace-theme"
@@ -227,11 +227,13 @@ const KNOWN_MUSIC_TRACKS = new Map<number, KnownMusicTrack>([
   [0x08, "pietro-theme"],
   [0x09, "ali-theme"],
   [0x0a, "european-port-theme"],
-  [0x0b, "middle-eastern-port-theme"],
-  [0x0c, "indian-port-theme"],
-  [0x0d, "east-asian-port-theme"],
-  [0x0e, "supply-port-theme"],
-  [0x0f, "americas-africa-port-theme"],
+  // The port tracks by Market ID, as MAIN.EXE 0x2062A picks them
+  // (game-details/ports.md, Port music).
+  [0x0b, "african-and-new-world-port-theme"],
+  [0x0c, "middle-eastern-port-theme"],
+  [0x0d, "indian-port-theme"],
+  [0x0e, "asian-port-theme"],
+  [0x0f, "supply-port-theme"],
   [0x10, "battle-theme"],
   [0x11, "post-battle-theme"],
   [0x12, "palace-theme"],

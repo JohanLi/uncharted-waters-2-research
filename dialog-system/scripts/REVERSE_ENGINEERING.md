@@ -1116,8 +1116,11 @@ check. These reads remove the formerly ambiguous branches from the Catalina
 
 ### Cartography and Ernst's map reports
 
-Drawing a map requires both the Cartography skill and a signed cartographer
-contract. Cartography is bit
+Charting needs neither the Cartography skill nor a contract: the fleet
+charts the cells it sails through (`MAIN.EXE 0xBE5A–0xBF27` goes straight to
+the cell loop). Cartography is what a cartographer requires before signing a
+contract, and only a contracted cartographer's Report pays gold and Fame for
+the newly charted cells. Cartography is bit
 `0x08` in the sailor skill mask. Known cartographers are Mercator in Amsterdam,
 Gerard de Jode in Antwerp, Diogo Ribeiro in Barcelona, Olives in Palma, and
 Giovanni Verrazano in Venice; each can teach the skill or accept a contract.
