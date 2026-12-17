@@ -8,21 +8,21 @@ documented" link to the page that covers them in full.
 
 ## At a glance
 
-| What                                                                                       | Where                                                 | Status                                                               |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------- |
+| What                                                                                      | Where                                                 | Status                                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
 | Three vendor-sized pictures: a woman in a pink gown, a craftsman, a nobleman before armor | `GRAPH.DAT` records 18, 19, 21                        | No code can draw them                                                |
-| Japanese at-sea and in-port screen frames                                                  | `GRAPH.DAT` records 4, 5                              | Only the English records 2 and 3 are drawn                           |
-| **Duel** in the Pub and Lodge sailor menus                                                 | `MENU.DAT` entries 12, 3                              | Cut off by the menus' item counts; no handler                        |
-| **Secret Call** in the Palace menu                                                         | `MENU.DAT` entry 16                                   | Cut off; the Duke ending runs another way                            |
-| Nine menus, including two settings screens and older Guild menus                           | `MENU.DAT` entries 18, 19, 21, 30, 37, 38, 49, 59, 60 | Never loaded                                                         |
-| Placeholder lines "this is number N (line N+1)"                                            | `MESSAGE2.DAT` 22, 33, 46, 66                         | No code refers to them                                               |
-| An empty Item Shop line, and an older two-line version of the Transfer Cargo warning       | `MESSAGE.DAT` 241; `MESSAGE2.DAT` 28–29               | No code shows them                                                   |
-| Three hair tonics for Count Morie                                                          | Items 70–72                                           | No source gives them; likely a cut collector errand                  |
-| Expiation, Pardon, a second Balm, and `null`/`Reserve` records                             | Items 28, 45–49, 79                                   | Never obtainable; no handler                                         |
-| Shield and Protector item types                                                            | Item types 4, 5                                       | Equipment and shops handle them; duels ignore them; no item has them |
-| Second Telescope, Old Map, Treasure Chest                                                  | Items 27, 89, 99                                      | No effect or no source (already documented)                          |
-| Two alternate frames of opening scenes, a twinkling star, and a spare © line               | `OPGRAPH.LZW` parts 0, 1, 3, 13                       | The opening never draws them                                         |
-| Unreachable greeting and story lines, unused routines and data                             | Various                                               | Already documented                                                   |
+| Japanese at-sea and in-port screen frames                                                 | `GRAPH.DAT` records 4, 5                              | Only the English records 2 and 3 are drawn                           |
+| **Duel** in the Pub and Lodge sailor menus                                                | `MENU.DAT` entries 12, 3                              | Cut off by the menus' item counts; no handler                        |
+| **Secret Call** in the Palace menu                                                        | `MENU.DAT` entry 16                                   | Cut off; the Duke ending runs another way                            |
+| Nine menus, including two settings screens and older Guild menus                          | `MENU.DAT` entries 18, 19, 21, 30, 37, 38, 49, 59, 60 | Never loaded                                                         |
+| Placeholder lines "this is number N (line N+1)"                                           | `MESSAGE2.DAT` 22, 33, 46, 66                         | No code refers to them                                               |
+| An empty Item Shop line, and an older two-line version of the Transfer Cargo warning      | `MESSAGE.DAT` 241; `MESSAGE2.DAT` 28–29               | No code shows them                                                   |
+| Three hair tonics for Count Morie                                                         | Items 70–72                                           | No source gives them; likely a cut collector errand                  |
+| Expiation, Pardon, a second Balm, and `null`/`Reserve` records                            | Items 28, 45–49, 79                                   | Never obtainable; no handler                                         |
+| Shield and Protector item types                                                           | Item types 4, 5                                       | Equipment and shops handle them; duels ignore them; no item has them |
+| Second Telescope, Old Map, Treasure Chest                                                 | Items 27, 89, 99                                      | No effect or no source (already documented)                          |
+| Two alternate frames of opening scenes, a twinkling star, and a spare © line              | `OPGRAPH.LZW` parts 0, 1, 3, 13                       | The opening never draws them                                         |
+| Unreachable greeting and story lines, unused routines and data                            | Various                                               | Already documented                                                   |
 
 ## Graphics and menus nothing uses
 
@@ -45,7 +45,8 @@ documented" link to the page that covers them in full.
   Water/Food/Lumber/Shot menu, two settings menus (one with color sliders,
   one with event-graphics, layout, mouse, and scroll options), two older
   Guild menus (`Transfer Goods / Buy Goods`, `Job Info / Country Info`), a
-  one-item `Environment`, and an entry in garbled half-width katakana.
+  one-item `Environment`, and a Japanese display choice, “Analog Display”
+  or “8-Level LCD Display” (アナログディスプレイ, ８階調液晶ディスプレイ).
 
 ### Evidence: `GRAPH.DAT`
 
@@ -166,17 +167,22 @@ again.
 
 **Entries never loaded:**
 
-| Entry | Items                                                                     |
-| ----: | ------------------------------------------------------------------------- |
-|    18 | Fleet / Merchant Fleet / Battle Fleet (entries 2, 11, 39 are used)        |
-|    19 | Trade / Piracy / Adventure (entry 42 is used)                             |
-|    21 | Water / Food / Lumber / Shot                                              |
-|    30 | BGM / Message Speed / Movement Speed / Blue / Red / Green                 |
-|    37 | Transfer Goods / Buy Goods                                                |
-|    38 | Job Info / Country Info (entry 1, Job Assignment / Country Info, is used) |
-|    49 | Environment                                                               |
-|    59 | two strings of half-width katakana in a Japanese encoding                 |
-|    60 | Event Graphics / BGM / Layout / Mouse Speed / Scroll Range / Sail Speed   |
+| Entry | Items                                                                                              |
+| ----: | -------------------------------------------------------------------------------------------------- |
+|    18 | Fleet / Merchant Fleet / Battle Fleet (entries 2, 11, 39 are used)                                 |
+|    19 | Trade / Piracy / Adventure (entry 42 is used)                                                      |
+|    21 | Water / Food / Lumber / Shot                                                                       |
+|    30 | BGM / Message Speed / Movement Speed / Blue / Red / Green                                          |
+|    37 | Transfer Goods / Buy Goods                                                                         |
+|    38 | Job Info / Country Info (entry 1, Job Assignment / Country Info, is used)                          |
+|    49 | Environment                                                                                        |
+|    59 | アナログディスプレイ / ８階調液晶ディスプレイ (Analog Display / 8-Level LCD Display), in Shift-JIS |
+|    60 | Event Graphics / BGM / Layout / Mouse Speed / Scroll Range / Sail Speed                            |
+
+Entry 59 starts at file offset `0xA11` (width 22, two items). Its items are
+double-byte Shift-JIS, `83 41 83 69 83 8D …` and `82 57 8A 4B 92 B2 89 74 8F BB …`:
+full-width katakana and kanji, a choice between an analog monitor and an
+eight-level grayscale LCD.
 
 ## Text, items, and data
 
