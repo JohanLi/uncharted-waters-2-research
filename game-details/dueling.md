@@ -339,8 +339,13 @@ is not `0xFF`). Its colors are the battle palette's entries 0–7.
 | Damage, `-%d` in color 2              | (208, 360) on the opponent's side, (432, 360) on the protagonist's             | `0x1721A`                        |
 | Move picker                            | window (560, 240), 80 × 96, rows 24 pixels apart                               | `0x167EB`, `0x16833` → `0x194DE` |
 
-The turn box shows `DS:0xA4B4`, "Turn %2d : Attack", or message 1376 with
-"Defense"; the colon is a two-byte Shift-JIS character. The picker cannot be
+The turn box shows `DS:0xA4B4`, `Turn  %2d  ` + `81 46` + ` ` + "Attack" in
+color 1, or message 1376 with "Defense". `81 46` is the Shift-JIS full-width
+colon, but no colon is drawn: the text routine's conversion `0x9A4C` returns
+0x2228 for any two-byte character, which has no glyph (`0x9AFB` loads only
+codes 0x20–0x7F), so the glyph buffer keeps the space drawn before it, and
+the cursor moves two columns (`0x9E6E`). The line reads "Turn" and the number,
+a gap, then "Attack" or "Defense" from column 41 (x 328). The picker cannot be
 canceled.
 
 ### The fight

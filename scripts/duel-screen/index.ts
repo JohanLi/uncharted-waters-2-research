@@ -274,14 +274,10 @@ async function draw(duel: Duel, output: string) {
   text(screen, exe, duel.protagonist.weapon.padStart(14), 41, 56);
   text(screen, exe, duel.protagonist.armor.padStart(14), 41, 80);
   screen.fill(208, 112, 224, 48, 7);
-  text(
-    screen,
-    exe,
-    `Turn  ${String(exchange?.turn ?? 1).padStart(2)}  :`,
-    28,
-    128,
-  );
-  text(screen, exe, "Attack", 40, 128, 1);
+  // "Turn  %2d  ", then a two-byte colon that draws as a blank two columns
+  // wide (the stub 0x9A4C, 0x9E6E), a space, and "Attack" from column 41.
+  text(screen, exe, `Turn  ${String(exchange?.turn ?? 1).padStart(2)}`, 28, 128);
+  text(screen, exe, "Attack", 41, 128, 1);
   text(screen, exe, `${String(opponentPoints).padStart(3)}   `, 23, 360);
   text(screen, exe, `${String(200 - opponentPoints).padStart(3)}   `, 51, 360);
 
