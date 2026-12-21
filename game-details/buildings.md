@@ -689,11 +689,12 @@ loop stops without month-end processing. The other is loading a saved game
 from the in-game menu: a successful load sets the month, day, and time
 (`DS:0x0735–0x0737`) to `0xF0` (`0x26DE3–0x26DEB`), the check at `0x2060E`
 returns 1 for any of them at `0xF0` or above, and the loop skips month-end
-processing and restarts from the loaded date (`0x1B2B4`). Interest is
-therefore charged at every ordinary month change, and only the end of the
-game or a load in mid-month prevents it. It is the only routine besides the four Bank commands and the
-Palace arrest (below) that writes the balance. It reads the whole signed
-balance `B` and sets:
+processing and restarts from the loaded date (`0x1B2A4–0x1B2D2`). What is
+skipped is the month end of the game being left; the loaded game runs on from
+its own day to its month's end and is charged as usual. Interest is therefore
+charged at every month change of a game, up to its end. `0x1CA8F` is the only
+routine besides the four Bank commands and the Palace arrest (below) that
+writes the balance. It reads the whole signed balance `B` and sets:
 
 ```text
 rate = 3 if B >= 0, else 10

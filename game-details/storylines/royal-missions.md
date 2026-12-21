@@ -438,10 +438,11 @@ These executable details, decoded outside the story script program, explain beha
   mission selector diverts Adventure rolls away from section 11 only when
   variable 40 is exactly 7
   ([How the mission family is chosen](./common-quests-and-royal-missions.md#how-the-mission-family-is-chosen)),
-  but an artifact dug up during a search that is then abandoned leaves its
-  record out of the scan without incrementing variable 40. After all seven
-  artifacts have been dug up with at least one search abandoned, the next
-  special-search audience hangs.
+  but a search abandoned after its map was bought leaves the record out of the
+  scan without incrementing variable 40: the map sets bit `0x20` on the record
+  (`0x2BFB9–0x2BFFD`) and digging the artifact up sets `0x10`, and either fails
+  the `0x80` test. Once all seven records are out that way, with at least one
+  search abandoned, the next special-search audience hangs.
 
 ## Open questions
 
