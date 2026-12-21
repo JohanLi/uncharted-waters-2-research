@@ -986,6 +986,28 @@ While it is shown, the driver's movement handler redraws it at each new
 position (`0x851A`, `0x85AC`). Routines that draw take it off first and put
 it back afterwards.
 
+The count is a byte, drawn only on the step from 0 to 1 and erased only on
+the step from 1 to 0 (`0xA2AA–0xA2B7`, `0xA2C2–0xA2CA`), so the calls nest: a
+routine that takes the pointer off keeps it off through everything it calls,
+unless something inside puts it on for itself.
+
+- **The message wait** (`0x19878`) takes it off before it draws its caret
+  (`0x198B7`) and puts it back when a key or button ends the wait
+  (`0x19955`). Every message that waits this way, a story script's lines
+  included (`0x38CE4`), is read with no pointer on the screen.
+- **Pickers put it on** for as long as they wait for a choice: the shared
+  picker behind menus, YES/NO and the grid picks (`0x193A1`, `0x19415`), the
+  rectangle selector (`0x18B03`, `0x18B3B`), the tile picker (`0x1AF7E`,
+  `0x1B05C`) and the journal (`0x23B6F`, `0x23BA4`).
+- **A side tab's command** runs with it off: the town's tab entries
+  (`0x20BA4`, back at `0x20BCF`) and the sea's (`0x26815`, `0x26840`).
+- **A building visit** runs with it off
+  ([Buildings](buildings.md#the-pointer-during-a-visit)).
+
+So inside a command or a building the pointer is on the screen only while a
+menu or another picker is waiting, and in the town or at sea it leaves the
+screen for each message.
+
 The shape in use is kept as its offset in `DS:0x08D8`, 0xFFFF at the start.
 Only these places set it, so a shape stays through everything else, a
 message window or a list included, until the next of them runs:

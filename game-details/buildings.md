@@ -2663,6 +2663,30 @@ result = value % bound
 The `random(3) + 2` call is at `MAIN.EXE 0x209E8-0x209F5`; the entry routine
 returns the resulting tick count at `0x20B35`.
 
+### The pointer during a visit
+
+The dispatcher sets the plain pointer as soon as the player is on an entrance
+(`0x2094D`), before the hours test. A closed building's message is shown with
+the pointer off (`0x20803`, back at `0x20831`). For an open building the
+dispatcher takes the pointer off the screen in two stretches
+([the pointer's count](at-sea.md#the-pointer)):
+
+1. After the building's screen has faded in and the Pub's or Palace's track
+   has been asked for, the pointer is taken off (`0x20A17`) for the two story
+   routes (`0x20A21–0x20A2A`, `0x20A3E–0x20A47`) and put back when they
+   return (`0x20A4F`). A story script that runs on entering a building, with
+   its two panels, is therefore shown with no pointer.
+2. It is taken off again at once, at `0x20A65` when the story routes end the
+   visit and at `0x20A6D` otherwise, for the hostile check and the building's
+   own routine (`0x20B17`). It comes back only after the port's track has
+   been asked for and the town drawn again (`0x20B22`, `0x20B27`, `0x20B2A`).
+
+Between the two the count is above zero for no longer than the tests at
+`0x20A54–0x20A63`. During a visit the pointer is on the screen only while a
+menu, YES/NO or another picker waits for a choice (`0x193A1`); the vendor's
+lines and every other message wait with it off, both because the visit has
+it off and because the message wait takes it off itself (`0x198B7`).
+
 ### Item Shop late opening
 
 Every Item Shop opens for an additional hour from 2:00 AM through 3:00 AM,
