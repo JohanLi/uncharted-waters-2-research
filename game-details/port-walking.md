@@ -47,9 +47,13 @@ The town loop at `0x20BDC` turns input into one of four directions (1 up,
 - **Keyboard and click areas** (`0x20B3E`): a table of twelve 9-byte entries at
   `DS:0xA984` holds a screen rectangle and a key code. An entry matches when
   the input's key code equals its own or the pointer is inside its rectangle.
-  Entries 0–3 and 4–7 give the four directions and override the mouse
-  direction; entries 8–11 call the side-panel commands through the far
-  pointers at `DS:0xAA08`, indexed by the entry number itself, so the four
+  Entries 0–3 and 4–7 give the four directions (`0x20B90–0x20BA2`), and the
+  loop stores the result in the mouse's own direction (`di`, at
+  `0x20C8F–0x20C95`), after the mouse test. A key's direction therefore
+  replaces the mouse's and holds in the same way, after the key is let go,
+  until the mouse moves again or another entry matches. Entries 8–11 call
+  the side-panel commands through the far pointers at `DS:0xAA08`, indexed
+  by the entry number itself, so the four
   handlers are the table's entries 8–11 (`0x20BB3`): Fleet `0x26365`, Crew
   `0x26480`, Info `0x2652C`, and Navigation `0x266AC`, the sea menu. Each
   opens its menu against the tabs, at column 74 less the menu's width
@@ -66,20 +70,28 @@ The town loop at `0x20BDC` turns input into one of four directions (1 up,
   the Port Map (case 6, `0x26650` → `0x265FC`), which sets `di` and so
   closes it (`0x2654A`).
 
-  | Entries | Rectangle (x1, y1, x2, y2)                        | Keys                     |
-  | ------- | ------------------------------------------------- | ------------------------ |
-  | 0, 4    | (528, 304, 576, 344), the compass's up arrow      | `8`, scan code `0x1E`    |
-  | 1, 5    | (552, 336, 600, 376), right                       | `6`, `0x1C`              |
-  | 2, 6    | (528, 368, 576, 408), down                        | `2`, `0x1F`              |
-  | 3, 7    | (504, 336, 552, 376), left                        | `4`, `0x1D`              |
+  | Entries | Rectangle (x1, y1, x2, y2)                          | Keys                       |
+  | ------- | --------------------------------------------------- | -------------------------- |
+  | 0, 4    | (528, 304, 576, 344), the compass's up arrow        | `8`, scan code `0x1E`      |
+  | 1, 5    | (552, 336, 600, 376), right                         | `6`, `0x1C`                |
+  | 2, 6    | (528, 368, 576, 408), down                          | `2`, `0x1F`                |
+  | 3, 7    | (504, 336, 552, 376), left                          | `4`, `0x1D`                |
   | 8–11    | the tabs at x 618–639, y 72, 152, 232, 312, 80 tall | `/`, `*`, `+`, `=` (F1–F4) |
 
   The compass in the side panel is therefore the four direction arrows; the
-  first matching entry wins where the rectangles overlap. A pointer inside a
-  rectangle counts only with an input (`0x20B86`).
+  first matching entry wins where the rectangles overlap. With no input, a
+  pointer inside any of the twelve rectangles makes the routine return 0
+  (`0x20B86–0x20B8E`), which clears the direction, so the direction is none
+  while the pointer rests on the compass's arrows or the tabs. An input that
+  matches no entry returns `0xFF` (`0x20BD4`) and leaves the direction as it
+  is.
 
-There are no diagonal moves. The loop sets one of five pointer shapes, one
-for no direction and one for each direction (the table at `[bp−0x18]`, filled
+The input is read once a pass by `0x2687A` (`0x20C19`): `0xFF` while the left
+button is held (`0:0x4E66` returning `0x81`), a key's code, or 0.
+
+There are no diagonal moves. Each pass, the loop sets one of five pointer
+shapes by the direction, whichever input gave it, so a direction key turns
+the pointer's arrow as mouse movement does (the table at `[bp−0x18]`, filled
 at `0x20BE4–0x20BF8` and selected at `0x20CAC–0x20CCB`): the plain pointer
 at `DATA1.014` 0x2570, and the arrows at 0x29F0 for up, 0x28D0 for right,
 0x2690 for down and 0x27B0 for left
@@ -94,7 +106,9 @@ switching Graphics Delay off doubles the walking speed, from 8 timer units
 per tile to 4.
 
 The player moves only while there is an input (`[bp−1]`, tested at `0x20CE5`)
-and a direction. The loop then calls the move routine with the direction
+and a direction. The held button, or a key that matches no entry, therefore
+walks in the direction already set, a key's as well as the mouse's. The loop
+then calls the move routine with the direction
 minus one (0 up, 1 right, 2 down, 3 left) at `0x20CF5`, and checks for a
 building at the player's position with the building dispatcher `0x20930` at
 `0x20CFB`.
