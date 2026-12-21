@@ -18,16 +18,16 @@ When a battle starts (`MAIN.EXE 0x1477C–0x148F5`, with extra setup at
 `0x145F3`), each ship gets a 24-byte unit record. The fields that matter for
 damage are:
 
-| Unit field | Meaning                                                                                                                                                                           |
-| ---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|    `+0x00` | The ship's captain's sailor record                                                                                                                                                |
-|    `+0x02` | The ship's fleet slot: crew (`+0`), durability (`+2`), maximum durability (`+3`), Tacking (`+4`), Power (`+5`), guns (`+6`), gun type (low 3 bits of `+8`)                        |
-|    `+0x0D` | Battle role (below), side number (bits 4–5), and the ship's number in the battle (bits 0–3: the flagship 0, then list order, `0x145CE–0x145EB`)                                   |
-|    `+0x0E` | Shots remaining                                                                                                                                                                   |
-|    `+0x10` | Firepower at each distance (below)                                                                                                                                                |
-|    `+0x15` | Gun range                                                                                                                                                                         |
-|    `+0x16` | Boarding factor (below)                                                                                                                                                           |
-|    `+0x17` | Combat share of the crew, in percent: for the player's ships `100 −` the lookout and navigation shares ([Fleet info](fleet-info.md)); for other fleets 25, or 50 on an oared ship |
+| Unit field | Meaning                                                                                                                                                                            |
+| ---------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|    `+0x00` | The ship's captain's sailor record                                                                                                                                                 |
+|    `+0x02` | The ship's fleet slot: crew (`+0`), durability (`+2`), maximum durability (`+3`), Tacking (`+4`), Power (`+5`), guns (`+6`), gun type (low 3 bits of `+8`)                         |
+|    `+0x0D` | Battle role (below), side number (bits 4–5), and the ship's number in the battle (bits 0–3: the flagship 0, then list order, `0x145CE–0x145EB`)                                    |
+|    `+0x0E` | Shots remaining                                                                                                                                                                    |
+|    `+0x10` | Firepower at each distance (below)                                                                                                                                                 |
+|    `+0x15` | Gun range                                                                                                                                                                          |
+|    `+0x16` | Boarding factor (below)                                                                                                                                                            |
+|    `+0x17` | Combat share of the crew, in percent: for the player's ships `100 −` the navigation share `−` a misread byte ([below](#combat-share)); for other fleets 25, or 50 on an oared ship |
 
 A player ship's shots are its supply of Shot, written back when the battle
 ends (`0x1466A`, `0x1607E`). A computer ship starts with
@@ -35,6 +35,88 @@ ends (`0x1466A`, `0x1607E`). A computer ship starts with
 with only `random(r)` if it is an oared ship or belongs to a merchant fleet
 (fleet ID ending in 1–4) (`0x14677–0x146E3`). Each volley uses one shot, however many guns fire
 (`0x13CBD`).
+
+### Combat share
+
+The combat share `+0x17` is meant to be the crew left after the lookout and
+navigation shares, as Assign Crew, Harbor Sail and Fleet Info's Battles
+count it ([Fleet info](fleet-info.md)). For the player's ships the battle
+setup reads the lookout share from the wrong supply record
+(`0x1484D–0x14888`, `0000:F24D`):
+
+```text
+F24D  mov al, [bp-1]     ; the ship's fleet slot, 0–9
+F252  call 0:598C        ; BX = DS:5066 + 30 × AL, the ship's supply record
+F257  mov al, [bx+9]     ; navigation share
+F25A  mov [bp-0Ch], al
+F25F  call 0:598C        ; AL is not reloaded: record number = navigation share
+F264  mov al, 64h
+F266  sub al, [bx+8]     ; "lookout share" of that record
+F269  sub al, [bp-0Ch]
+F288  mov [si+17h], al
+```
+
+The helper at `0x598C` (`0xAF8C`) is `AL × 0x1E + 0x5066` with no bounds
+check, and the 40 supply records fill `DS:0x5066–0x5515`. With navigation share
+`n`, the setup therefore computes
+
+```text
+combat % = (100 − n − byte at DS:(0x5066 + 30n + 8)) mod 256
+```
+
+The lookout share the player set is never read. The byte is one unit byte,
+and both readers zero-extend it, so the share runs from 0 to 255: the gun
+count reads it at `0x12DCD` (`sub ah, ah` before `imul` by the crew word), and
+boarding at `0x12D24` (`sub ch, ch` before `mul`). Each ship uses its own
+navigation share; computer fleets take the other branch (`0x1486E`) and are
+unaffected. The share is set once, at the start of the battle.
+
+Which byte is read depends only on `n`. Save-slot offsets are `DS − 0xE28`.
+
+|    `n` | Byte read                                                                | Contents                                                                                                                                                                       |
+| -----: | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|    0–9 | Lookout share `+0x08` of supply record `n`: the ship in fleet slot `n`   | That ship's lookout share; only the ship in slot `n` reads its own, the one case that works as intended                                                                        |
+|  10–39 | Lookout share of supply record `n`, which belongs to a docked ship       | 20 in the new-game data (`raw/KOUKAI2.DAT`); a ship docked there brings its own share                                                                                          |
+|  40–48 | Reserve ship slots at `DS:0x5516` (save `0x46EE`, 9 bytes each)          | `40 + 3k`: status `+8` of reserve slot `10k`; `41 + 3k`: durability `+2` of slot `4 + 10k`; `42 + 3k`: power `+5` of slot `7 + 10k`; `k` = 0–2                                 |
+|  49–80 | Ship-instance records 0–39 at `DS:0x5624` (save `0x47FC`, 24 bytes each) | `49 + 4k`: name byte 8 of instance `5k`; `50 + 4k`: name byte 14 of `5k + 1`; `51 + 4k`: crew-bunk low byte `+0x14` of `5k + 2`; `52 + 4k`: name byte 2 of `5k + 4`; `k` = 0–7 |
+| 81–100 | Model templates, instances 40–64                                         | Fixed, below                                                                                                                                                                   |
+
+An empty reserve slot reads 0 in the new-game data. A ship-instance name is
+zero-padded, so a name shorter than the byte read gives 0; an unused instance
+is named with its number in the new-game data and has crew bunks 30.
+
+So for `n` from 40 to 50, with empty reserve slots and short ship names,
+`combat % = 100 − n`: the lookout crew fights. From 10 to 39 it is usually
+`80 − n`, whatever the lookout share. Anything above 100 multiplies the crew.
+
+The templates give these shares for `n` from 81 to 100:
+
+| `n` | Byte read                            | Value | Combat % |
+| --: | ------------------------------------ | ----: | -------: |
+|  81 | Balsa, name byte 8                   |     0 |       19 |
+|  82 | Hansa Cog, name byte 14              |     0 |       18 |
+|  83 | Dhow, crew bunks                     |    15 |        2 |
+|  84 | Tallette, name byte 2 (“l”)          |   108 |      164 |
+|  85 | Caravela Latina, name byte 8 (“ ”)   |    32 |      239 |
+|  86 | Caravela Redonda, name byte 14 (“d”) |   100 |      170 |
+|  87 | Brigantine, crew bunks               |    45 |      224 |
+|  88 | Carrack, name byte 2 (“r”)           |   114 |      154 |
+|  89 | Galleon, name byte 8                 |     0 |       11 |
+|  90 | Xebec, name byte 14                  |     0 |       10 |
+|  91 | Pinnace, crew bunks                  |    40 |      225 |
+|  92 | Frigate, name byte 2 (“i”)           |   105 |      159 |
+|  93 | Barge, name byte 8                   |     0 |        7 |
+|  94 | Full-rigged Ship, name byte 14 (“i”) |   105 |      157 |
+|  95 | Junk, crew bunks                     |    75 |      186 |
+|  96 | Flemish Galleon, name byte 2 (“e”)   |   101 |      159 |
+|  97 | Venetian Galeass, name byte 8 (“ ”)  |    32 |      227 |
+|  98 | La Reale, name byte 14               |     0 |        2 |
+|  99 | Tekkousen, crew bunks                |   104 |      153 |
+| 100 | Kansen, name byte 2 (“n”)            |   110 |      146 |
+
+At 85%, for example, 63 crew make `floor(63 × 239 / 100)` = 150 combat
+crew, enough for all 75 guns of a 150-gun ship
+([Damage](#damage)).
 
 ### Battle roles
 
@@ -138,15 +220,15 @@ under the battle palette, so its index-10 and index-13 pixels show
 The flagship panel (`0x117E1`) always shows the player's flagship, color 0 on
 color 7, and is redrawn after every ship's turn (`0x151C9`):
 
-| y   | x              | Value                              |
-| --- | -------------- | ---------------------------------- |
-| 216 | centered on 560 | Ship name, color 1                |
-| 232 | 560            | Crew / crew bunks                  |
-| 248 | 560            | Durability / maximum durability    |
-| 264 | 560            | Tacking / model Tacking            |
-| 280 | 560            | Power / model Power                |
-| 296 | 448, 472       | Clock: tick / 3, (tick mod 3) × 20 |
-| 296 | 592            | Shots remaining                    |
+| y   | x               | Value                              |
+| --- | --------------- | ---------------------------------- |
+| 216 | centered on 560 | Ship name, color 1                 |
+| 232 | 560             | Crew / crew bunks                  |
+| 248 | 560             | Durability / maximum durability    |
+| 264 | 560             | Tacking / model Tacking            |
+| 280 | 560             | Power / model Power                |
+| 296 | 448, 472        | Clock: tick / 3, (tick mod 3) × 20 |
+| 296 | 592             | Shots remaining                    |
 
 The battle palette is `DS:0xA0F0` (stored blue, red, green, 0–15), faded in
 one level per timer unit (`0x111BE`, `0xEDD7`) at the start, after an Info
@@ -181,13 +263,13 @@ one hex per axis, 4 timer units per step, after each of the player's moves
 
 All markers are 32 × 32 stencils drawn at a hex (`0x11203`):
 
-| Kind       | Shape                               | Color        | Meaning                       |
-| ---------- | ----------------------------------- | ------------- | ----------------------------- |
-| 1          | `DATA1.014 0x3820`, bracketed cross | 2             | Next step                     |
-| 2          | `DATA1.014 0x3820`                  | 4             | Reachable, or selectable ship |
-| 3          | `DATA1.014 0x38A0`, circled cross   | 6             | Target in gun range           |
-| 4          | `DATA1.014 0x3920`, sword           | 3             | Adjacent target (boarding)    |
-| `0x80 + f` | `HDAT.PUT 0x6B40 + 0x80 × f`, arrow | 4             | A plotted step facing `f`     |
+| Kind       | Shape                               | Color | Meaning                       |
+| ---------- | ----------------------------------- | ----- | ----------------------------- |
+| 1          | `DATA1.014 0x3820`, bracketed cross | 2     | Next step                     |
+| 2          | `DATA1.014 0x3820`                  | 4     | Reachable, or selectable ship |
+| 3          | `DATA1.014 0x38A0`, circled cross   | 6     | Target in gun range           |
+| 4          | `DATA1.014 0x3920`, sword           | 3     | Adjacent target (boarding)    |
+| `0x80 + f` | `HDAT.PUT 0x6B40 + 0x80 × f`, arrow | 4     | A plotted step facing `f`     |
 
 Kind 1 takes its color from `cx` (`0x11262`, blit mode `cx | 0x400` at
 `0x112B1`), which the marker routine itself sets to 2 for its odd-column
@@ -276,15 +358,15 @@ disables Other Ships when no ship of another side is in view with crew and
 durability and not left, and the Order List when no ship of the player's side
 after the flagship has them (`DS:0xA554` bits `0x20` and `0x40`).
 
-| Entry       | Routine   | Shows                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Own Fleet   | `0x1020B` | the port's Fleet Info screen `FC4:0xD221` for the player's fleet, with a fade out and back in (`0x101A9`)                                                                                                                                                                                                                                                                                                                         |
+| Entry       | Routine   | Shows                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Own Fleet   | `0x1020B` | the port's Fleet Info screen `FC4:0xD221` for the player's fleet, with a fade out and back in (`0x101A9`)                                                                                                                                                                                                                                                                                                                        |
 | Own Mates   | `0x10213` | the mate list (type 6), then the Mate Info card `FC4:0xC8D5` (mode 1) at column 6 (x 48; in port column 15); the card never waits, and the list opens again over it at once until it is canceled (`0x1021E–0x10243`)                                                                                                                                                                                                             |
 | Own Ships   | `0x10248` | a list (type 0) of the player's ships whose left bit `+0x0C & 0x40` is clear, crewless ones included (`0x10252–0x1026F`, no crew or durability test), then Ship Info `FC4:0xC1D5` at column 6, with the Info palette `DS:0xAB6E` and the message wait; the list opens again after each card until it is canceled (`0x102C0` → `0x10271`)                                                                                         |
 | Other Fleet | `0x102C5` | the Fleet Info screen of a commander of any other side, allies included; with one, at once (`0x102F8`), else after a list (type 6) that opens again after each screen until it is canceled (`0x10307–0x10327`)                                                                                                                                                                                                                   |
 | Other Mates | `0x1032C` | the same commanders' Mate Info card (mode 0): with one, the card and the message wait (`0x10364–0x10371`); else the list (type 6) and cards that do not wait, the list reopening over each until it is canceled (`0x10379–0x1039F`)                                                                                                                                                                                              |
 | Other Ships | `0x103A4` | every ship of the other sides in view, not left, marked with kind 2 (`0xFAE6`, which tests only the left bit `+0x0C & 0x40` and the view, so sunk and crewless ships' hexes are marked too; none, and nothing happens); one picked on the map (`0x110FB`, unmarked hexes ignored, and a sunk ship's hex too, its fleet slot being empty), then its card `FC4:0xC6D2` under the Info palette; repeated until the pick is canceled |
-| Order List  | `0x1052E` | a window over the map (`0xC67B`: x 0, y 32, 52 columns, `24n + 32` tall) with, per ship of the player's side still in the battle, its battle number (`+0x0D` bits 0–3, `0x105C0`) and name in blue (message 1378) at x 8, then “Flagship” (1379) at x 144, or from x 128 its Tactic, Method, and Target strings                                                                                                                   |
+| Order List  | `0x1052E` | a window over the map (`0xC67B`: x 0, y 32, 52 columns, `24n + 32` tall) with, per ship of the player's side still in the battle, its battle number (`+0x0D` bits 0–3, `0x105C0`) and name in blue (message 1378) at x 8, then “Flagship” (1379) at x 144, or from x 128 its Tactic, Method, and Target strings                                                                                                                  |
 
 Own Ships and Other Ships change the whole screen's palette around their
 cards (`0x10271–0x102AA`, `0x103FB–0x10460`): the shimmer is unhooked
@@ -640,7 +722,9 @@ D = max(1, min(W, 50 + random(floor(C / 2))))
 - `L` is the pooled Leadership, `BL` the pooled Battle Level, and `S` the
   pooled Swordplay. The code reads Leadership twice for `A`.
 - `G` is the number of guns firing: half the guns, limited by half the
-  combat crew.
+  combat crew. `combat %` is unit byte `+0x17`, which for the player's
+  ships is misread and can pass 100 ([Combat share](#combat-share)).
+  Above 100 the crew limit loosens: at 239%, 63 crew fire 75 guns.
 - Gunnery halves the divisor, which roughly doubles the damage.
 - `C` is the firing captain's **own** Battle Level, not pooled. The cap
   `50 + random(floor(C / 2))` therefore ranges from 50 up to 99.
@@ -730,7 +814,9 @@ target's `K`.
 - Boarding never damages durability, Power, Tacking, or guns.
 - The product is taken modulo 65536 before dividing by 100 (`0x12D64`). That
   only matters when `X` exceeds about 661, which needs well over 400 combat
-  crew with a high boarding factor.
+  crew with a high boarding factor. A player ship's misread
+  [combat share](#combat-share) can reach that with far fewer: at 239% and
+  `M` = 150, about 185 crew.
 
 If the target's crew reaches 0, it is
 [left without crew](#ships-without-crew). Otherwise a player ship that
