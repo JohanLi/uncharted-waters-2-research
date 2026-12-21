@@ -80,7 +80,10 @@ The town loop at `0x20BDC` turns input into one of four directions (1 up,
 
 There are no diagonal moves. The loop sets one of five pointer shapes, one
 for no direction and one for each direction (the table at `[bp−0x18]`, filled
-at `0x20BE4–0x20BF8` and selected at `0x20CAC–0x20CCB`).
+at `0x20BE4–0x20BF8` and selected at `0x20CAC–0x20CCB`): the plain pointer
+at `DATA1.014` 0x2570, and the arrows at 0x29F0 for up, 0x28D0 for right,
+0x2690 for down and 0x27B0 for left
+([The pointer](at-sea.md#the-pointer)).
 
 Each pass of the loop is paced by a timer started at `0x20CDF` and awaited at
 `0x20D68`: 8 timer units when Graphics Delay is on (save byte `0x00` bit

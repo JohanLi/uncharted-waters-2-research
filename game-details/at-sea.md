@@ -481,9 +481,9 @@ While the left button is held over the 384 × 384-pixel view, the view acts
 as a 3 × 3 grid of 128-pixel cells in numeric-keypad order, 1 at the bottom
 left (`0x268F1–0x2695B`); the grid is fixed on the screen, not centered on the
 fleet, and the button is polled every tick. The pointer takes a shape for the
-cell under it: an arrow for each outer cell and a center mark
-(`0xC2E4–0xC348`). Esc, 0, or the right button (tested at `0x202A5`) pauses
-until the next key or click, which is then handled as usual
+cell under it, an arrow for each outer cell and the ship's wheel in the
+center ([The pointer](#the-pointer)). Esc, 0, or the right button (tested at
+`0x202A5`) pauses until the next key or click, which is then handled as usual
 (`0x26960–0x269C7`). While a party is ashore (`DS:0x1189 & 0x18`) only the
 tabs respond.
 
@@ -496,10 +496,9 @@ draws its top and left edges in color 7 and its bottom and right edges in
 color 0. The string is `ESC C7 ESC B0`, and with `DS:0x87FC` = 0x300 ORed
 into the blit mode for a background of 0 (`0x9B98`), its text goes on at
 column 23, 8 pixels down (`0xCC61`). The pointer becomes the ship's wheel,
-the 24 × 24 cursor at `DATA1.014` 0x2840 (`0x36CBC`). A cursor is
-0x90 bytes, its picture then its mask, 72 bytes each (`0x84E9`). For this
-one the pointer's reported position is the driver's plus 16 on both axes
-(`DS:0x8E6E`, `0xA438`, read by `0:0x4CCE`).
+the 24 × 24 shape at `DATA1.014` 0x2840 (`0x36CBC`), for which the position
+the game reads is the mouse driver's plus 16 on both axes
+([The pointer](#the-pointer)).
 
 The tile picker (`0x1AEEB`, also used by View at `0x25470`) takes 24 × 24
 cells of 16 pixels from (96, 8) and moves a 2 × 2-tile box over columns and
@@ -944,6 +943,106 @@ reports and the month end's wage report come before the next day starts, so
 they are shown under the date of the day that has ended. At the time limit
 the year-end routine prints the new year, 1554, beside “Dec. 31” as the
 screen begins to fade ([Game over at sea](#game-over-at-sea)).
+
+### The pointer
+
+The game draws the mouse pointer itself. A shape is 0x90 bytes of
+`DATA1.014`: a 24 × 24 picture, then a 24 × 24 mask, 72 bytes each, three
+bytes a row with the most significant bit leftmost. Setting a shape
+(`0:0x4E24`, file offset `0xA424`) copies the mask and the picture into the
+drawing routine's buffer (`0x84E9`). There are eleven, one after another
+from 0x2570:
+
+| Shape    | Offset                  | Picture                                                |
+| -------- | ----------------------- | ------------------------------------------------------ |
+| 0        | 0x2570                  | the plain pointer, filled                              |
+| 1–4, 6–9 | 0x2600 + 0x90 × (n − 1) | an arrow pointing the way of numeric-keypad key n      |
+| 5        | 0x2840                  | the ship's wheel, in key 5's place among the arrows    |
+| 10       | 0x2B10                  | the pointer in outline, the same size as the plain one |
+
+The drawing routine (`0x87CD`) ANDs the mask onto all four planes and ORs
+the picture onto the planes of color 7 (the color set by `0x85A7` at
+`0xA287`), so a pixel set in the picture is color 7, a pixel clear in both
+is color 0, and a pixel set only in the mask is left as it was. No shape has
+a pixel set in both. The arrows and the wheel are therefore color 7 with a
+one-pixel edge of color 0, and the outlined pointer is a color-7 line with
+color 0 on both sides of it.
+
+The picture's top-left corner goes at the mouse driver's position
+(`0x85FB`), whichever the shape: an arrow hangs below and to the right of
+the point it stands for. The driver's range is x 0–639 and y 40–439
+(`0xA1C4`, called at `0xA27F` with 0, 639, 0 and 399, the rows moved down by
+40), and the picture is cut off at the screen's right edge (`0x85FB–0x861A`).
+The position the game reads (`0:0x4CCE`, `0xA2CE`) is the driver's less those
+40 rows, plus `DS:0x8E6E` on both axes. Setting a shape sets that word: 16
+for the wheel, 0 for every other shape (`0xA438–0xA446`).
+
+The pointer is on the screen while a count is above zero (`DS:0x05D7`):
+`0:0x4CA3` adds one, drawing it when the count was zero (`0x856A`), and
+`0:0x4CBB` takes one off, erasing it when the count reaches zero (`0x8590`).
+While it is shown, the driver's movement handler redraws it at each new
+position (`0x851A`, `0x85AC`). Routines that draw take it off first and put
+it back afterwards.
+
+The shape in use is kept as its offset in `DS:0x08D8`, 0xFFFF at the start.
+Only these places set it, so a shape stays through everything else, a
+message window or a list included, until the next of them runs:
+
+| Where                                                     | Shape                                                     |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| The sea view's redraw (`0xC2E4–0xC48E`)                   | by the pointer's place, as below                          |
+| The pause at sea (`0x2697C`)                              | 0                                                         |
+| Destination mode (`0x36CBC`)                              | 5, the wheel                                              |
+| Each pass of the town loop (`0x20CAC–0x20CCB`)            | 0 with no direction; 8, 6, 2, 4 for up, right, down, left |
+| Entering a building (`0x2094D`)                           | 0                                                         |
+| Opening a menu (`0x18D12`, all four callers of `0x18D06`) | 0                                                         |
+| YES/NO (`0x19823`)                                        | 0                                                         |
+| A battle's setup (`0x150AD`)                              | 0                                                         |
+| A duel (`0x17DFE`)                                        | 0                                                         |
+
+At sea the view is redrawn once a tick (`0xC022`, called at `0x205C5`). The
+routine takes the pointer off (`0xC1D9`), draws the view, reads the
+pointer's position (`0xC2E4`), sets the shape for it and puts the pointer
+back (`0xC491`). With x − 96 and y − 8 both in 0–383 the shape is the one
+at 0x2960 + 0x90 × (column − 3 × row), for columns and rows of 128 pixels
+counted from the top left (`0xC30F–0xC344`): the arrow of the keypad key
+that the cell steers by, and the wheel in the center cell. Anywhere else on
+the screen it is shape 10, the outlined pointer (`0xC475`). The shape is
+copied only when it differs from the one in use (`0xC478`).
+
+So the arrow depends on where the pointer is, not on how the mouse has
+moved, and it needs no button. It changes only at a tick's redraw: a pointer
+moved into another cell keeps its shape until the tick ends. In the
+[town](port-walking.md#input) the rule is the other one: the arrow is the
+direction of the mouse's latest movement.
+
+The pause sets the plain pointer and the view is not redrawn while it lasts,
+so the pointer stays plain until the first redraw after the pause. A menu
+leaves it plain in the same way, and the next redraw puts the place's shape
+back.
+
+The wheel's 16-pixel offset applies to the redraw's own reading, which is
+made under the shape set a tick earlier. For a driver position p along
+either axis, measured from the view's edge:
+
+- With p in 240–255, the last 16 pixels of the center cell, the position
+  read without the wheel is p, in the center cell, so the wheel is set; the
+  next tick reads p + 16, in the next cell, and sets that cell's arrow; the
+  tick after reads p again. The shape alternates between the two every tick.
+- With p in 112–127, the last 16 pixels of the cell before the center, an
+  arrow reads p and stays, and the wheel reads p + 16, in the center cell,
+  and stays. The shape is whichever the pointer arrived with.
+
+Steering by the held button reads the position through the same routine
+(`0x26905`), so under the wheel it too reads 16 pixels further right and
+down.
+
+Destination mode takes the pointer off before setting the wheel
+(`0x36CB7`), then waits until no mouse button is held and no key is waiting
+(`FC4:0x342F`, called at `0x36D07`; `0x1863E`). The tile picker puts the
+pointer back once its box is drawn (`0x1AF7E`) and takes it off when it ends
+(`0x1B05C`), and the mode puts it back after closing its window
+(`0x36D45`). The wheel remains the shape until the view's next redraw.
 
 ## Charted areas and known ports
 
