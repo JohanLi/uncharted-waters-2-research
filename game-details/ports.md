@@ -285,7 +285,7 @@ text is drawn in color 0 on an opaque background of color 7
 | 5, 272                   | `%5u`                      | That Fame                                                                                                                   |
 | 5, 320                   | `%5d`                      | Gold mod 10,000                                                                                                             |
 | 5, 360                   | `%5u`                      | Gold ÷ 10,000                                                                                                               |
-| 70 − ⌊len / 2⌋, 8        | `%s`                       | Port name, centered (`0xDBB0–0xDBE9`)                                                                                        |
+| 70 − ⌊len / 2⌋, 8        | `%s`                       | Port name, centered (`0xDBB0–0xDBE9`)                                                                                       |
 | 70 − ⌊L / 2⌋, 24         | message 385 + Market ID    | Area name; `L` is a fixed length per Market ID: 7, 15, 17, 11, 13, 11, 15, 13, 11, 11, 5, 13, 7 (`0xDC0C–0xDC49`)           |
 | 65, 24                   | `Supply port` (`0x8FED`)   | Ports 100 and up                                                                                                            |
 | 70, 96 / 128 / 184 / 216 | `%5d`, `%5u`, `%5d`, `%5u` | Economy, Market investment, Industry, Shipyard investment                                                                   |
@@ -744,10 +744,11 @@ town.
 
 Entering a town (`0xE101`) fades the palette to black first (`0xE112`, the
 near entry of `0:0x98B1`), loads and draws the town, and fades in (`0xE232`).
-The title (`0x1B6AE`) fades to black, draws its picture and sets its palette
-at once (`0:0x988D`); once Load Game or New Game is chosen the screen fades to
-black, is cleared (`0:0x7F7`) and the palette fades back on the empty screen
-(`0x1B78B–0x1B795`) before the game starts.
+The character selection (`0x1B6AE`) fades to black, draws its picture and
+sets its palette at once (`0:0x988D`); when it is left with Esc the screen
+fades to black, is cleared (`0:0x7F7`) and the palette fades back on the
+empty screen (`0x1B78B–0x1B795`) before the title menu returns
+([The title menu](title-menu.md)).
 
 ### Picture palettes
 

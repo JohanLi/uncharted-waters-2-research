@@ -163,7 +163,8 @@ What moves:
 ### Timeline
 
 From the capture, in seconds from the start (about 3 minutes 56 in all,
-then the title waits for a key):
+then the title waits for a key, or for its music to end;
+[below](#skipping-the-titles-key-and-the-replay)):
 
 | Screen             |  From |    To |
 | ------------------ | ----: | ----: |
@@ -183,6 +184,44 @@ then the title waits for a key):
 | The two men        |   204 | 211.5 |
 | Boarding panorama  | 213.5 | 222.5 |
 | Title              | 224.5 |     — |
+
+## Skipping, the title's key, and the replay
+
+The main routine (`0x7FC9`) clears a flag, `DS:0x049C` (`0x800F`), runs the
+KOEI screens (`0x8015`, the first entry of the scene table at `DS:0x0774`),
+then entries 1–11 in turn, stopping after the first that returns with the
+flag set (`0x8019–0x803E`), and then the title, entry 12 (`0x8040`).
+
+- **Skipping.** The scenes wait through two routines that read the keyboard
+  and the mouse on every pass: `0x4FC7`, which waits out the running timer,
+  and `0x4FEB`, which waits a number of units. Enter or Space, or a mouse
+  button, which the reader `0x4F5E` reports as Enter (`0x4F72–0x4F80`), sets
+  the flag (`0x4FC0`). Every scene tests it after its waits and returns, in
+  about eighty places (`0x5A61` in the sea panorama's pan loop, for one).
+  Other keys do nothing. The scenes left are passed over and the title is
+  next.
+- **The music always starts.** The loop calls entry 1, “Uncharted Waters”,
+  before it first tests the flag, so that scene is entered, and starts the
+  music, even when the KOEI screens were skipped.
+- **The title** (`0x7DEF`) fades whatever is on screen to black (`0x7E00`),
+  draws its pictures, and fades in to `0x368` (`0x7F0F`). It then waits up
+  to 120 units for any key or button (`0x7F1C–0x7F37`), draws “Hit Any
+  Button” (`0x7F39–0x7F58`), and, with no key yet, waits up to 120 more
+  (`0x7F61–0x7F7C`). After that it tells the sound driver not to repeat the
+  music (`0x7F7E–0x7F82`) and goes round a unit at a time until a key
+  comes or the music has ended (`0x7F8B–0x7FA8`, `0x4AF2`). It leaves the
+  flag saying whether a key came (`0x7FAA–0x7FB1`), fades the music and the
+  screen out, and clears the screen (`0x7FB4–0x7FC1`).
+- **The replay.** With no key the main routine starts over from the KOEI
+  screens (`0x8044–0x8049`). With one it waits 60 units and returns to the
+  loader, which runs `MAIN.EXE`
+  ([The title menu](title-menu.md)).
+
+[`scripts/intro/title-wait.py`](../scripts/intro/title-wait.py) runs the
+game's code past the title with no key: the music ends 65,992 of the sound
+driver's timer interrupts after it starts, 226.54 seconds. In the capture's
+timing that is about 14.6 seconds after the last tick of the record below,
+where the title has been up for its two waits of 120.
 
 ## Cutouts
 
@@ -211,7 +250,10 @@ A player in [`scripts/intro/player`](../scripts/intro/player) replays that
 record with TypeScript versions of the same routines (`routines.ts`), which
 do the same port writes and memory reads and writes in the same order.
 `pnpm build-intro` writes the player, the record, and the music into one
-page that opens straight from disk, `scripts/intro/output/intro.html`. The replay matches the emulator's
+page that opens straight from disk, `scripts/intro/output/intro.html`. It
+also writes the record and the pictures to [`opening/`](../opening), which
+is kept in the repository with the music (`render-music.sh`), for the
+remake to play. The replay matches the emulator's
 screen at every one of the 11,684 ticks, pixel for pixel. Its timing comes
 from the capture: the first capture frame showing each tick's screen gives
 1,065 tick-and-time pairs (`timing.json`). The ticks run at about 60.3 a

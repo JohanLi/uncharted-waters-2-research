@@ -83,8 +83,8 @@ No routine produces records **4, 5, 18, 19, or 21**.
 start-menu routine (`0x1C2FB`) and closed again at `0x1C316`. Its two records
 (the YES/NO box and the 640 × 400 character-selection screen) are drawn by the
 ordinary record-0 and record-1 calls while it is the open file, during the
-`Load Game / New Game / Quit Game / Save Game` menu (`MENU.DAT` 56, loaded at
-`0x1C181`).
+title menu (`MENU.DAT` 56, loaded at `0x1C181`;
+[The title menu](title-menu.md)).
 
 `ENDGRP.DAT` and `OPGRAPH.LZW` belong to `END.EXE` and `OPEN.EXE`; see
 [The opening and the endings](#the-opening-and-the-endings).

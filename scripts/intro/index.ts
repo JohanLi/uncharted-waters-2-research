@@ -5,8 +5,10 @@
 // sound.py and render-music.sh. Run those first (see their docstrings).
 // Writes output/intro.json and output/intro-pictures.bin, then
 // output/intro.html: player/page.html with the player's script and all of
-// that data in it, a single file that opens straight from disk.
-import { access, readFile, writeFile } from "node:fs/promises";
+// that data in it, a single file that opens straight from disk. The trace
+// and the pictures also go to ../../opening, which is kept in the
+// repository for the remake.
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 import { build } from "esbuild";
@@ -112,6 +114,19 @@ export async function run(): Promise<void> {
   );
   const picturesBin = Buffer.concat(pictures);
   await writeFile(join(output, "intro-pictures.bin"), picturesBin);
+
+  // The same two files for the remake (its asset build copies them), kept
+  // in the repository as ../../opening, like the endings' recordings.
+  const packed = join(repoRoot, "opening");
+  await mkdir(packed, { recursive: true });
+  await writeFile(
+    join(packed, "opening.json"),
+    JSON.stringify({ ticks, timing, musicStart, chapters, events }),
+  );
+  await writeFile(
+    join(packed, "opening-pictures.bin.gz"),
+    gzipSync(picturesBin, { level: 9 }),
+  );
 
   // The page: its script bundled, and the data in script elements it reads.
   const script = (

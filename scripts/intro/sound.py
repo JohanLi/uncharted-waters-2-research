@@ -20,10 +20,11 @@ import emulator as emu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(HERE, "output")
-# The music starts with the "Uncharted Waters" scene (0x5619, 0x49CE); the
-# player needs it until the title has shown for a few seconds, 212 seconds on.
+# The music starts with the "Uncharted Waters" scene (0x5619, 0x49CE). The
+# title stops it repeating (0x7F82) and, with no key, waits for it to end,
+# 226.5 seconds after it started (title-wait.py); a little more is kept.
 SCENE = 0x5619
-SECONDS_AFTER_START = 215
+SECONDS_AFTER_START = 228
 
 start = {}
 
