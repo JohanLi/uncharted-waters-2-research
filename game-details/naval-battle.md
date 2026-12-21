@@ -904,7 +904,10 @@ Message 1017 takes the month, day, and year, the protagonist's names, and
 “her” or “his” (`DS:0xA19F` / `0xA1A3`, by protagonist 1); defeat then sets
 end state `0x1A`. A victory plays track `0x15` once, not looping (driver
 function 4 with `al = 0`, `0x15B48`), then `0x11` once the message is
-acknowledged; defeat plays `0x14`. After defeat the screen fades to black
+acknowledged; defeat plays `0x14`. The victory's and the defeat's tracks are
+asked for before the picture is drawn (`0x15B4A`, `0x15D6E`), and each call
+holds the game until the track that was playing has faded out
+([Music](music.md#where-the-wait-falls)). After defeat the screen fades to black
 (`0x15DCB` → `0:0xBBEA`) and the return to sea is skipped (`0x16101`,
 `0x1646F`), so the epilogue follows on a black screen with `0x14` still
 playing. Otherwise the sea is restored (`0:0x8276`) after a fade to black,

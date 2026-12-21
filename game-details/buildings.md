@@ -2519,13 +2519,19 @@ the palette to black (`0xEEB1`, the near entry of `0:0x98B1`), draws the
 background (`0xE28F`) and the vendor picture at (104, 16) (`0:0xAEB7`,
 `GRAPH.DAT` record building + 6, 20 for a Mosque), and fades back in
 (`0xEEA7`). Entering a building calls it before the building's music and the
-story routes (`0x209F7`, `0x20A08`, `0x20A21`). It is called again on the way
+story routes (`0x209F7`, `0x20A08`, `0x20A21`). A Pub's or a Palace's track
+is asked for right after it (`0x20A0E`), and the game stays on the
+building's screen, with no window yet, until the port's track has faded out
+([Music](music.md#where-the-wait-falls)). It is called again on the way
 back from screens that replace the view: leaving Supply (`0x2DD55`) and Moor
 (`0x2E3AE`), a declined or failed departure (`0x2D814`), and naming a
 purchased ship (`0x31798`, `0x31A64`, after the naming screen `0x253B2`); and
 after a story script duel (`0x37ED2`). Leaving a building has no fade: the town is
 drawn again (`0x20418`) and the town loop's fade-in (`0x2049B`) goes to the
-palette already showing. Gambling fades out and in around its own picture
+palette already showing. The port's track is asked for before the town is
+drawn (`0x20B22`, `0x20B27`), so when another track is playing, the
+building's screen stays, with the pointer off, until that track has faded
+out. Gambling fades out and in around its own picture
 (`0x2D2BC`, `0x2D2CC`) and around the return to the Pub (`0x2D30F`–`0x2D327`).
 Story script opcodes do not fade: `C4` only closes the panels (`0x378AD`), and
 the interpreter's only palette call besides `E8`'s redraw is `F4`'s ending

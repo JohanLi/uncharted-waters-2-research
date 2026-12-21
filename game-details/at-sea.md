@@ -79,7 +79,9 @@ panel redraw follow.
 The at-sea setup (`0xD876`, reached from Harbor Sail at `0x2D7E1`, a game
 loaded at sea at `0x1C32C`, a battle's end at `0x16480` and Fleet Info at
 `0x263E4`) fades to black once its data is loaded (`0xD959`), starts the
-protagonist's theme, draws the screen and fades in (`0xD9D4`). With an end
+protagonist's theme, draws the screen and fades in (`0xD9D4`). The theme's
+call (`0xD963`) holds the game on the black screen until a track that was
+playing has faded out ([Music](music.md#playing-a-track)). With an end
 state set it only fades out (`0xD887`).
 
 ## Leaving port and Port Call

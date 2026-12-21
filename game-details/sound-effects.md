@@ -28,7 +28,8 @@ the Options screen (`0x26B59`) toggles only bits `0x01` and `0x04`
 The handler at `0x161` takes the function in `AH` (0–9 from the table at
 `0x245`, `0x80`–`0x83` from `0x259`). Functions 5–7 work on the two effect
 channels, driver channels 4 and 5 (`AL` 0 or 1, `0x317`); the music uses
-channels 0–3 and the rhythm section.
+channels 0–3 and the rhythm section, through functions 1–4
+([Music](music.md)).
 
 - **Function 5** (`0x398`) takes the voice at the caller's `DS:DX`. A null
   pointer resets the channel and sets both operators' total level to `0x3F`.

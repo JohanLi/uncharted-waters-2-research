@@ -743,7 +743,10 @@ wait per step) before the street is shown. The gradual fade used at sea
 town.
 
 Entering a town (`0xE101`) fades the palette to black first (`0xE112`, the
-near entry of `0:0x98B1`), loads and draws the town, and fades in (`0xE232`).
+near entry of `0:0x98B1`), loads and draws the town, asks for the port's
+track (`0xE226`), and fades in (`0xE232`). The game stays on the black screen
+until a track that was playing has faded out
+([Music](music.md#playing-a-track)).
 The character selection (`0x1B6AE`) fades to black, draws its picture and
 sets its palette at once (`0:0x988D`); when it is left with Esc the screen
 fades to black, is cleared (`0:0x7F7`) and the palette fades back on the
@@ -785,8 +788,12 @@ ship and fleet cards (`0x2295C`, `0x229FC`). The town loop sets its own palette 
 `0x20631–0x2065E`, indexed by the port's Market ID (metadata `+0x21`,
 `0x2066B–0x20672`): track = table entry + 0x0A. Ports 100 and up get 0x0F
 (`0x20661`, `0x20680`). It runs on entering a town (`0xE226`) and after every
-building visit (`0x20B22`), so the port track always returns after a Pub, a
-Palace or a story script `CA`.
+building visit that ends in port (`0x20B1A–0x20B22`), so the port track
+always returns after a Pub, a Palace or a story script `CA`. When it is
+already playing the call changes nothing. Otherwise the track that is playing
+is faded out first and the game waits for that, 1.37 seconds: on the black
+screen when entering a town, and in the building, before the town is drawn
+again, after a visit ([Music](music.md#where-the-wait-falls)).
 
 | Track  | Market IDs    | Markets                                                        |
 | ------ | ------------- | -------------------------------------------------------------- |

@@ -426,7 +426,7 @@ The following operations matter when describing what the player experiences:
 | Form                          | Status        | Effect                                                                 |
 | ----------------------------- | ------------- | ---------------------------------------------------------------------- |
 | `C4`                          | **Confirmed** | Clear both story script dialogue panels with a horizontal closing wipe |
-| `CA <track>`                  | **Confirmed** | Select background-music track                                          |
+| `CA <track>`                  | **Confirmed** | Select background-music track; waits while the playing one fades out   |
 | `CB <x:u16> <y:u16> <index>`  | **Decoded**   | Draw a zero-based record from the protagonist's `EVENTn.DAT` file      |
 | `E8 <sailor ID>`              | **Decoded**   | Start a duel against the specified sailor                              |
 | `E9 <flag>`                   | **Confirmed** | Present a YES/NO choice; Yes sets the flag, No clears flags (above)    |
@@ -485,6 +485,14 @@ revealing the ordinary Pub vendor presentation underneath. Lucia's subsequent
 “I'm back.” line then constructs a new upper story script panel. Thus `C4` clears
 both story-script-panel states; it does not merely insert a timing pause or clear
 the text in the currently active panel.
+
+`CA` does nothing but call the game's play routine (`0x38D25` → `0x37980` →
+`0:0x952E`). When another track is playing, that routine fades it out and
+loops until the driver reports it stopped (`0xEB5E–0xEB6A`), about 1.37
+seconds, before it starts the new one, so the script stands still with its
+panels and their text as the opcodes before `CA` left them, and the next
+opcode runs only afterwards. See
+[Music](../game-details/music.md#where-the-wait-falls).
 
 Ordinary music outside story script bytecode is selected by the executable: port
 entry chooses a regional track, while building entry overrides it only for a
