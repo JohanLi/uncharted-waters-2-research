@@ -81,9 +81,14 @@ Which byte is read depends only on `n`. Save-slot offsets are `DS − 0xE28`.
 |  49–80 | Ship-instance records 0–39 at `DS:0x5624` (save `0x47FC`, 24 bytes each) | `49 + 4k`: name byte 8 of instance `5k`; `50 + 4k`: name byte 14 of `5k + 1`; `51 + 4k`: crew-bunk low byte `+0x14` of `5k + 2`; `52 + 4k`: name byte 2 of `5k + 4`; `k` = 0–7 |
 | 81–100 | Model templates, instances 40–64                                         | Fixed, below                                                                                                                                                                   |
 
-An empty reserve slot reads 0 in the new-game data. A ship-instance name is
-zero-padded, so a name shorter than the byte read gives 0; an unused instance
-is named with its number in the new-game data and has crew bunks 30.
+An empty reserve slot reads 0 in the new-game data. There an unused instance is
+named with its number, zero-padded, and has crew bunks 30; freeing an instance
+sets its crew bunks to 0 (`0xB180`) and leaves its name. Creating a ship does
+not write the name either, and naming one copies the text only up to its
+terminator (`0:0x4AF0` from the name entry at `0x3650D`; `0x38211–0x38228` for
+a script's), so the end of a longer earlier name stays in the record and can be
+the byte read. A typed name has at most 8 characters, so it never puts
+one in bytes 8 or 14; a script's name can, as “Hermes II” does in byte 8.
 
 So for `n` from 40 to 50, with empty reserve slots and short ship names,
 `combat % = 100 − n`: the lookout crew fights. From 10 to 39 it is usually
