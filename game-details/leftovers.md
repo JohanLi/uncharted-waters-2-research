@@ -2,27 +2,38 @@
 
 Features, art, text, and data that are in the game's files but that the
 game never uses or that cannot be reached: cut or scrapped content, unused
-duplicates, and placeholders. Every entry is settled from the executable,
+duplicates, placeholders, and text that may have been written for another
+version. Every entry is settled from the executable,
 the data files, or the story script bytecode; entries marked "already
 documented" link to the page that covers them in full.
 
 ## At a glance
 
-| What                                                                                      | Where                                                 | Status                                                               |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| Three vendor-sized pictures: a woman in a pink gown, a craftsman, a nobleman before armor | `GRAPH.DAT` records 18, 19, 21                        | No code can draw them                                                |
-| Japanese at-sea and in-port screen frames                                                 | `GRAPH.DAT` records 4, 5                              | Only the English records 2 and 3 are drawn                           |
-| **Duel** in the Pub and Lodge sailor menus                                                | `MENU.DAT` entries 12, 3                              | Cut off by the menus' item counts; no handler                        |
-| **Secret Call** in the Palace menu                                                        | `MENU.DAT` entry 16                                   | Cut off; the Duke ending runs another way                            |
-| Nine menus, including two settings screens and older Guild menus                          | `MENU.DAT` entries 18, 19, 21, 30, 37, 38, 49, 59, 60 | Never loaded                                                         |
-| Placeholder lines "this is number N (line N+1)"                                           | `MESSAGE2.DAT` 22, 33, 46, 66                         | No code refers to them                                               |
-| An empty Item Shop line, and an older two-line version of the Transfer Cargo warning      | `MESSAGE.DAT` 241; `MESSAGE2.DAT` 28–29               | No code shows them                                                   |
-| Three hair tonics for Count Morie                                                         | Items 70–72                                           | No source gives them; likely a cut collector errand                  |
-| Expiation, Pardon, a second Balm, and `null`/`Reserve` records                            | Items 28, 45–49, 79                                   | Never obtainable; no handler                                         |
-| Shield and Protector item types                                                           | Item types 4, 5                                       | Equipment and shops handle them; duels ignore them; no item has them |
-| Second Telescope, Old Map, Treasure Chest                                                 | Items 27, 89, 99                                      | No effect or no source (already documented)                          |
-| Two alternate frames of opening scenes, a twinkling star, and a spare © line              | `OPGRAPH.LZW` parts 0, 1, 3, 13                       | The opening never draws them                                         |
-| Unreachable greeting and story lines, unused routines and data                            | Various                                               | Already documented                                                   |
+| What                                                                                      | Where                                                 | Status                                                                  |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Three vendor-sized pictures: a woman in a pink gown, a craftsman, a nobleman before armor | `GRAPH.DAT` records 18, 19, 21                        | No code can draw them                                                   |
+| Japanese at-sea and in-port screen frames                                                 | `GRAPH.DAT` records 4, 5                              | Only the English records 2 and 3 are drawn                              |
+| Nine pictures of peoples and a plant                                                      | `KAO.LZW` records 140–144, 186, 204, 205, 207         | No discovery uses them; most belonged to discoveries that were replaced |
+| **Duel** in the Pub and Lodge sailor menus                                                | `MENU.DAT` entries 12, 3                              | Cut off by the menus' item counts; no handler                           |
+| **Secret Call** in the Palace menu                                                        | `MENU.DAT` entry 16                                   | Cut off; the Duke ending runs another way                               |
+| Nine menus, including two settings screens and older Guild menus                          | `MENU.DAT` entries 18, 19, 21, 30, 37, 38, 49, 59, 60 | Never loaded                                                            |
+| Placeholder lines "this is number N (line N+1)"                                           | `MESSAGE2.DAT` 22, 33, 46, 66                         | No code refers to them                                                  |
+| An empty Item Shop line, and an older two-line version of the Transfer Cargo warning      | `MESSAGE.DAT` 241; `MESSAGE2.DAT` 28–29               | No code shows them                                                      |
+| Advice to recover your nationality and raise one kind of Fame                             | `MESSAGE2.DAT` 133–135                                | No code shows it                                                        |
+| A warning that defecting may put the protagonist's goal out of reach                      | `MESSAGE2.DAT` 332–333                                | No code shows it                                                        |
+| Comments on the seven gun types                                                           | `MESSAGE2.DAT` 126–132                                | No code shows them                                                      |
+| A choice of check-out time                                                                | `MESSAGE2.DAT` 137–140                                | No code shows it; Check In has no prompt                                |
+| An offer to sell a port's location                                                        | `MESSAGE2.DAT` 141–145                                | No code shows it                                                        |
+| Journal entries for Guild jobs and royal missions                                         | `MESSAGE2.DAT` 106–125                                | The journal can print them, but nothing adds such an entry              |
+| 325 unused general messages in all, including a tutorial and a hosted title screen        | `MESSAGE.DAT`, `MESSAGE2.DAT`                         | No code shows them; each is listed with its probable place              |
+| Fragments, greetings, and tips that the Chinese version still shows                       | `MESSAGE.DAT`, 39 lines                               | No code shows them in English                                           |
+| Three hair tonics for Count Morie                                                         | Items 70–72                                           | No source gives them; likely a cut collector errand                     |
+| Expiation, Pardon, a second Balm, and `null`/`Reserve` records                            | Items 28, 45–49, 79                                   | Never obtainable; no handler                                            |
+| Shield and Protector item types                                                           | Item types 4, 5                                       | Equipment and shops handle them; duels ignore them; no item has them    |
+| Second Telescope, Old Map, Treasure Chest                                                 | Items 27, 89, 99                                      | No effect or no source (already documented)                             |
+| A second title table, a discovery type, two blank discoveries, and the waitresses' ages   | `DATA1.LZW` parts 15 and 17                           | Traces of content the English version replaced                          |
+| Two alternate frames of opening scenes, a twinkling star, and a spare © line              | `OPGRAPH.LZW` parts 0, 1, 3, 13                       | The opening never draws them                                            |
+| Unreachable greeting and story lines, unused routines and data                            | Various                                               | Already documented                                                      |
 
 ## Graphics and menus nothing uses
 
@@ -36,6 +47,9 @@ documented" link to the page that covers them in full.
   records 4 and 5 are the 640 × 400 at-sea and in-port frames with Japanese
   labels (旋回力, 推進力, 商業価値, 名声, 所持金 …). The game draws only
   records 2 and 3, the English versions of the same frames.
+- **Nine pictures of peoples and a plant are never shown**: `KAO.LZW` records
+  140–144, 186, 204, 205, and 207
+  ([below](#nine-pictures-in-kaolzw)).
 - **Menu items that are cut off**: the Pub patron menu's **Duel**, the Lodge
   sailor menu's **Duel**, and the Palace's **Secret Call** are stored in
   `MENU.DAT` but the menus are shown with one item fewer, so they never
@@ -88,6 +102,39 @@ title menu (`MENU.DAT` 56, loaded at `0x1C181`;
 
 `ENDGRP.DAT` and `OPGRAPH.LZW` belong to `END.EXE` and `OPEN.EXE`; see
 [The opening and the endings](#the-opening-and-the-endings).
+
+### Nine pictures in `KAO.LZW`
+
+`KAO.LZW` records 128–226 are the 48 × 48 discovery pictures. Nine of them are
+never shown. All but record 140 belonged to discoveries that the
+[Chinese version](#lines-the-chinese-version-still-shows) still has and the
+English version replaced:
+
+| Record | Picture                     | Discovery in the Chinese version                                                                                               | English discovery in its place                                         |
+| -----: | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+|    140 | A small person in a forest  | None                                                                                                                           | —                                                                      |
+|    141 | A woman with a spear        | 17, Hottentots                                                                                                                 | Big Zimbabwe                                                           |
+|    142 | A seated man with feathers  | 38, North American Indians                                                                                                     | Totem Pole                                                             |
+|    143 | A man with a spear          | 6, Nuer; 10, Dogon; 11, Maasai; 14, Pygmies; 25, a people of Southeast Asia; 75, Aborigines; 93, the islanders of the Ladrones | Baobab; Ant Hill; Clay Mosque; Moonbow; Inle Lake; Kangaroo; Fruit Bat |
+|    144 | A woman with a bow          | 52, Amazons                                                                                                                    | Archaeopteryx                                                          |
+|    186 | A man in a jungle           | 85, Igorot                                                                                                                     | Durian                                                                 |
+|    204 | A person in furs on the ice | 90, Inuit                                                                                                                      | Blue Whale                                                             |
+|    205 | A tall man with a staff     | 15, Bushmen                                                                                                                    | Quagga                                                                 |
+|    207 | A round, fleshy plant       | 50, belladonna                                                                                                                 | Piranha                                                                |
+
+The fourteen replacements have their own pictures, records 213–226. The Chinese
+`KAO.LZW` doesn't have those: it holds 256 records instead of 270, and its
+remaining records are the same.
+
+**Why nothing draws them.** The routine that draws a 48 × 48 picture, `0xD06D`
+(`0000:7A6D`), adds `0x80` to its argument to get the record, and it has two
+callers:
+
+- The discovery card (`0x3A3D4`) passes byte `+0x19` of the discovery's
+  `COLONY.DAT` record. None of the 100 records holds 12–16, 58, 76, 77, or 79.
+- The item card (`0x2F272`) passes the item's picture slice plus `0x63`
+  (`0x2F264–0x2F269`). The slices run from 0 to 42, so it reaches only records
+  227–269.
 
 ### Evidence: `MENU.DAT`
 
@@ -190,6 +237,29 @@ In short:
 
 - **Four placeholder lines** in `MESSAGE2.DAT` read "this is number N (line
   N+1)." They sit between tables of real lines, and no code refers to them.
+- **Three lines of advice** in `MESSAGE2.DAT` tell the player to recover their
+  original nationality and to increase their fame of a named kind. No code
+  shows them.
+- **A warning about defecting**, that the protagonist may not be able to
+  achieve their goal, is in `MESSAGE2.DAT` but never shown. The Palace's
+  **Defect** command asks only for a pledge of loyalty.
+- **Three smaller sets of lines** in `MESSAGE2.DAT` are never shown: comments on
+  the seven gun types, a choice of check-out time, and an offer to sell a
+  port's location.
+- **The journal's mission entries** can't appear. It has the text and the code
+  to record Guild jobs and royal missions, but nothing ever adds one.
+- **325 of the 1,423 general messages** are never shown, the sets above
+  included. The rest contain a tutorial spoken by vendors, a title screen on
+  which the chosen protagonist speaks, a night visit to a waitress, and a
+  debtor who is caught
+  ([Every unused general message](#every-unused-general-message)).
+- **Many of the unused general messages are older lines** that the Chinese
+  version still shows: halves of split sentences, and the townspeople's
+  greetings and tips
+  ([Lines the Chinese version still shows](#lines-the-chinese-version-still-shows)).
+- **Traces of replaced content** remain in the data: a second title table, a
+  discovery type with one discovery left, two blank discoveries, and the
+  waitresses' ages ([Data behind replaced content](#data-behind-replaced-content)).
 - **Three hair tonics** for Count Morie, the Copenhagen collector, are item
   records 70–72 with descriptions but no shop, reward, story, or code that
   ever hands them out or tests them: a cut collector errand.
@@ -279,7 +349,10 @@ The Buy command (`0x2F9CC`) shows `238 + 4 × (not the first selection)`
 (`0x2F9E3–0x2F9EC`), 332 for a duplicate weapon or armor (`0x2FA54`), 240
 for the price (`0x2FA83`), and 239 for too little gold (`0x2FAAC`). A
 completed purchase shows no message: it stores the item and refreshes the
-screen (`0x2FAB1–0x2FAE8`). Entry 241 is an empty string.
+screen (`0x2FAB1–0x2FAE8`). Entry 241 is an empty string. In the Chinese
+version it is the end of the price, “枚金幣．” (“gold pieces.”), printed after
+the amount
+([below](#lines-the-chinese-version-still-shows)).
 
 #### Messages 1,028 and 1,029
 
@@ -292,6 +365,468 @@ the nine slots of the transfer screen's holding area (`0x2532F–0x25342`,
 one question. `MENU.DAT` entry 37, `Transfer Goods / Buy Goods`, which is
 never loaded ([Graphics and menus nothing uses](#evidence-menudat)), may
 belong to the same earlier design.
+
+### Messages 1,133–1,135
+
+| Combined index | Bank and raw index | Text                                                                                      |
+| -------------: | ------------------ | ----------------------------------------------------------------------------------------- |
+|          1,133 | `MESSAGE2.DAT` 133 | “Hmmmm, I think that you should recover your original nationality.”                       |
+|          1,134 | `MESSAGE2.DAT` 134 | “With your current nationality, you won't have good prospects for the future.”            |
+|          1,135 | `MESSAGE2.DAT` 135 | “Furthermore, a whole new horizon will be opened to you if you increase your fame of %s.” |
+
+No code shows these lines:
+
+- **No constant.** The 16-bit values 1,133 and 1,134 occur nowhere in
+  `MAIN.EXE`. The only 1,135 is at `0x486A`, inside the `0x5600`-byte EXE
+  header, so it is not code or data.
+- **No computed message.** None of the ranges under
+  [Every message call site](#every-message-call-site) includes them.
+- **Not the journal.** The journal display computes two more messages, which
+  that table leaves out, but neither call runs
+  ([Journal entries for missions](#messages-11061125-journal-entries-for-missions)).
+- **Not the story scripts.** Their `D9` lines use only 941–957.
+
+**Where they belonged is unknown.** The lines suit a protagonist whose story has
+stalled: João's Fame gates, for one, also require that he still belongs to
+Portugal ([João](storylines/joao-franco.md)). The `%s` was presumably Trade,
+Piracy, or Adventure. They may be the counterpart of the unused [warning about
+defecting](#messages-1332-and-1333-a-warning-about-defecting), which covers the
+same subject before the fact, but nothing in the files ties the two together.
+The surrounding lines come from several different places, so they don't show who
+would have spoken these. The House of Fortune is a plausible speaker. Its
+**Career** reading already covers Fame and the next title, and the Super
+Nintendo manual says of **Life**, “Find out what to pursue in your life” (p.
+46), which fits these lines better than the DOS version's reading of Luck.
+
+A tip the DOS game does show points the same way. The waving man beside the
+Market says (message 1316), “If you don't know what to do next, visit a fortune
+teller and ask her about your life.” In DOS, **Life** (`0x33354`) reads only the
+protagonist's Luck
+([House of Fortune](buildings.md#house-of-fortune-command-dialogue)), so it
+never answers that question, while these lines would. This is the strongest
+evidence for the House of Fortune, but it is still a guess: neither **Life** nor
+**Career** (`0x33373`) shows them. The tip belongs to the second set, shown in
+ports with ID below 42 from 1523 on
+([Talking to townspeople](townspeople.md#talking-to-townspeople)).
+
+### Messages 1,332 and 1,333: a warning about defecting
+
+| Combined index | Text                                                                            |
+| -------------: | ------------------------------------------------------------------------------- |
+|          1,332 | “If you defect to serve our country, you may not be able to achieve your goal.” |
+|          1,333 | “Would that be OK?”                                                             |
+
+No instruction in `MAIN.EXE` uses either value as a constant, and no computed
+message reaches them. The words fit only a ruler answering **Defect**. That
+command (`0x3051D`) shows raw 458, “Is it really true that you would like to
+pledge loyalty to our country?”, then 459 or 460, and never mentions the
+protagonist's story ([Palace](buildings.md#palace-command-dialogue)).
+
+The warning is accurate for João, whose story stops while he belongs to a nation
+other than Portugal. The Super Nintendo manual gives the same one under
+**Defect**, “This may prevent you from achieving your goal” (p. 47), without
+saying whether the game shows it.
+
+### Messages 1,126–1,132: comments on guns
+
+| Combined index | Text                                                                                                       |
+| -------------: | ---------------------------------------------------------------------------------------------------------- |
+|          1,126 | “With the power of the Cannon, you'll be invincible in battles.”                                           |
+|          1,127 | “The Demicannon is a powerful short-ranged gun effective in close battles.”                                |
+|          1,128 | “For the price, The Canon Pedrero has decent power; however, its range is rather limited.”                 |
+|          1,129 | “You can count on the Culverin for long-distance attacks.”                                                 |
+|          1,130 | “The Demiculverin isn't very powerful, but it's useful for defense with its long range.”                   |
+|          1,131 | “The best thing about the Saker is its price.”                                                             |
+|          1,132 | “You won't find another gun like the Carronade, It has the power of a Cannon and the range of a Culverin.” |
+
+No code passes any of these numbers as a message. The one matching constant,
+1,128 at `0xCF05`, is an argument to the graphics routine at `0xCE9A`.
+
+The seven lines follow the order of the Shipyard's **Guns** menu, Cannon to
+Carronade ([Ships](ships.md)), so they were probably the shipwright's comments
+on the chosen type.
+
+### Messages 1,137–1,140: a check-out time
+
+| Combined index | Text                                                                       |
+| -------------: | -------------------------------------------------------------------------- |
+|          1,137 | “Is 8:00 AM a good time for you to check out?”                             |
+|          1,138 | “It's all set then. Good night, sleep tight, don't let the bed bugs bite!” |
+|          1,139 | “Then what time would you like to check out?”                              |
+|          1,140 | “OK, I'll arrange your check out at %ld:00 %s. Sweet dreams!”              |
+
+No code shows them. The Lodge's **Check In** (`0x2EA8B`) has no prompt and
+always wakes the player at 8:00 AM
+([Lodge](buildings.md#lodge-command-dialogue)), so the player can't choose the
+hour.
+
+The Super Nintendo manual describes exactly this exchange: “You may specify the
+check out time by selecting NO to the standard check out time of 8:00am the next
+morning” (p. 43, and p. 12).
+
+### Messages 1,141–1,145: a port's location for sale
+
+| Combined index | Text                                                          |
+| -------------: | ------------------------------------------------------------- |
+|          1,141 | “Which port are you interested in?”                           |
+|          1,142 | “%s is around %d%s, %d%s.”                                    |
+|          1,143 | “It's around here on this map.”                               |
+|          1,144 | “Are you willing to pay %d gold pieces for this information?” |
+|          1,145 | “If you don't want to know, it's no skin off my back.”        |
+
+No code shows them. They describe a complete exchange: choose a port, pay, and
+be told its coordinates or shown it on a map.
+
+The Super Nintendo manual points to the Guild. It lists a third Guild command
+there, **Port Location**: “Pay gold and learn the longitude and latitude of a
+specific port as well as its approximate location on your chart” (p. 39). It
+adds that **Auto Sail** can then reach the port (p. 51). The DOS Guild has only
+**Job Assignment** and **Country Info**.
+
+### Messages 1,106–1,125: journal entries for missions
+
+| Combined index | Text                                                        |
+| -------------: | ----------------------------------------------------------- |
+|          1,106 | “Agreed to transport %d %s to %s within %d %s.”             |
+|          1,107 | “Agreed to bring %d %s within %d %s.”                       |
+|          1,108 | “Agreed to take a letter to the guild in %s within %d %s.”  |
+|          1,109 | “Agreed to defeat %d %s within %d %s.”                      |
+|          1,110 | “Agreed to collect a debt from %s %s within %d %s.”         |
+|          1,111 | “Turned down a mission to %s.”                              |
+|          1,112 | “Completed a mission to %s.”                                |
+|          1,113 | “Completed a mission to %s, though it was late.”            |
+|          1,114 | “Couldn't complete the mission to %s in time.”              |
+|          1,115 | “Did %s, but spent the money collected.”                    |
+|          1,116 | “Ordered to purchase %d %s.”                                |
+|          1,117 | “Ordered to deliver a letter to”                            |
+|          1,118 | “Ordered to act as an envoy and conclude a treaty with %s.” |
+|          1,119 | “Ordered to acquire %d allied ports.”                       |
+|          1,120 | “Ordered to discover novel things.”                         |
+|          1,121 | “Ordered to find %s.”                                       |
+|          1,122 | “Ordered to subdue %s.”                                     |
+|          1,123 | “Ordered to vanquish %s's fleet.”                           |
+|          1,124 | “Declined an imperial order.”                               |
+|          1,125 | “Carried out an imperial order.”                            |
+
+The journal's display routine can print all of these, from entry types 13–18:
+
+| Entry type | Messages                                                          | Code      |
+| ---------: | ----------------------------------------------------------------- | --------- |
+|         13 | 1,108                                                             | `0x238FA` |
+|         14 | 1,109                                                             | `0x2392B` |
+|         15 | 1,110                                                             | `0x2396B` |
+|         16 | 1,106 or 1,107                                                    | `0x239A8` |
+|         17 | 1,092 plus a parameter, for 1,111–1,115                           | `0x23A21` |
+|         18 | 1,105 plus a parameter for 1,124 and 1,125; otherwise 1,116–1,123 | `0x23A37` |
+
+No entry of these types is ever added. The routine that adds one (`0x235E1`) has
+seven callers, and they pass only types 0, 1, 2, 9, and 12: arrivals,
+restocking, battles, port sightings, and Market purchases ([Journal
+entry](naval-battle.md#journal-entry)). The journal therefore never says that a
+Guild job or royal mission was taken, finished, or failed.
+
+### Every unused general message
+
+`MESSAGE.DAT` and `MESSAGE2.DAT` hold 1,423 messages. 325 of them can't be shown
+by any code, and another 13 are printed only by journal code that never runs
+([above](#messages-11061125-journal-entries-for-missions)). The sets with their
+own sections above are included in the count.
+
+**How the sweep was done.** All 729 calls listed under [Every message call
+site](#every-message-call-site) were traced backwards to every value that can
+reach the message argument. Where the value is computed, the ranges there were
+used, narrowed to what the callers pass. A message counts as unused when no call
+can receive its number. The seven `SNR*.MES` files were checked too: a script
+instruction selects every one of their messages, although a few of those routes
+can't be reached ([below](#unreachable-message-branches-already-documented)).
+
+**The places are inferred.** No code says where an unused line belonged. The
+suggestions below rest on what the line says, how its speaker talks, which lines
+surround it, and which working line resembles it.
+
+**Some may belong to a console version.** The instruction booklet of the US
+Super Nintendo version describes features that match unused DOS lines. All page
+numbers are the printed ones:
+
+| Messages                                                         | What the booklet describes                             | Page |
+| ---------------------------------------------------------------- | ------------------------------------------------------ | ---: |
+| [1,137–1,140](#messages-11371140-a-check-out-time), 1,365        | Choosing a check-out time at the Lodge                 |   43 |
+| [1,141–1,145](#messages-11411145-a-ports-location-for-sale)      | Buying a port's location at the Guild                  |   39 |
+| [1,332–1,333](#messages-1332-and-1333-a-warning-about-defecting) | That defecting may keep you from your goal             |   47 |
+| [1,133–1,135](#messages-11331135)                                | A fortune about what to pursue in life; a weaker match |   46 |
+
+These lines may therefore have been written for a console version, or shared
+with it, and not cut from the DOS one. That is an inference: the console game's
+own code and text have not been checked. The wording is not simply the
+console's, since the unused lines say “pub” where the booklet says “cafe”.
+
+The booklet doesn't mention the vendors' lessons, a protagonist speaking on the
+title screen, a night visit, or a debtor who is caught. It covers the lessons'
+subjects itself, as printed tips (pp. 40, 52, 62–66).
+
+#### Lines the Chinese version still shows
+
+The Traditional Chinese DOS version has one message file, whose 1,022 messages
+carry the same numbers as English messages 0–1,021. Its `MAIN.EXE` shows many of
+the lines that the English one never does. All addresses in this section are file
+offsets in the Chinese `MAIN.EXE`, SHA-256
+`5854c3fc79c53e7cdb7c6ed70ed5eb01d251786a886060c6846d468453a499bc`.
+
+**The townspeople's lines.** The routine at `0xB6C6` picks what a townsperson
+says. Three sets have no use in English:
+
+| Messages | Shown as                                                                                                  | Code            |
+| -------- | --------------------------------------------------------------------------------------------------------- | --------------- |
+| 623–629  | A greeting: 623 + the port's nation, 0–5 in the order of nations, and 6 for a port without one            | `0xB7B5–0xB7BE` |
+| 630–639  | A tip: 630 + the last digit of the year byte (the year − 1,501), so it changes once a year                | `0xB753–0xB763` |
+| 579–581  | The name of the port: 579 in a capital, 580 in a colony or an allied port, 581 in a port without a nation | `0xB7D2–0xB83D` |
+
+The English townspeople use 1,264–1,323 instead
+([Townspeople](townspeople.md#talking-to-townspeople)).
+
+**Pieces of sentences.** The Chinese version often builds one sentence from two
+or three messages, with a name or number printed between them. The English
+version puts the whole sentence in one message and leaves the other pieces
+unused:
+
+|  Message | Chinese text                                                      | Place                                                                            | Shown at                                   |
+| -------: | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------ |
+|       34 | “每個水手” (each sailor)                                          | Pub, Recruit Crew: the price                                                     | `0x2A88E`                                  |
+| 124, 125 | “需要%d枚金幣．” “要帶幾個人去（0-%d）？”                         | Pub, Recruit Crew: the price and the number of men                               | `0x2A89B`, `0x2A8A7`                       |
+|      241 | “枚金幣．” (gold pieces)                                          | Item Shop, Buy: after the price                                                  | `0x2EDCB`                                  |
+|      247 | “枚吧．” (pieces, then)                                           | Item Shop, Sell: after the offer                                                 | `0x2EEF7`, `0x2EF65`                       |
+|      278 | “總共可以保管%d條船．” (We can keep %d ships in all)              | Harbor, Moor: after 276 or 277                                                   | `0x2D71A`                                  |
+| 409, 416 | “聽說……” (I hear…) “好像正在找你．” (seems to be looking for you) | News that a ruler is looking for the player: before and after his name (410–415) | `0x2AF71`, `0x2AF8A`; `0x2DB64`, `0x2DB82` |
+|      554 | “的附近．” (near)                                                 | A waitress's report: after the fleet's position                                  | `0x2C092`                                  |
+|      601 | “的附近．” (near)                                                 | Guild, clue in a royal mission: after a port's position                          | `0x31FE8`                                  |
+|      784 | “附近．” (near)                                                   | Cartographer, Locate: after the position                                         | `0x32E9D`                                  |
+|      847 | “到別的地方去會賣不好嗎？” (Wouldn't it sell well elsewhere?)     | After 846                                                                        | `0x2AD93`                                  |
+
+**Other lines.** 35 (`0x2AA1A`) and 480 (`0x326CA`) are whole messages that the
+Chinese version shows and the English one doesn't. 889, 890, and 939 are labels
+on its ship and character cards (`0x216D0`, `0x2171D`, `0x1B62D`). 404 and 405,
+which are unused labels in English, are answers from a waitress there
+([The waitresses' ages](#data-behind-replaced-content)).
+
+The [night visit](#a-night-visit-to-a-waitress) and the
+[caught debtor](#a-debtor-who-doesnt-get-away) are in the Chinese file too, and
+no code shows them there either.
+
+#### Lessons for beginners
+
+The largest set, 80 messages, is a tutorial. Five vendors each offer a lesson,
+give it, or react to being turned down, and collectors explain how to search a
+village:
+
+| Probable speaker | Offer                    | Lesson                   | Refused | Subject                                                |
+| ---------------- | ------------------------ | ------------------------ | ------- | ------------------------------------------------------ |
+| Market trader    | 1,201–1,202, 1,324–1,325 | 1,203–1,213              | 1,214   | Specialties, haggling, leaving room for food and water |
+| Harbor master    | 1,215–1,216, 1,326       | 1,217–1,226              | 1,227   | Crew, supplies, and a captain for each ship            |
+| Shipwright       | 1,228–1,229, 1,327–1,328 | 1,230–1,238              | 1,239   | New or used ships, cargo space against crew and guns   |
+| Guild master     | 1,240–1,241              | 1,242–1,246              | 1,247   | Missions, their Fame, and the cost of failing          |
+| Pub owner        | 1,248–1,249, 1,329–1,331 | 1,250–1,254              | 1,255   | The **Assign Crew** command                            |
+| Collector        | 1,256, 1,338–1,339       | 1,257–1,263, 1,340–1,346 | —       | **Search** and **Entertain** in villages               |
+
+The opening lines show the pattern:
+
+| Message | Text                                                                                                                 |
+| ------: | -------------------------------------------------------------------------------------------------------------------- |
+|   1,201 | “I get the feeling that you're a newcomer to the trade business.”                                                    |
+|   1,215 | “Ahoy there, swabbie! Maybe I'm wrong, but ye has the look of an unseasoned sailor.”                                 |
+|   1,228 | “Ye don't know much about ships, eh?”                                                                                |
+|   1,240 | “Are you the new kid in town? I've been wanting to meet you! Ahh, I remember when I was your age.”                   |
+|   1,248 | “Well, you must be new here. It's a pleasure to make your acquaintance.”                                             |
+|   1,256 | “Before we talk about a contract, let me make sure you understand all there is to know about searching for an item.” |
+
+The trader (“us merchants”, 1,207), the shipwright, the Guild master, and the
+collector are clear from their words. The other two are guesses: 1,215–1,227 are
+spoken by an old sailor, and 1,331 thanks the player “for your patronage”. The
+second openings, 1,324–1,331, greet the player before making the same offer, and
+the collector's 1,338–1,346 are a second version of 1,256–1,263.
+
+Lines such as “Come to think of it, you're still kind of a beginner in trade.”
+(1,325) suggest that the offer depended on the protagonist's experience. In the
+DOS game this advice appears only in part, as one-line tips from townspeople
+([Townspeople](townspeople.md#talking-to-townspeople)) and in the openings of
+the stories.
+
+#### A title screen hosted by the protagonist
+
+Five sets of six lines run in protagonist order (João, Catalina, Otto, Ernst,
+Pietro, Ali). Together they describe a start screen on which the chosen
+protagonist speaks:
+
+| Purpose              | Messages    | Example                                                                                                                                              |
+| -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Motto                | 1,034–1,039 | Ali: “Sapha... my only sister. Where are you?”                                                                                                       |
+| Asking for a name    | 1,040–1,045 | Otto: “Be a kind old chap, and give me a good name.”                                                                                                 |
+| Reacting to the name | 1,049–1,054 | Ali: “From now on, I shall be known as %s %s.”                                                                                                       |
+| No saved game        | 1,055–1,060 | Pietro: “There is no saved game. All there is is my debt...”                                                                                         |
+| Description          | 1,359–1,364 | Catalina: “This red-haired pirate hails from Spain. She seeks revenge on Portugal for the mysterious loss of two men - her brother and her beloved.” |
+
+Around them are “It seems a data error has occurred. I'm sorry, but you must
+restart the game.” (1,061), “But next time, I'll entertain you more!” (1,062),
+two lines naming the date and place where the game will resume (1,063–1,064),
+and “Bon Voyage!” (1,065). The DOS screens are plainer: the descriptions are
+50–55, nobody reacts to the name, and a missing save gets the neutral 953
+([Title menu](title-menu.md)). The prompts 1,023–1,026 (`First name?`, `Last
+name?`, `Ship name?`, `Port name?`) have copies in `MAIN.EXE`, which are the
+ones used.
+
+#### A night visit to a waitress
+
+| Message | Text                                        |
+| ------: | ------------------------------------------- |
+|     289 | “It's time to go to bed.”                   |
+|     290 | “Uh? Who is it?”                            |
+|     291 | “It's me. Open the door.”                   |
+|     292 | “Oh, %s!”                                   |
+|     293 | “I would like to talk to you.”              |
+|     294 | “I was just thinking about you. Come in.”   |
+|     295 | “Did you want to see me again?”             |
+|     296 | “I just couldn't stop thinking about you.”  |
+|     297 | “I wanted to have someone to talk to, too.” |
+
+The nine lines form one scene: a knock on a door at night, and the player let in
+by someone who had been thinking of them. The answers fit a waitress whose favor
+is high. In the DOS game a waitress can only be met in the Pub
+([Waitresses](waitresses.md)). It might instead have been meant for the Lodge,
+because of 289.
+
+Four more lines probably belong to the Pub's waitresses: three warm greetings,
+“I'm glad to see you again.” (309), “I was looking forward to seeing you.”
+(310), and “I knew you were coming here.” (311), and “You're the best friend a
+girl ever had!” (1,030), which reads like a reaction to a gift. “I wish I could
+go there, and see that.” (320) follows the working reactions to a discovery
+(314–319) and was probably a seventh.
+
+#### A debtor who doesn't get away
+
+| Message | Used | Text                                                                           |
+| ------: | ---- | ------------------------------------------------------------------------------ |
+|     610 | Yes  | “Ugh, a debt collector... I hate to borrow and run, but I must be going, NOW!” |
+|     611 | No   | “Wait! I won't let you go!”                                                    |
+|     612 | No   | “Gasp, OK, I'll pay. Here are %d gold ingots.”                                 |
+|     613 | Yes  | “Curses! Foiled again!”                                                        |
+
+In the Guild's debt-collection job a debtor may run (610), and the player can
+only say 613 ([Pub](buildings.md#pub-command-dialogue)). The two lines between
+them describe another outcome, in which the player stops the debtor and is paid.
+615, “Very well. You must feel great, now that your debt is paid off!”, is a
+spare version of the closing line 614.
+
+#### João's homecoming and ending
+
+- **1,150–1,152** greet João at the Franco home: Marco says “Oh, Sir %s, welcome
+  back!”, and adds “Just fine, sir. But please go ahead inside. Your father
+  can't wait to see you.”
+- **1,153–1,167** are the conversation in which Duke Franco makes João his
+  successor.
+- **1,168–1,200** are João's account of his voyage, mixed with lines quoted from
+  his story.
+
+They are a second copy. `END.EXE` holds the conversation and the account in its
+own text, and `SNR1.MES` holds the quoted scenes, so `MAIN.EXE` doesn't need
+them ([Endings](ending.md)). Only João has such a copy.
+
+#### Epilogues
+
+1,349–1,351 are closing sentences that were merged into the endings at sea:
+1,349 now ends message 1,014, 1,350 ends 1,015, and 1,351 ends 1,016 ([Game over
+at sea](at-sea.md#game-over-at-sea)). The fourth, “This triumph occurred on %s
+%d, %d.” (1,352), belongs to a success and has no working counterpart in these
+files.
+
+#### Alarms at sea
+
+| Message | Text                                                |
+| ------: | --------------------------------------------------- |
+|   1,086 | “Commodore, quick! Look at that!!”                  |
+|   1,087 | “Commodore, do you hear that?”                      |
+|   1,088 | “.......Commodore, something is wrong here.”        |
+|   1,089 | “Wow, Commodore, look at the sky!!”                 |
+|   1,090 | “Fortunately, %s was saved by the %s.”              |
+|   1,091 | “If I had only kept my eye on... Sorry, Commodore.” |
+
+The first four are calls of alarm, probably for the sea events, which open with
+a description instead (510–528, [Sea events](at-sea.md#sea-events)). In 1,090
+the second name could be a figurehead, which protects a fleet from such events,
+or a ship. 1,091 is the apology of a mate who was on watch.
+
+#### Street greetings and tips
+
+Greetings 623–629 give a hello in seven languages: “Bon dia.”, “Buenos dias.”,
+“Al-salom, Aleikom.”, “Hello!”, “Buon giorno.”, “Guten Tag.”, and “Konnichiwa.”
+The first six follow the game's order of nations (with German for Holland), and
+the last suits Japan. Tips 630–639 follow them. All seventeen are the
+townspeople's: the Chinese version still uses them, choosing the greeting by the
+port's nation and the tip by the year
+([above](#lines-the-chinese-version-still-shows)). The seventh greeting is for
+ports without a nation. The English townspeople use the longer tips 1,264–1,323
+and the port lines 642–741.
+
+#### Services in port
+
+| Messages    | Text                                                                                                                           | Probable place                                                        | Now                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------- |
+| 1,072       | “Then this way, please.”                                                                                                       | Palace guard                                                          | 1,073 follows admission directly |
+| 1,075       | “You can't invest in %s as it's the capital of %s.”                                                                            | Market or Shipyard, Invest                                            | Same as 2                        |
+| 862         | “Hey, you can't trick me. You'll make a fine profit even at %u gold pieces.”                                                   | Market, haggling                                                      | Same as 851                      |
+| 1,074, 165  | “We have %d used %s ready to sail.” “We don't have any used ships in stock.”                                                   | Shipyard, used ships                                                  | —                                |
+| 1,076–1,077 | “%d %s of lumber will be used for repairs.” “With only %d %s of lumber we can't repair any more ships after we repair the %s.” | Repairs with lumber                                                   | 421                              |
+| 1,103       | “You already have 10 ships in your fleet.”                                                                                     | Shipyard or Harbor                                                    | —                                |
+| 264         | “I'll keep the ship in the dock. Go there when you need it.”                                                                   | Shipyard, after a purchase                                            | —                                |
+| 1,067–1,069 | “%d %s of water will be loaded. Is this OK?” “%d %s of water and” “%d %s of food will cost you %ld gold pieces. Is this OK?”   | Harbor, Supply                                                        | 62–65                            |
+| 1,334–1,335 | “We should hire crew in the pub.” “By the way, don't forget to hire crew in a pub.”                                            | Harbor, a mate's reminder before sailing                              | —                                |
+| 34, 124–125 | “per sailor.” “It costs %d gold pieces” “How many men shall we recruit? (0-%d)”                                                | Pub, Recruit Crew                                                     | 1,374                            |
+| 35          | “We've left a few of our sailors unassigned. Is this OK?”                                                                      | Crew assignment                                                       | —                                |
+| 247         | “I'll take it for %ld gold pieces.”                                                                                            | Item Shop, Sell                                                       | 246                              |
+| 1,347       | “Remember that you must equip yourself with them, or else they will be useless!”                                               | Item Shop, after a purchase                                           | —                                |
+| 1,365       | “Is %ld:00 %s OK?”                                                                                                             | Lodge, with the [check-out time](#messages-11371140-a-check-out-time) | —                                |
+| 480, 882    | “I heard you want to sign a contract with us.” “You haven't discovered anything.”                                              | Collector                                                             | 481, 484                         |
+| 479         | “Good luck.”                                                                                                                   | Collector or cartographer, farewell                                   | —                                |
+
+#### People in the Pub
+
+| Messages    | Text                                                                                                                                                                      | Probable place                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1,092–1,093 | “I gave up searching for it long ago.” “Will you buy the map?”                                                                                                            | The patron who sells a treasure map (now 604–607)                                                                     |
+| 1,094–1,095 | “Hey, are you interested in sailing with us?” “Maybe next time?”                                                                                                          | Hiring a sailor                                                                                                       |
+| 1,096       | “Alright, then. I'll postpone all pay raises till later.”                                                                                                                 | A mate's request for a raise                                                                                          |
+| 1,100–1,102 | “Thanks! I thought you would understand!” “Fine then, you skinflint. I'll find another job. See you around, maybe.” “Well, good luck. Perhaps we'll meet again some day.” | A sailor's answers to being hired, refused, or let go                                                                 |
+| 1,336–1,337 | “To tell you the truth, I don't know much about %s.” “But, I assume it's somewhere around there on your map.”                                                             | Someone asked about a port, perhaps with the [port's location for sale](#messages-11411145-a-ports-location-for-sale) |
+| 1,105       | “%s %s is in this port.”                                                                                                                                                  | A captain's whereabouts (now 599)                                                                                     |
+
+#### At sea and in the menus
+
+| Messages           | Text                                                                                                                                    | Probable place                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 579–581            | “This is %s, the capital of %s.” “This is %s, %s's %s.” “This is %s.”                                                                   | A townsperson naming the port ([above](#lines-the-chinese-version-still-shows)) |
+| 1,070–1,071        | “How many %s will you dump (0-%ld)?” “Changed yer mind, eh?”                                                                            | Dumping cargo (1,070 is the same as 1,392)                                      |
+| 1,348              | “Entertain people in the village if you don't find anything.”                                                                           | A mate's advice in a village                                                    |
+| 1,366              | “You can't 'Auto Sail' to an area you haven't visited yet.”                                                                             | Auto Sail                                                                       |
+| 823, 844           | “The enemy has fled.” “Whew! We escaped!”                                                                                               | Battle, and escaping a hostile building (now 843)                               |
+| 232                | “Is it OK to end the transfer process?”                                                                                                 | Transfer Cargo (now 219 and 1,373)                                              |
+| 1,011–1,012        | “Saving data.” “Transferring data.”                                                                                                     | Saving                                                                          |
+| 1,097–1,099, 1,104 | “Do you want to save your game before quitting?” “Is it really OK to quit the game now?” “Are you sure you want to quit?” “Is this OK?” | Ending the game (now 881 and 958)                                               |
+| 1,375              | “There is not enough memory to play the game. (Err=%d)”                                                                                 | Starting the program                                                            |
+| 1,377              | “Delegate”                                                                                                                              | The battle order; `MAIN.EXE` uses its own copy                                  |
+
+#### Fragments and duplicates
+
+These carry no idea of their own:
+
+- **Pieces of longer sentences:** 416, 601, 784, 847, and 854. All but 854 are
+  shown in the Chinese version
+  ([above](#lines-the-chinese-version-still-shows)).
+- **Empty-list markers:** 278, 409, 554, 1,149, and 1,356–1,358. The first three
+  were pieces of sentences too, emptied in English to “--- none ---”.
+- **Repeated lines:** 573 and 575 are the same as 572 and 574. They fill the
+  second place of each pair, where other lines have a rough-spoken version.
+- **Labels for screens that are laid out differently:** 404–405, 889–890, 939,
+  1,353–1,355, and 1,408.
+- **Described above:** the placeholders 1,022, 1,033, 1,046, and 1,066, the
+  empty 241, and the transfer warning 1,028–1,029.
 
 ### Unreachable message branches (already documented)
 
@@ -361,7 +896,9 @@ else. The records outside every source are:
   [Voyager's aids](at-sea.md#voyagers-aids) and
   [Collector and cartographer dialogue](buildings.md#collector-and-cartographer-dialogue).
   The only code that names item 89 is Locate's `0x50–0x59` range test
-  (`0x33F31`).
+  (`0x33F31`). In the Chinese `ITEM.MES`, the Treasure Chest is “最後的財寶”
+  (“the last treasure”) and its description is “喂! 請您別再……” (“Hey! Please
+  don't…”), where the English one is empty.
 
 ### Shield and Protector
 
@@ -428,6 +965,35 @@ never into combat, and no item of either type exists.
   (`0x1798F–0x17A44`), is likewise only a sword and armor.
 - **No items.** Every item record's type is 0–3, 6, or 7–13; none is 4 or 5
   (records from file offset `0x43AC8`, 22 bytes each, type in the last byte).
+
+### Data behind replaced content
+
+Four pieces of English data make sense only next to the
+[Chinese version](#lines-the-chinese-version-still-shows):
+
+- **A second title table.** `DATA1.LZW` parts 16 and 17 hold the same nine
+  titles, Page to Duke. When a game starts, the code loads part 17 for Ali
+  (protagonist 5) and part 16 for everyone else (`0x1B83F–0x1B85D`), so the
+  choice makes no difference. In the Chinese file the two parts differ, and are
+  still in Japanese: part 16 has European titles (士爵 … 公爵) and part 17 a
+  ladder for the Ottoman Empire (士族, 監督官, 郡長官, 知事, 藩王, 大藩王, 君候, 宰相,
+  大宰相, up to grand vizier).
+- **The discovery type “Monument”.** Type 1 (`DS:0xAC2`, record byte `+6`) has a
+  single discovery, 38, the Totem Pole. In the Chinese version types 1 and 7
+  are both named 土人 (natives) and cover the peoples whose
+  [pictures are left over](#nine-pictures-in-kaolzw).
+- **Two blank discoveries.** Records 98 and 99 have no name and no real
+  position, and a new game never draws them (`random(98)`, `0x1B9CB`). In the Chinese `COLONY.DAT`
+  they are 大航海時代 and 大航海時代Ⅱ, the two games themselves, the second
+  described as “this very game”. It can't draw them either.
+- **The waitresses' ages.** Byte `+0x0A` of each
+  [waitress](waitresses.md) record is her age: 16 for Lucia, 19 for Ladia, 24 for
+  Isabella. Every year end adds 1 (`0x1B249–0x1B25C`), but no code shows it. In the
+  Chinese version, **Ask Info** has three items, Job Info, 她的喜好 (her tastes),
+  and 她的芳齡 (her age), where the English one has Job Info and Port Info. Above 80
+  favor she tells her age with message 404, “只告訴你一個人，我今年%d歲．” (“I'll tell
+  only you: I'm %d years old”; Chinese `MAIN.EXE` `0x2C499–0x2C4C4`). 405–408 are
+  her tastes (`0x2C424`).
 
 ### Code and data with no effect (already documented)
 
