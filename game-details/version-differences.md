@@ -8,7 +8,6 @@ Everything here is read from the files of both versions: the programs, the data,
 and the story scripts. **The Chinese game was not run**, so what appears on the
 screen is inferred from the code. “EN” and “CN” before an address mean a file
 offset in the English or the Chinese `MAIN.EXE`, unless another file is named.
-“□” stands for a rare Chinese character that could not be decoded.
 
 | File    | SHA-256                                                            |
 | ------- | ------------------------------------------------------------------ |
@@ -63,6 +62,9 @@ is likely, but the Japanese game has not been compared.
 | Titles                              | Ali has his own Ottoman titles                                                                      | One set of titles for everyone                       |
 | Combat share                        | [Different values](#the-combat-share), and ship names can change it                                 | As in [Naval battle](naval-battle.md#combat-share)   |
 | Catalina, 30,000 Fame               | Not needed                                                                                          | Needed ([below](#bugs-only-the-chinese-version-has)) |
+| Ship lists                          | 號 after each name                                                                                  | The name alone                                       |
+| Guns on a ship's card               | Guns / spaces, and the guns times a figure for their type (CN `DS:0x07DC`)                          | Guns / spaces                                        |
+| Order List in battle                | All five orders of each ship                                                                        | Tactic, Method, Target                               |
 | Equipping an item                   | Done at once                                                                                        | Asks “Will you put it on?”                           |
 | No gold                             | Invest (Market and Shipyard), Treat, and Donate carry on                                            | “Commodore, we have no gold!”                        |
 | Food or water runs out              | No warning                                                                                          | A mate says so on the day                            |
@@ -477,8 +479,16 @@ Chinese is often harsher, and English softer:
 - **Titles:** the opening shows 大航海時代Ⅱ (536 × 128 and others) instead of the English
   logo, and the six people are introduced with text drawn by the program (CN `OPEN.EXE`
   `0xA719–0xAAFB`), not with pictures.
-- **Ending:** “Fin” instead of “The End” (53), and “© 1993 KOEI … MADE IN JAPAN” instead
-  of “© 1994 KOEI Corporation” (58).
+- **Opening:** the music starts with the KOEI screen, not with the title lettering (CN
+  `OPEN.EXE`, `INT 66h` with `AX` = `0x101`); the six people come in another order, Otto
+  first and João last; and no title screen follows the last caption: the program ends.
+  The golden 大航海時代Ⅱ and the two lines “from its RÉKOEITION SERIES” are not in the
+  archive but after it, as raw pictures (`OPGRAPH.LZW` `0x6F7FD`, `0x72D91`, `0x730C9`;
+  read at CN `0x56C5`, `0x573E`, and `0x5C2E`).
+- **Ending:** “Fin” instead of “The End” (53). Both end with “© 1994 KOEI Corporation”:
+  English has it as record 58, while the Chinese `END.EXE` reads it from after the
+  archive (`ENDGRP.DAT` `0x61232`, CN `0x2CB5`) and shows it in place of its own record
+  58, “© 1993 KOEI CO., LTD. … MADE IN JAPAN”.
 - **Screens:** the sea and port frames (`GRAPH.DAT` 2 and 3) have Chinese labels, the
   battle panel (26) older English ones: Hull, Crew, Rudder, Sails, Cannon Ball, where
   English has Crew, Durability, Tacking, Power, Shot. The Yes and No buttons say 是 and 否.
@@ -491,8 +501,13 @@ Chinese is often harsher, and English softer:
 - **Text:** two bytes per character. The first byte is `0x81` or more; the second is one
   of 188 values (`30`–`39`, `41`–`5A`, `61`–`7A`, `80`–`FD`). Common characters start at
   first byte `0x92`, second-byte index 94, in the order of CNS 11643 plane 1.
-- **Fonts:** `1.PAT` (symbols and common characters) and `2.PAT` (rare ones), 16 × 15
-  pixels, 30 bytes each. English draws letters from a font inside the program.
+- **Fonts:** `1.PAT` (6,086 symbols and common characters) and `2.PAT` (7,650 rare
+  ones), 16 × 14 pixels, 28 bytes each, 18 to a sector of 512 bytes with 8 bytes left
+  over (CN `0x9900–0x99D9`). Letters and digits are not in them: they come from the
+  PC's own 8 × 8 font, each row drawn twice (CN `0x99EF`, `0x5D8C`). Neither is made
+  bold, as the English version's font is.
+- **Lines** are 24 pixels apart in the dialogs, 18 in English. A line breaks after any
+  character once the cursor has passed the right margin (CN `0x9BBD`).
 - **Pictures:** `GRAPH.DAT` 0, 2, 3, and 62 and `GRAPH2.DAT` 0 have a 4-byte header and no
   color table. A fill is one byte `0nnn vvvv` and one more byte: `nnn` + 1 units of the
   12-bit value. They go through the second decoder entry, EN `0x659C`
@@ -533,8 +548,8 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 ## Open questions
 
 - What the Chinese game draws for discovery 26, and whether it stops there.
-- `END.EXE` and `OPEN.EXE` were compared for text, art, and structure, but their code was
-  not read in full.
+- `END.EXE` and `OPEN.EXE` were run in an emulator and compared for text, art, and
+  structure, but their code was not read in full.
 - The Japanese version has not been compared, so it is not known which story details the
   Chinese translation itself changed.
 
@@ -581,7 +596,7 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |  34 | Thomas Grisham   | 托馬斯‧格拉姆       |  74 | Edmund Gilbert   | 艾德蒙‧吉爾巴特   | 114 | Hamid Lal        | 弗蘭克‧羅羅諾阿       |
 |  35 | Colin Lowe       | 阿爾弗來德‧羅       |  75 | Matthew Loy      | 馬休‧路易         | 115 | Henry Mancine    | 亨利‧蒙斯法爾         |
 |  36 | Edmund Harvey    | 埃德蒙‧哈維         |  76 | Camillo Stefano  | 凱麥隆‧斯蒂芬     | 116 | George Eggel     | 加里‧費夏             |
-|  37 | Robert Wilde     | 羅伯特‧□爾德        |  77 | Hans Starten     | 路德‧斯塔特       | 117 | Jack Diffson     | 艾德瓦‧但比           |
+|  37 | Robert Wilde     | 羅伯特‧怀爾德       |  77 | Hans Starten     | 路德‧斯塔特       | 117 | Jack Diffson     | 艾德瓦‧但比           |
 |  38 | Victor Russell   | 文克特‧拉塞爾       |  78 | Salim Jahan      | 加漢‧薩達姆       | 118 | Robert Donahue   | 洛帕特‧羅             |
 |  39 | William Clive    | 威廉‧克來伯         |  79 | Pilly Reis       | 彼利‧雷斯         | 119 | Richard Huxley   | 理查德‧哈克斯         |
 
@@ -600,7 +615,7 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |   8 | Genoa      | 熱那亞     |  52 | Pernambuco     | 伯南布哥   |  96 | Hanoi         | 河內         |
 |   9 | Pisa       | 比薩       |  53 | Rio de Janeiro | 里約熱內盧 |  97 | Changan       | 長安         |
 |  10 | Naples     | 那不勒斯   |  54 | Maracaibo      | 馬拉開波   |  98 | Sakai         | 界           |
-|  11 | Syracuse   | 錫□庫扎    |  55 | Santiago       | 聖地亞哥   |  99 | Nagasaki      | 長崎         |
+|  11 | Syracuse   | 錫腊庫扎   |  55 | Santiago       | 聖地亞哥   |  99 | Nagasaki      | 長崎         |
 |  12 | Palma      | 帕爾巴     |  56 | Cayenne        | 開雲       | 100 | Hekla         | 赫努克       |
 |  13 | Venice     | 威尼斯     |  57 | Madeira        | 馬德拉韋   | 101 | Narvik        | 納爾維       |
 |  14 | Ragusa     | 拉古扎     |  58 | Santa Cruz     | 聖克魯斯   | 102 | Cape Town     | 開普敦       |
@@ -647,14 +662,14 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |   6 | Short Saber    | 短佩劍        |  40 | Tax Permit (H) | 免稅証(H)     |  74 | Rune Blade       | 神劍         |
 |   7 | Scimitar       | 土耳其彎刀    |  41 | Rat Poison     | 老鼠藥        |  75 | Crusader Armor   | 聖騎士甲     |
 |   8 | Japanese Sword | 日本刀        |  42 | Balm           | 聖香油        |  76 | Crusader Sword   | 聖騎士劍     |
-|   9 | Cutlass        | 短彎刀        |  43 | Lime Juice     | 強血□         |  77 | Siva's Sword     | 魔刀         |
+|   9 | Cutlass        | 短彎刀        |  43 | Lime Juice     | 強血澲        |  77 | Siva's Sword     | 魔刀         |
 |  10 | Broad Sword    | 闊劍          |  44 | Royal Crown    | 王冠          |  78 | Errol's Plate    | 艾羅爾寶甲   |
 |  11 | Blue Crescent  | 青龍偃月刀    |  45 | Balm           | 聖香油        |  79 | Reserve          | 預備         |
 |  12 | Flamberge      | 蛇形劍        |  46 | Expiation      | 贖罪狀        |  80 | Map of Mask      | 假面地圖     |
 |  13 | Basterd Sword  | 長柄劍        |  47 | Pardon         | 免罪符        |  81 | Map of Table     | 祭壇地圖     |
 |  14 | Claymore       | 雙刃寬刀      |  48 | null           | 空白          |  82 | Map of Statue    | 雕像地圖     |
 |  15 | Saber          | 佩劍          |  49 | null           | 空白          |  83 | Map of Plate     | 石板地圖     |
-|  16 | Leather Armor  | 硬□           |  50 | Silk Shawl     | 真絲披肩      |  84 | Map of Crystal   | 水晶玉地圖   |
+|  16 | Leather Armor  | 硬鎧          |  50 | Silk Shawl     | 真絲披肩      |  84 | Map of Crystal   | 水晶玉地圖   |
 |  17 | Chain Mail     | 鎖子甲        |  51 | China Dress    | 華服          |  85 | Map of Pot       | 火燄之壺地圖 |
 |  18 | Half Plate     | 短甲          |  52 | Aqua Tiara     | 純銀頭飾      |  86 | Map of Sword     | 魔劍地圖     |
 |  19 | Plate Mail     | 連環甲        |  53 | Platinum Comb  | 銀梳          |  87 | Medallion Map    | 藏金圖       |
@@ -678,7 +693,7 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |  ID | English            | Chinese      |  ID | English            | Chinese        |  ID | English                  | Chinese        |
 | --: | ------------------ | ------------ | --: | ------------------ | -------------- | --: | ------------------------ | -------------- |
 |   0 | Stonehenge         | 斯通亨奇列石 |  34 | Great Wall         | 萬里長城       |  68 | Monument of the Sun      | 太陽石         |
-|   1 | Rosetta Stone      | 羅塞塔石     |  35 | Hedgehog           | 刺□            |  69 | Mexican Beaded Lizard    | 毒蜥           |
+|   1 | Rosetta Stone      | 羅塞塔石     |  35 | Hedgehog           | 刺蝟           |  69 | Mexican Beaded Lizard    | 毒蜥           |
 |   2 | Khufu Pyramid      | 金字塔       |  36 | Panda              | 熊貓           |  70 | Bison                    | 北美野牛       |
 |   3 | Crocodile          | 大鱷魚       |  37 | Passenger Pigeon   | 候鴿           |  71 | Prairie Dog              | 土撥鼠         |
 |   4 | Nubia Pyramid      | 努比亞金字塔 |  38 | Totem Pole         | 印第安人       |  72 | Borobudur                | 波拉布德佛殿   |
@@ -689,7 +704,7 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |   9 | Diogo's Monument   | 迪歐哥石碑   |  43 | Venus' Flytrap     | 捕蠅草         |  77 | Ayers Rock               | 變色岩         |
 |  10 | Ant Hill           | 都根人       |  44 | Niagara Falls      | 尼亞加拉大瀑布 |  78 | Tasmanian Devil          | 塔斯馬尼魔鬼   |
 |  11 | Clay Mosque        | 馬察意人     |  45 | Amazon Water Lily  | 王蓮           |  79 | Koala                    | 考拉           |
-|  12 | Armadillo          | □□           |  46 | Anaconda           | 森□            |  80 | Kiwi                     | 無翼鳥         |
+|  12 | Armadillo          | 犰狳         |  46 | Anaconda           | 森蚺           |  80 | Kiwi                     | 無翼鳥         |
 |  13 | Moquele Mubembe    | 蛇頸龍       |  47 | Pororoca           | 亞馬遜河大潮   |  81 | Greater Bird of Paradise | 極樂鳥         |
 |  14 | Moonbow            | 矮黑人       |  48 | Matamata           | 髭龜           |  82 | Stone Buddha             | 火山岩大佛     |
 |  15 | Quagga             | 叢林人       |  49 | Balsa              | 葦草筏         |  83 | Pitcher Plant            | 豬籠草         |
@@ -708,7 +723,7 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 |  28 | Angkor Wat         | 吳哥窟       |  62 | Terracotta Figure  | 梯拉可拓神像   |  96 | Giant Tortoise           | 加拉帕戈斯象龜 |
 |  29 | Kalavinka          | 迦陵頻伽     |  63 | Stone Ball         | 巨型石球       |  97 | Moai                     | 巨石雕         |
 |  30 | Plant Worm         | 冬蟲夏草     |  64 | Mural of Marnalico | 馬爾尼克壁畫   |  98 | (blank)                  | 大航海時代     |
-|  31 | Toro Ruins         | 登呂遺跡     |  65 | Popol Vuh          | 波波儒手抄本   |  99 | (blank)                  | 大航海時代□    |
+|  31 | Toro Ruins         | 登呂遺跡     |  65 | Popol Vuh          | 波波儒手抄本   |  99 | (blank)                  | 大航海時代Ⅱ    |
 |  32 | Namahage           | 剝鬼         |  66 | Crystal Skull      | 水晶人頭       |     |                          |                |
 |  33 | Qian Ling          | 乾陵         |  67 | Stone Face         | 石頭像         |     |                          |                |
 

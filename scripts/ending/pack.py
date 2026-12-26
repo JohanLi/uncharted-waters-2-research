@@ -30,8 +30,10 @@ import struct
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TRACES = os.path.join(HERE, "output")
-OUT = os.path.join(HERE, "..", "..", "endings")
+# EDITION=zh packs the Chinese endings, into endings/zh.
+EDITION = os.environ.get("EDITION", "")
+TRACES = os.path.join(HERE, "output", EDITION)
+OUT = os.path.join(HERE, "..", "..", "endings", EDITION)
 STORIES = ["joao", "catalina", "otto", "ernst", "pietro", "ali"]
 TOP = 40  # the 400 lines sit in the middle of the 480 (END.EXE 0x3E24)
 

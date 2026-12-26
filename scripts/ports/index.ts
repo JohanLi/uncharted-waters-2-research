@@ -11,7 +11,7 @@ import {
 } from "../shared.js";
 import { mapX } from "../draw-world-map/overlay.js";
 
-const paletteHex: Record<string, string[]> = {
+export const paletteHex: Record<string, string[]> = {
   dawn: [
     "000000",
     "8292A2",

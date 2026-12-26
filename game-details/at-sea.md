@@ -1483,14 +1483,14 @@ The chosen tile is checked at `0x3AD49`. It is read from the drawn sea view
 counts as the plain land or desert drawn in its place
 ([The window around the fleet](#the-window-around-the-fleet)):
 
-| Tile                                | Result                                       |
-| ----------------------------------- | -------------------------------------------- |
-| Plain land (`0x41`, `0x49`, `0x51`) | Lands; water can be found                    |
-| Desert (`0x59`)                     | Lands; water is never found (`0x3ADA5`)      |
-| Port or supply port (`0x74`–`0x7B`) | Enters the port, as Port Call does           |
-| Village (`0x7C`–`0x7F`)             | Lands                                        |
-| Any other tile below `0x74`         | Message 441, “We can't land there.”          |
-| `0x80` or above                     | Nothing happens (`0x3AD75`)                  |
+| Tile                                | Result                                  |
+| ----------------------------------- | --------------------------------------- |
+| Plain land (`0x41`, `0x49`, `0x51`) | Lands; water can be found               |
+| Desert (`0x59`)                     | Lands; water is never found (`0x3ADA5`) |
+| Port or supply port (`0x74`–`0x7B`) | Enters the port, as Port Call does      |
+| Village (`0x7C`–`0x7F`)             | Lands                                   |
+| Any other tile below `0x74`         | Message 441, “We can't land there.”     |
+| `0x80` or above                     | Nothing happens (`0x3AD75`)             |
 
 The three plain-land tiles are the same terrain in different climate bands and
 behave identically. The refused tiles include the sea and coast, mountains
@@ -1621,7 +1621,8 @@ After a spring is found, a ship picker (`0x3A183`) repeats until canceled.
 It is list type 11, titled “Water” (`0x3A173`), whose rows are the ship's
 name padded to 17 columns and `"%4d/%4d"` (`DS:0xA5CA`): the barrels aboard
 and that number plus the free room (`0x19C96`). Repairs use list type 10
-(`0x39CB2`), names only.
+(`0x39CB2`): the names, in color 2 for a ship whose durability, Tacking or Power
+is below its maximum (`0x1998E–0x199FC`).
 Water is free, and any ship can be filled any number of times. Each load is
 limited to the ship's free cargo space, calculated as in the Harbor's Supply
 screen. A full ship gets “You can't load any more - our cargo bay is full.”

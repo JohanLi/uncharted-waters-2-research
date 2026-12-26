@@ -18,7 +18,9 @@ import numpy as np
 from unicorn import *
 from unicorn.x86_const import *
 
-RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../raw")
+# The game's files: raw/, or the directory in GAME_FILES (the Chinese version's).
+RAW = os.environ.get("GAME_FILES") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "../../raw")
 LOAD = 0x1000
 PSP = LOAD - 0x10
 ENV = 0x0F00
@@ -462,7 +464,10 @@ ENDING = int(os.environ.get("ENDING", "0"), 0)
 NATION = int(os.environ.get("NATION", "0"), 0)
 NAME = os.environ.get("NAME", "Joao Franco")
 NAME_AT = (0x0E00, 0)
-mu.mem_write(NAME_AT[0] * 16 + NAME_AT[1], NAME.encode("latin1") + b"\x00")
+# NAME_HEX gives the name as bytes instead, for the Chinese version's code.
+mu.mem_write(NAME_AT[0] * 16 + NAME_AT[1],
+             (bytes.fromhex(os.environ["NAME_HEX"]) if "NAME_HEX" in os.environ
+              else NAME.encode("latin1")) + b"\x00")
 # The keyboard: peek() returns a waiting key's word or None, read() the word
 # of the key a blocking read gets. trace.py sets them.
 keyboard = {"peek": None, "read": None}
@@ -565,8 +570,11 @@ def attach_vga():
     """Video memory through the VGA model: needed for the screen, slow."""
     mu.hook_add(UC_HOOK_MEM_READ, hook_mem_read, None, 0xA0000, 0xAFFFF)
     mu.hook_add(UC_HOOK_MEM_WRITE, hook_mem_write, None, 0xA0000, 0xAFFFF)
-    # Writes into the code, up to the data segment at file offset 0x9880.
-    mu.hook_add(UC_HOOK_MEM_WRITE, hook_code_write, None, CODE, CODE + 0x9880 - 0x200 - 1)
+    # Writes into the code, up to the data segment (file offset 0x9880), which
+    # the program's start-up loads into DI.
+    start = cs * 16 + ip
+    data = struct.unpack_from("<H", image, image.index(b"\xbf", start) + 1)[0]
+    mu.hook_add(UC_HOOK_MEM_WRITE, hook_code_write, None, CODE, CODE + data * 16 - 1)
 
 
 def run(until_units=None, count=0):

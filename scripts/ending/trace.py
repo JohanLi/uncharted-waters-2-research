@@ -31,7 +31,7 @@ from unicorn.x86_const import *
 mu = emu.mu
 HERE = os.path.dirname(os.path.abspath(__file__))
 name = sys.argv[1]
-OUTPUT = os.path.join(HERE, "output", name)
+OUTPUT = os.path.join(HERE, "output", os.environ.get("EDITION", ""), name)
 SHOTS = os.path.join(OUTPUT, "shots")
 os.makedirs(SHOTS, exist_ok=True)
 SHOT_EVERY = int(os.environ.get("SHOT_EVERY", "600"))
@@ -92,11 +92,11 @@ def on_pause_poll(uc, addr, size, user):
         keys.append(ENTER)
 
 
-at(0xF7D, on_pause)
-at(0xF87, on_pause_poll)
-at(0xFB2, on_prompt)
-at(0xFFF, on_blink)
-at(0x1083, on_prompt_done)
+# The same places in the English END.EXE and in the Chinese one (EDITION=zh).
+PLACES = ([0x10FF, 0x1109, 0x1134, 0x1181, 0x1205] if os.environ.get("EDITION") == "zh"
+          else [0xF7D, 0xF87, 0xFB2, 0xFFF, 0x1083])
+for place, handler in zip(PLACES, [on_pause, on_pause_poll, on_prompt, on_blink, on_prompt_done]):
+    at(place, handler)
 
 # ---------------------------------------------------------------- sound
 orig66 = emu.int66

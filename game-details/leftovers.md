@@ -578,7 +578,7 @@ says. Three sets have no use in English:
 | Messages | Shown as                                                                                                  | Code            |
 | -------- | --------------------------------------------------------------------------------------------------------- | --------------- |
 | 623–629  | A greeting: 623 + the port's nation, 0–5 in the order of nations, and 6 for a port without one            | `0xB7B5–0xB7BE` |
-| 630–639  | A tip: 630 + the last digit of the year byte (the year − 1,501), so it changes once a year                | `0xB753–0xB763` |
+| 630–639  | A tip: 630 + the last digit of the day byte (the day of the month − 1), so it changes every day           | `0xB753–0xB763` |
 | 579–581  | The name of the port: 579 in a capital, 580 in a colony or an allied port, 581 in a port without a nation | `0xB7D2–0xB83D` |
 
 The English townspeople use 1,264–1,323 instead
