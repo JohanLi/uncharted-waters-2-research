@@ -74,8 +74,12 @@ in the shared quest script.
 João's and Catalina's Rudolph encounters change sailor 60's displayed name
 and portrait (`SNR2.DAT 0x2947–0x2962` for Catalina) but do not replace his
 attributes or levels. Rudolph therefore inherits the
-current saved stats of sailor 60, whose levels keep pace with the player's
-each month ([Rival protagonists](stats.md#rival-protagonists)). The Franco-home duel similarly calls the
+current saved stats of sailor 60. In João's story those are Antonio Khan's
+(Swordplay 80, Navigation Level 7, Battle Level 16). In Catalina's they are Bret
+Perot's, which section 5 wrote over Khan's (`SNR2.DAT 0x1CCA–0x1D09`: Swordplay
+73, Navigation Level 14, Battle Level 18). The monthly routine raises only
+sailor 60's attributes, never his levels
+([Rival protagonists](stats.md#rival-protagonists)). The Franco-home duel similarly calls the
 engine with sailor 60 even though the dialogue shows generic pirate attackers.
 
 The operand is the sailor ID: the four Khan/Rudolph-family calls are `E8 3C`,
@@ -328,16 +332,16 @@ The duel runs at `0x17DD4`. The screen (`0x17A4E`) is `GRAPH.DAT` record 23
 at (0, 0), with record 24 at (80, 168) when the duel is in port (`DS:0x0E32`
 is not `0xFF`). Its colors are the battle palette's entries 0–7.
 
-| Element                                | Position                                                                       | Code                             |
-| -------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------- |
-| Names, `%12s %s`                       | opponent (96, 24), protagonist (336, 24)                                       | `0x17A4E`                        |
-| Portraits                              | opponent (96, 56), protagonist (480, 56)                                       | `0:7A5A`                         |
-| Opponent's weapon and armor, `%s`      | (200, 56), (200, 80)                                                           | `0x17A4E`                        |
-| Protagonist's weapon and armor, `%14s` | (328, 56), (328, 80)                                                           | `0x17A4E`                        |
+| Element                                | Position                                                                      | Code                             |
+| -------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------- |
+| Names, `%12s %s`                       | opponent (96, 24), protagonist (336, 24)                                      | `0x17A4E`                        |
+| Portraits                              | opponent (96, 56), protagonist (480, 56)                                      | `0:7A5A`                         |
+| Opponent's weapon and armor, `%s`      | (200, 56), (200, 80)                                                          | `0x17A4E`                        |
+| Protagonist's weapon and armor, `%14s` | (328, 56), (328, 80)                                                          | `0x17A4E`                        |
 | Turn box                               | cleared at (208, 112), 224 × 48, color 7; text from (224, 128), columns 28–53 | `0x166CC`                        |
-| Balance numbers, `%3d   `              | opponent's points (184, 360), protagonist's (408, 360)                         | `0x168DF`                        |
-| Damage, `-%d` in color 2              | (208, 360) on the opponent's side, (432, 360) on the protagonist's             | `0x1721A`                        |
-| Move picker                            | window (560, 240), 80 × 96, rows 24 pixels apart                               | `0x167EB`, `0x16833` → `0x194DE` |
+| Balance numbers, `%3d   `              | opponent's points (184, 360), protagonist's (408, 360)                        | `0x168DF`                        |
+| Damage, `-%d` in color 2               | (208, 360) on the opponent's side, (432, 360) on the protagonist's            | `0x1721A`                        |
+| Move picker                            | window (560, 240), 80 × 96, rows 24 pixels apart                              | `0x167EB`, `0x16833` → `0x194DE` |
 
 The turn box shows `DS:0xA4B4`, `Turn  %2d  ` + `81 46` + ` ` + "Attack" in
 color 1, or message 1376 with "Defense". `81 46` is the Shift-JIS full-width

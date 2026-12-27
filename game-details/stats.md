@@ -6,16 +6,16 @@ Level (`+0x1C`) and a Battle Level (`+0x1D`), which are covered in
 [levels.md](levels.md). Attributes are capped at 100 wherever the game raises
 them.
 
-|  Offset | Attribute     |
-| ------: | ------------- |
-| `+0x14` | Leadership    |
-| `+0x15` | Seamanship    |
-| `+0x16` | Knowledge     |
-| `+0x17` | Intuition     |
-| `+0x18` | Courage       |
-| `+0x19` | Swordplay |
-| `+0x1A` | Charm         |
-| `+0x1B` | Luck          |
+|  Offset | Attribute  |
+| ------: | ---------- |
+| `+0x14` | Leadership |
+| `+0x15` | Seamanship |
+| `+0x16` | Knowledge  |
+| `+0x17` | Intuition  |
+| `+0x18` | Courage    |
+| `+0x19` | Swordplay  |
+| `+0x1A` | Charm      |
+| `+0x1B` | Luck       |
 
 Unless a use says otherwise, it reads the protagonist's own attribute. The
 game reads attributes directly from the sailor record; no item or equipment
@@ -23,16 +23,16 @@ modifies them.
 
 ## How attributes are raised
 
-| Attribute     | Raised by                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| Leadership    | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
-| Seamanship    | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
-| Knowledge     | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
-| Intuition     | Navigation level-up (0–2); Battle level-up (0–2)                                                         |
-| Courage       | Battle level-up (0–2 per level); a duel during a naval battle (0–2)                                      |
-| Swordplay | Battle level-up (0–1 per level); a duel during a naval battle (0–2)                                      |
-| Charm         | nothing                                                                                                  |
-| Luck          | Pray (0–1, once per visit); a large donation at a Church or Mosque; one story choice in João's storyline |
+| Attribute  | Raised by                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| Leadership | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
+| Seamanship | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
+| Knowledge  | Navigation level-up (0–4); Battle level-up (0–2)                                                         |
+| Intuition  | Navigation level-up (0–2); Battle level-up (0–2)                                                         |
+| Courage    | Battle level-up (0–2 per level); a duel during a naval battle (0–2)                                      |
+| Swordplay  | Battle level-up (0–1 per level); a duel during a naval battle (0–2)                                      |
+| Charm      | nothing                                                                                                  |
+| Luck       | Pray (0–1, once per visit); a large donation at a Church or Mosque; one story choice in João's storyline |
 
 ### Level-ups
 
@@ -118,7 +118,7 @@ stays at its starting value unless it is lowered.
   ([Fleet speed](at-sea.md#fleet-speed)).
 - Reduces storm damage to the captain's ship
   ([Duration and effects](at-sea.md#duration-and-effects)).
-- Required for the Cartography (75) and Celestial Navigation (80) lessons.
+- Required for the Cartography (75) and Celestial Navigation (70) lessons.
 
 ### Knowledge
 
@@ -126,7 +126,7 @@ stays at its starting value unless it is lowered.
   ([Rats and scurvy](at-sea.md#rats-and-scurvy)).
 - Changes the wording of anomaly warnings when below 70
   ([Checks every four hours](at-sea.md#checks-every-four-hours)).
-- Required for the Cartography (75), Celestial Navigation (70), and
+- Required for the Cartography (75), Celestial Navigation (80), and
   Gunnery (65) lessons.
 
 ### Intuition
@@ -211,14 +211,16 @@ In port:
 ## Rival protagonists
 
 Each month (`0x1DDD0`, from the monthly routine at `0x1E15C`), the five
-protagonists not being played and Antonio Khan (sailor 60) keep pace with the
-player. When the player's Navigation Level `P` exceeds a rival's `R`, the
+protagonists not being played keep pace with the player. When the player's Navigation Level `P` exceeds a rival's `R`, the
 rival's level becomes `P + 1 + random(2)`. For each level gained, the rival's
 Leadership rises by `random(3)` and Seamanship, Knowledge, and Intuition by
 `random(5)`, each capped at 100 (`0x1DD0F`). Battle Level follows the same
 pattern: it rises by `floor((P − R) / 2) + 1 + random(2)`, and each level
 gained adds `random(3)` Leadership and `random(5)` Courage and Swordplay.
-Charm and Luck never change.
+Charm and Luck never change. The routine also runs for Antonio Khan (sailor 60),
+but reads and raises the levels of sailor 6, Simon Sekeira, in his place, so
+Khan gains only the attribute rises
+([Rival protagonists](fleets.md#rival-protagonists)).
 
 ## Open questions
 
