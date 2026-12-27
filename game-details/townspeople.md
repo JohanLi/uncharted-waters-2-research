@@ -197,6 +197,74 @@ Used Ship stock (`DS:0x7C84`, slot-relative `0x6E5C`). The old man's line 617,
 metadata `+0x1C` and uses “are” for Glass Beads and Arms and “is” otherwise;
 line 618 is used when the port has no specialty (`0xFF`).
 
+## Tips that don't match the game
+
+The 60 rotating tips (1,264–1,323) were checked against the decoded rules; no
+conflict was found in those not listed here. The Market woman's 100 lines were
+only checked in part, so the three listed (647, 681, 685) may not be the only
+ones. Prices and Economy values are those of a new game, from
+`scripts/goods/output`.
+
+### Wrong
+
+| Message | Tip                                                                                                                               | What the game does                                                                                                                                                                                                                                 |
+| ------: | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1,283 | “The basic defensive tactics in a duel are 'Parry' against 'Thrust', 'Block' against 'Slash',and 'Dodge' against 'Strike'.”       | The damage routine never compares the attack with the defense. The defense enters the negation score on its own, and with ordinary armor Dodge negates most often and Parry least, whatever the attack ([Dueling](dueling.md#executable-formula)). |
+|   1,284 | “The basic offensive tactics in a duel are 'Strike' against 'Parry', 'Slash' against 'Dodge', and 'Thrust' against 'Block'.”      | Not compared either. The attack scale rises by 25 from Thrust to Slash to Strike, and a weapon of the matching family adds its rating to its own move ([Dueling](dueling.md#executable-formula)).                                                  |
+|   1,299 | “Give an inexperienced navigator on the job training, and assign him to be the chief navigator. His skills will improve quickly!” | The Chief Navigator gets the ordinary navigation experience. The Commodore, Captains, and First Mate get double ([Navigation experience](levels.md#navigation-experience), [Chief Navigator](sailors.md#chief-navigator)).                         |
+|   1,300 | “The 'Rearrange' command will determine the initial location of ships in a battle.”                                               | The order does not place the ships. Each one takes the flagship's hex plus `random(8) − 4` on each axis (`0x14A97–0x14AED`; [Starting positions](naval-battle.md#starting-positions)).                                                             |
+|   1,277 | “A figurehead is not just for decoration. It will protect you from accidents and monsters out on the high seas.”                  | True of weather anomalies and Missing Ship, not of monsters. The only sea check that reads the figurehead byte is the anomaly roll (`0x1ED64`); the [sea events](at-sea.md#sea-events) do not.                                                     |
+|   1,311 | “Diogo Ribeiro in Barcelona will pay an arm and a leg for new geographical information.”                                          | All five cartographers pay the same: 80 gold and 5 Adventure Fame for each new cell ([Cartography](fame/adventure-fame.md#cartography)).                                                                                                           |
+|   1,321 | “Iron Ore from Cairo and Amber from Aden are a good trade.”                                                                       | Cairo never sells Iron Ore at any Economy: it is neither its specialty, which is Art, nor in its market list. Aden's Amber needs Economy 250 and starts at 210.                                                                                    |
+|   1,316 | “If you don't know what to do next, visit a fortune teller and ask her about your life.”                                          | **Life** reads only Luck. The unused messages 1,133–1,135 may be the missing answer ([Leftovers](leftovers.md#messages-11331135)).                                                                                                                 |
+|     647 | “Pirates known as Corsairs call this port home. Be careful!”                                                                      | The game's Corsairs, fleets 65–66, are based at Algiers. The fleets based at Tunis, 67–69, are of the class it calls Privateer ([Capital sorties](npc/fleet-objectives.md#only-fleets-based-at-the-capital-sortie)).                               |
+|     681 | “In our marketplace you will find our specialty - salt-cured anchovies.”                                                          | Danzig has no specialty (`0xFF`). It sells ordinary Fish.                                                                                                                                                                                          |
+
+Message 1266, about the red crew number, is also wrong
+([below](#the-red-crew-number)).
+
+### True with a catch
+
+| Message | Tip                                                                                                                                     | What the game does                                                                                                                                                                                                                                                                                              |
+| ------: | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1,282 | “If you have a letter of marque, your piracy will be considered a patriotic act for your country.”                                      | With the player's own Marque, beating a fleet of a nation that is allied, or whose stored Relation is at least 60, changes home Friendship by −1 × 5–9. Without the Marque the same win gives +5–9 ([Personal Friendship](friendship.md#personal-friendship-parameters)).                                       |
+|   1,296 | “To prepare for a battle, increase the ratio of your crew for 'Combat' by using the 'Assign Crew' command.”                             | The battle setup misreads the lookout share, so moving crew from Lookout to Combat usually changes nothing. Moving them from Navigation can lower the combat share: 85% Navigation gives 239%, while 30% usually gives 50% ([Combat share](naval-battle.md#combat-share)).                                      |
+|   1,297 | “If you increase the ratio of crew assigned to 'Lookout', it will be easier to find ports and villages.”                                | Only up to 12 lookouts on the best single ship, where the range reaches its cap ([Lookout range](at-sea.md#lookout-range)).                                                                                                                                                                                     |
+|   1,318 | “Make sure your mates know how much you appreciate them - don't scrimp on their 'Wages'! Underpaid mates can't help but feel disloyal.” | Loyalty changes by 2 × wage byte − best attribute + Leadership, but a negative total wraps to 100. With Leadership 20, a mate with Loyalty 50 and a best attribute of 85 falls to 5 on 100 gold a month and goes to 100 on 50 gold ([Mate loyalty](sailors.md#mate-loyalty)).                                   |
+|   1,290 | “If you've just started sailing, you can gain experience and fame quickly by signing up for easy missions at a guild.”                  | Guild jobs give Trade or Piracy Fame, never Adventure Fame, which João's, Ernst's, and Pietro's stories test. Failing one costs Fame ([Trade Fame](fame/trade-fame.md#guild-assignments)).                                                                                                                      |
+|   1,269 | “When you need to recall something important, open your journal.”                                                                       | The journal records arrivals, restocking, battles, port sightings, and Market purchases, but no Guild job or royal mission ([Leftovers](leftovers.md#messages-11061125-journal-entries-for-missions)).                                                                                                          |
+|   1,280 | “If you want to get detailed information about the port you are in, go to a lodge and ask.”                                             | Port Info is disabled at the six national capitals ([Lodge](buildings.md#lodge-command-dialogue)).                                                                                                                                                                                                              |
+|   1,320 | “It's a good idea to trade Iron Ore from Kaffa with Art from Athens.”                                                                   | Kaffa's Iron Ore needs Economy 400 and starts at 340.                                                                                                                                                                                                                                                           |
+|   1,323 | “A really simple yet profitable trade route exchanges Dye from Ragusa with Glassware from Venice.”                                      | Ragusa's Dye needs Economy 200 and starts at 150.                                                                                                                                                                                                                                                               |
+|     685 | “Some ports in the New World will give you a good price for gold.”                                                                      | True of buying, after investment. Rio de Janeiro and Veracruz have Gold as their specialty at the lowest base prices in the game, 380 and 400, but need Economy 450 and 400 and start at 45 and 80. Selling Gold in the New World pays only about 190–280 at the start, against about 1,100 in northern Europe. |
+
+### The red crew number
+
+The Lodge man's message 1266 belongs to the first set of tips, so it is shown
+only in 1522 or at ports with ID 42 or higher, on the 3rd, 13th, and 23rd:
+
+> When you don't have enough crew assigned for navigation, its number will be
+> shown in red.
+
+No screen does this. Four print the number of crew on navigation, each with one
+fixed format and no comparison with the ship's minimum crew:
+
+| Screen                                                            | Printed at | Format                                              | Shows the minimum |
+| ----------------------------------------------------------------- | ---------- | --------------------------------------------------- | ----------------- |
+| Pub crew card ([Crew assignment](buildings.md#crew-assignment))   | `0x2B4AC`  | message 1397, no color code                         | Yes               |
+| Ship Info card ([Ship Info](fleet-info.md#ship-info))             | `0x217E4`  | `DS:0xABBB`, label in color 1 and number in color 0 | Yes               |
+| Assign Crew, ship list ([Assign Crew](fleet-info.md#assign-crew)) | `0x23D3D`  | `DS:0xAD5B`, no color code                          | No                |
+| Assign Crew, crew panel                                           | `0x246BC`  | `DS:0xAE0C`, no color code                          | No                |
+
+The only red text in the ship list is “Scrapped” (`DS:0xAD75`), which replaces a
+ship's numbers. Too few navigation crew do slow the fleet
+([Fleet speed](at-sea.md#fleet-speed)), but the player has to compare the two
+numbers on the Ship Info card to notice.
+
+The US Super Nintendo manual (page 18) describes the same red number, so the tip
+may come from, or be shared with, a console version. The console game's own code
+has not been checked.
+
 ## General RNG consumption
 
 The walker routine and every other executable-side random choice share one
