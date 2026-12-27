@@ -1,8 +1,10 @@
 # Uncharted Waters: New Horizons Research
 
 Contains a collection of one-off scripts to extract data and graphics from
-the game Uncharted Waters: New Horizons (大航海時代II). They are in turn used for a browser-based
-remake — see https://github.com/JohanLi/uncharted-waters-2.
+the game Uncharted Waters: New Horizons (大航海時代II). They are in turn used for a player-facing
+guide at [johan.li/uncharted-waters-2](https://johan.li/uncharted-waters-2)
+([source](https://github.com/JohanLi/uncharted-waters-2)), and for a browser-based remake, which
+is private.
 
 Examples of what the scripts extract:
 
