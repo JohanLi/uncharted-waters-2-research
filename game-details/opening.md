@@ -43,28 +43,32 @@ green, 0–15 each, as in `MAIN.EXE`, and shifted left by two into the VGA DAC
 ## The scenes
 
 Every scene draws its main picture at column 0x0B, line 0x30, which is
-(88, 48). Six scenes then draw a patch over it, the character turned to face
-you. Seven scenes animate eye frames over the faces; the two men's glow on
+(88, 48). Five scenes then draw a patch over it, the character turned to face
+you. João's draws its patch last instead: he faces you from the start, and
+after the blinking and a wait of 540 units (`0x5EA5`) his text panel is erased
+(`0x5F03`) and he turns away and closes his hand (`0x5F1D`). It holds for 60
+units. Seven scenes animate eye frames over the faces; the two men's glow on
 a black screen before their picture appears. Positions below are on
-the screen; the extractor gives them relative to the picture too.
+the screen; the extractor gives them relative to the picture too, but leaves
+out João's patch.
 
-| Scene       | Routine  | Part | Main          | Patch, at               | Eye frames, at                                                       |
-| ----------- | -------- | ---: | ------------- | ----------------------- | -------------------------------------------------------------------- |
-| João        | `0x5A90` |   12 | 0             | —                       | 1–3, 48 × 16, (368, 120)                                             |
-| Catalina    | `0x5F32` |    6 | 3             | 4, 336 × 232, (192, 48) | 5–7, 48 × 24, (432, 120)                                             |
-| Otto        | `0x6409` |    5 | 6             | 7, 96 × 120, (152, 64)  | 8–10, 56 × 24, (184, 104)                                            |
-| Ernst       | `0x68B3` |    7 | 3             | 4, 120 × 120, (184, 64) | 5–7, 48 × 16, (208, 112)                                             |
-| Pietro      | `0x6C90` |    8 | 3             | 4, 96 × 120, (360, 80)  | 5–7, 48 × 16, (376, 128)                                             |
-| Ali         | `0x70F8` |    9 | 3 (464 × 296) | 4, 104 × 128, (160, 48) | 5–7, 48 × 16, (200, 88)                                              |
-| Three women | `0x7567` |   10 | 5             | —                       | 6–8 at (344, 120), 9–11 (48 × 24) at (368, 192), 12–14 at (440, 112) |
-| Two men     | `0x7980` |   11 | 10            | —                       | 0–4, 72 × 40, (216, 72); 5–9, 80 × 48, (136, 200)                    |
+| Scene       | Routine  | Part | Main          | Patch, at                           | Eye frames, at                                                       |
+| ----------- | -------- | ---: | ------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| João        | `0x5A90` |   12 | 0             | 4, 160 × 144, (304, 72), at the end | 1–3, 48 × 16, (368, 120)                                             |
+| Catalina    | `0x5F32` |    6 | 3             | 4, 336 × 232, (192, 48)             | 5–7, 48 × 24, (432, 120)                                             |
+| Otto        | `0x6409` |    5 | 6             | 7, 96 × 120, (152, 64)              | 8–10, 56 × 24, (184, 104)                                            |
+| Ernst       | `0x68B3` |    7 | 3             | 4, 120 × 120, (184, 64)             | 5–7, 48 × 16, (208, 112)                                             |
+| Pietro      | `0x6C90` |    8 | 3             | 4, 96 × 120, (360, 80)              | 5–7, 48 × 16, (376, 128)                                             |
+| Ali         | `0x70F8` |    9 | 3 (464 × 296) | 4, 104 × 128, (160, 48)             | 5–7, 48 × 16, (200, 88)                                              |
+| Three women | `0x7567` |   10 | 5             | —                                   | 6–8 at (344, 120), 9–11 (48 × 24) at (368, 192), 12–14 at (440, 112) |
+| Two men     | `0x7980` |   11 | 10            | —                                   | 0–4, 72 × 40, (216, 72); 5–9, 80 × 48, (136, 200)                    |
 
 Main pictures are 464 × 280 unless noted. Eye frame 0 is identical to the
 picture underneath; frames 1 and 2 close the eyes halfway and fully.
 
 ## Blinking
 
-After the patch, each scene runs a loop of steps, each waiting 2 units of
+With the face drawn, each scene runs a loop of steps, each waiting 2 units of
 the game's timer (`0x4808`, INT 66h F101h; about 60.3 units a second, see
 [Tick pacing](at-sea.md#tick-pacing)), so about 33 ms a step:
 
