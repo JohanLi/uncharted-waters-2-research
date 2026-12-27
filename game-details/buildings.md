@@ -1526,9 +1526,11 @@ Dice is poker dice against two opponents: each of the three rolls five dice
 (the columns 1–5) up to three times (`0x3576D`, `random(6)` at `0x357E0`).
 The player can stop early (raw 984, “Is this throw final?”) or hold dice,
 which stay held for the rest of the turn. An opponent holds every die that
-matches another and always takes all three throws (`0x34FE9`). A one counts
-as six (`0x35D2E`), so ones are the highest face; stored die value 0 is
-assumed to be the one-pip face.
+matches another and always takes all three throws (`0x34FE9`). The stored
+values 0–5 are the faces with one to six pips: `0x34F4A` draws picture `value`
+of `DATA1.009`'s six faces, which run from one pip to six. Before scoring, a
+stored 0 becomes 6 (`0x35D2E`), above the 5 of a six, so ones are the highest
+face, and a one and a six do not match.
 
 After every throw, `0x356EE` sorts the five dice in ascending order of stored
 face, and their hold flags move with them, so the ones (stored 0) sit at the

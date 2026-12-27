@@ -1471,10 +1471,13 @@ the player can change for their own ships:
 | Chase    | Chase or Defend           | `0x01`, none         |
 | Method   | Fire or Rush              | `0x10`, none         |
 
-These Strategy names are the Order List's (`0x10474–0x1048A`, strings from
-`DS:0x90F2`). The Plan screen names the same bit differently (`0x1072A`):
-`0x04` is “Pack” and no bit “Fanout”, so Plan's Pack is the Order List's Fight
-Back and Plan's Fanout is its Pack.
+These Strategy names never appear in the English game, only in the Chinese
+version's Order List ([version differences](version-differences.md)). They come from a routine at
+`0x10470` (strings from `DS:0x90F2`), which also prints Chase or Defend; no
+call or stored pointer in `MAIN.EXE` leads to it. The Order List calls only the
+next routine, `0x104B0` (at `0x105FA`), for Tactic, Method, and Target. The
+Plan screen names the same bit differently (`0x1072A`): `0x04` is “Pack” and no
+bit “Fanout”, so Plan's Pack is Fight Back here and Plan's Fanout is Pack.
 
 At the start of a battle every ship gets (`0x14463`):
 
@@ -1501,8 +1504,7 @@ Rush, even when it has shot.
 [Plan](#plan-and-order) shows and toggles the player's flagship's own orders
 byte (`0x1077B`, `0x107FF–0x10817` on the unit at `DS:0xA03C`), so it always
 opens on Fight, Fanout, and Defend, the settings of `0x22`. Leaving it without
-a change clears the low four bits of every escort's orders (`0x108AD`): the
-Order List's Pack, Escape, and Defend, so the escorts stop attacking and move
+a change clears the low four bits of every escort's orders (`0x108AD`): Pack (Plan's Fanout), Escape, and Defend, so the escorts stop attacking and move
 to the least exposed hex.
 
 The Strategy and Tactic select how a ship moves (`0xF6D2`, far-pointer table

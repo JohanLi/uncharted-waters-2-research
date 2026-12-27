@@ -162,16 +162,19 @@ and Piracy Fame.
 The Prince Alberto and Duke Franco story script sequence awards a fixed 1,000
 Piracy Fame and 1,000 Adventure Fame.
 
-Otto's Armada campaign (`SNR3` section 4) contains two fixed awards of 1,000
-Piracy Fame, each capped at 50,000:
+Otto's story script (`SNR3`) contains five fixed Piracy Fame awards:
 
 | Story event                                               | `SNR3` offsets  | Piracy Fame |
 | --------------------------------------------------------- | --------------- | ----------: |
+| First day at sea after the stolen galleon leaves Seville  | `0x095F–0x096E` |         300 |
+| After the battle with the Spanish fleet from Seville      | `0x0A8E–0x0A9D` |         500 |
+| Keeping the Pub appointment with Catalina                 | `0x0E71–0x0E80` |         500 |
 | After the Nantes battle, when the other ships have sailed | `0x1631–0x164F` |       1,000 |
 | After the Santo Domingo battle, before the Amazon search  | `0x173C–0x175A` |       1,000 |
 
-Each award runs in an after-naval-battle route (`0xA2FF`), following messages
-386–388 and 394–397 respectively.
+The last two belong to the Armada campaign (section 4) and are capped at
+50,000; the first three have no cap. The Armada awards run in after-naval-battle
+routes (`0xA2FF`), following messages 386–388 and 394–397 respectively.
 
 Catalina receives Piracy Fame through the ordinary naval-victory calculation
 during her combat-focused story; her story script bytecode does not contain an
