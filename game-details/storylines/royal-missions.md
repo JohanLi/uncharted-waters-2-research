@@ -204,8 +204,10 @@ has the following stages:
    information.
 3. That Guild names a sailor who knows about the treasure. The sailor may be
    anywhere; a Pub's **Treat** can report the sailor's current port.
-4. Gossiping with or Treating the named sailor in a Pub offers the artifact's
-   map for **1,000 gold pieces**.
+4. Choosing any command for the named sailor offers the artifact's map for
+   **1,000 gold pieces**: Treat, Gossip or Hire in a Pub, Meet or Hire in a
+   Lodge (`0x2E899` and `0x2E8A2`, which run the Pub's `0x2C283` and
+   `0x2C4EE`). Of the 41 possible sailors, 11 only ever stay in Lodges.
 5. After obtaining the map, going ashore at the treasure's site and choosing
    **Search** recovers the artifact. Reaching the site without the map is
    insufficient.

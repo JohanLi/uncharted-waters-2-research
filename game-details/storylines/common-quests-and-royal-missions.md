@@ -343,7 +343,9 @@ player.
 
 ### Collection and hand-over
 
-The debtor is met through the Pub (`MAIN.EXE 0x2C021`, documented under
+The debtor is met through the Pub or, for the 11 of the 41 sailors who only
+ever stay there, the Lodge, whose Meet and Hire run the Pub's routines
+(`MAIN.EXE 0x2C021`, documented under
 [Pub command dialogue](../buildings.md#pub-command-dialogue)). The debtor pays
 `variable 19 × 50,000` gold (announced as Gold Ingots) unless `random(100)`
 exceeds the protagonist's Luck and `random(3)` is 0, in which case the debtor
