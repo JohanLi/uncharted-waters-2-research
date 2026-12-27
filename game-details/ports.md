@@ -795,14 +795,21 @@ is faded out first and the game waits for that, 1.37 seconds: on the black
 screen when entering a town, and in the building, before the town is drawn
 again, after a visit ([Music](music.md#where-the-wait-falls)).
 
-| Track  | Market IDs    | Markets                                                        |
-| ------ | ------------- | -------------------------------------------------------------- |
-| `0x0A` | 0, 1, 2       | Iberia, northern Europe, the Christian Mediterranean           |
-| `0x0B` | 3, 5, 6, 7, 8 | North Africa, West Africa, both New World markets, East Africa |
-| `0x0C` | 4, 9          | Istanbul, the Levant and Black Sea; the Middle East            |
-| `0x0D` | 10            | India                                                          |
-| `0x0E` | 11, 12        | Southeast Asia, the Far East                                   |
-| `0x0F` | —             | All 30 supply ports                                            |
+| Track  | Piece            | Market IDs    | Markets                                                        |
+| ------ | ---------------- | ------------- | -------------------------------------------------------------- |
+| `0x0A` | Mast in the Mist | 0, 1, 2       | Iberia, northern Europe, the Christian Mediterranean           |
+| `0x0B` | Empty Eyes       | 3, 5, 6, 7, 8 | North Africa, West Africa, both New World markets, East Africa |
+| `0x0C` | Moslem Dance     | 4, 9          | Istanbul, the Levant and Black Sea; the Middle East            |
+| `0x0D` | The Mahout       | 10            | India                                                          |
+| `0x0E` | Land of Luxury   | 11, 12        | Southeast Asia, the Far East                                   |
+| `0x0F` | Supply Port      | —             | All 30 supply ports                                            |
+
+The pieces' names are those of the MIDI files in `music/generated`, not the
+game's. The files are arrangements, but the notes `FMDRV.COM`'s player
+(`0x2A2`, `0xC79`) reads from each track's song data (`D2.MML`, by the driver's
+track number at `DS:0x903C`; [Music](music.md#playing-a-track)) share 30–92% of
+their phrases with the file of that name and at most 1% with any of the
+other 20.
 
 ## Storage layout
 
