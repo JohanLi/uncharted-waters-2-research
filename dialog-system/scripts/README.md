@@ -108,9 +108,9 @@ For a complete New Ship order at the listed price, use
 `new-ship:MODEL:MATERIAL:yes:yes:BUNKS:GUNS:yes`; the two `yes` values
 confirm the design and price. To negotiate, replace the second `yes` with
 `no:OFFER`, for example
-`new-ship:MODEL:MATERIAL:yes:no:OFFER:BUNKS:GUNS:yes`. A `cancel` in place of
-the bunk or gun input leaves the paid order with its model-default capacity
-allocation. A below-minimum offer ends the attempt, with the refusal line and
+`new-ship:MODEL:MATERIAL:yes:no:OFFER:BUNKS:GUNS:yes`. A paid order can't be
+left without a layout: a `cancel` in place of the bunk input asks for it again,
+and one in place of the gun input returns to the bunks. A below-minimum offer ends the attempt, with the refusal line and
 possible same-day Shipyard ejection dependent on gameplay RNG.
 If all ten active and thirty reserve slots are occupied, New Ship first opens
 the shared sale sequence after raw message 167. Select and confirm the ship,

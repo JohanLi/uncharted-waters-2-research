@@ -4839,10 +4839,11 @@ function shipyardNewShipCommand(
     5,
     3 + Math.floor(Math.max(0, industry - 500) / 200),
   );
-  const materials =
-    model.id === 22
-      ? ["Steel"]
-      : ["Teak", "Cedar", "Beech", "Oak", "Copper"].slice(0, materialCount);
+  // A Tekkousen is offered all six, whatever the Industry (0x31A81).
+  const materials = ["Teak", "Cedar", "Beech", "Oak", "Copper", "Steel"].slice(
+    0,
+    model.id === 22 ? 6 : materialCount,
+  );
   const material =
     path[2] &&
     materials.find(
@@ -4862,7 +4863,7 @@ function shipyardNewShipCommand(
       uncertainties: [],
       notes: path[2] ? [`Unknown hull material: ${path[2]}.`] : [],
     });
-  const materialIndex = material === "Steel" ? 6 : materials.indexOf(material);
+  const materialIndex = materials.indexOf(material);
   const factor = materialIndex + 8;
   const durability = Math.min(
     100,
@@ -5024,37 +5025,22 @@ function shipyardNewShipCommand(
     `create a ${material} ${model.name} construction order at this port`,
   ];
   const bunkInput = path[nextInput];
-  const defaultCargo = model.capacity - model.usedCrew - model.usedGuns;
-  if (bunkInput && normalizedCommand(bunkInput) === "cancel")
-    return result(path, {
-      confidence: negotiationUncertainties.length ? "ambiguous" : "decoded",
-      disposition: "completed",
-      dialogue: [
-        ...orderedDialogue,
-        line(data, 258, speaker),
-        line(data, 262, speaker, [constructionDays]),
-      ],
-      menu: MENUS[0x02]!,
-      effects: [
-        ...orderEffects,
-        `retain default allocation of ${model.usedCrew} crew bunks, ${model.usedGuns} gun spaces, and ${defaultCargo} cargo spaces`,
-        `set construction time to ${constructionDays} days`,
-      ],
-      uncertainties: negotiationUncertainties,
-      notes,
-    });
-  if (bunkInput === undefined)
+  // The layout can't be left unset: New Ship makes the bunks input
+  // uncancelable (0x31CC5), and a cancel of the gun spaces returns to it
+  // (0x311DF-0x311E6).
+  const bunksCanceled =
+    bunkInput !== undefined && normalizedCommand(bunkInput) === "cancel";
+  if (bunkInput === undefined || bunksCanceled)
     return result(path, {
       confidence: negotiationUncertainties.length ? "ambiguous" : "decoded",
       disposition: "shown",
       dialogue: [...orderedDialogue, line(data, 258, speaker)],
-      menu: [
-        `Enter ${model.minimumCrew}–${model.maximumCrew} crew bunks`,
-        "Cancel",
-      ],
+      menu: [`Enter ${model.minimumCrew}–${model.maximumCrew} crew bunks`],
       effects: orderEffects,
       uncertainties: negotiationUncertainties,
-      notes,
+      notes: bunksCanceled
+        ? [...notes, "The crew-bunks input cannot be canceled."]
+        : notes,
     });
   const bunks = Number(bunkInput);
   if (
@@ -5070,21 +5056,16 @@ function shipyardNewShipCommand(
   if (gunInput && normalizedCommand(gunInput) === "cancel")
     return result(path, {
       confidence: negotiationUncertainties.length ? "ambiguous" : "decoded",
-      disposition: "completed",
+      disposition: "shown",
       dialogue: [
         ...orderedDialogue,
         line(data, 258, speaker),
         line(data, 259, speaker),
-        line(data, 262, speaker, [constructionDays]),
       ],
-      menu: MENUS[0x02]!,
-      effects: [
-        ...orderEffects,
-        `retain default allocation of ${model.usedCrew} crew bunks, ${model.usedGuns} gun spaces, and ${defaultCargo} cargo spaces`,
-        `set construction time to ${constructionDays} days`,
-      ],
+      menu: ["Re-enter crew bunks"],
+      effects: orderEffects,
       uncertainties: negotiationUncertainties,
-      notes,
+      notes: [...notes, "Canceling the gun spaces returns to the crew bunks."],
     });
   if (gunInput === undefined)
     return result(path, {

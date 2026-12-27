@@ -1563,21 +1563,31 @@ test("resolves Shipyard model lists, repairs, remodeling, and investment", async
   );
   assert.equal(randomAdvice.command?.confidence, "ambiguous");
   assert.match(randomAdvice.command?.uncertainties[0] ?? "", /gameplay RNG/);
-  const canceledCapacity = ordinaryBuildingEntry(
-    save,
-    1,
-    0x02,
-    true,
-    [],
-    [],
-    data,
-    ["new-ship", "1", "Beech", "yes", "yes", "cancel"],
-  );
-  assert.equal(canceledCapacity.command?.disposition, "completed");
-  assert.match(
-    canceledCapacity.command?.effects[2] ?? "",
-    /default allocation/,
-  );
+  // The layout can't be canceled: the bunks input stays open, and a cancel of
+  // the gun spaces returns to it (MAIN.EXE 0x31CC5, 0x311DF-0x311E6).
+  for (const [inputs, menu] of [
+    [["cancel"], /crew bunks/],
+    [["20", "cancel"], /Re-enter crew bunks/],
+  ] as const) {
+    const canceledLayout = ordinaryBuildingEntry(
+      save,
+      1,
+      0x02,
+      true,
+      [],
+      [],
+      data,
+      ["new-ship", "1", "Beech", "yes", "yes", ...inputs],
+    );
+    assert.equal(canceledLayout.command?.disposition, "shown");
+    assert.equal(canceledLayout.command?.menu.length, 1);
+    assert.match(canceledLayout.command?.menu[0] ?? "", menu);
+    assert.ok(
+      !canceledLayout.command?.effects.some((effect) =>
+        /construction time/.test(effect),
+      ),
+    );
+  }
   const unaffordableOrder = ordinaryBuildingEntry(
     setGold(save, 1, 500),
     1,
@@ -1679,6 +1689,30 @@ test("resolves Shipyard model lists, repairs, remodeling, and investment", async
     assert.deepEqual(hulls.command?.menu, materials);
   }
   save.writeUInt16LE(1_000, metadata + 6);
+
+  // Sakai builds the Tekkousen, which can have any of the six hulls; Steel is
+  // material 5, so 130% (MAIN.EXE 0x31A81, 0x31AF1).
+  const sakaiSave = Buffer.from(save);
+  const sakai = base + 0x5966 + 98 * 0x25;
+  sakaiSave[base + 0x0a] = 98;
+  sakaiSave.writeUInt16LE(1_000, sakai + 6);
+  const tekkousen = (...path: string[]) =>
+    ordinaryBuildingEntry(sakaiSave, 1, 0x02, true, [], [], data, [
+      "new-ship",
+      "Tekkousen",
+      ...path,
+    ]).command;
+  assert.deepEqual(tekkousen()?.menu, [
+    "Teak",
+    "Cedar",
+    "Beech",
+    "Oak",
+    "Copper",
+    "Steel",
+  ]);
+  assert.ok(
+    tekkousen("Steel")?.notes.some((note) => /90 × 13 \/ 10/.test(note)),
+  );
 
   const usedStock = base + 0x6e5c;
   save[base + 0x1d85] = 1;

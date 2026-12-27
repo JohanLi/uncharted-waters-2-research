@@ -80,8 +80,8 @@ const SHIP_CONFIGURED_GUNS_OFFSET = 0x13;
 const SHIP_CARGO_CAPACITY_OFFSET = 0x16;
 const TEKKOUSEN_MAXIMUM_CREW = 300;
 const TEKKOUSEN_CARGO_CAPACITY = 1100;
-// Tekkousen is automatically built with Steel, but ship construction caps
-// material-adjusted durability at 100.
+// Ship construction caps material-adjusted durability at 100, which a
+// Tekkousen (90) reaches with a Copper or Steel hull.
 const TEKKOUSEN_DURABILITY = 100;
 const TEKKOUSEN_TACKING = 80;
 const TEKKOUSEN_POWER = 85;
