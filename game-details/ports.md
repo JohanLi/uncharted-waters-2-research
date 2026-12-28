@@ -331,7 +331,9 @@ the message (`0x37944`).
 Words wrap against the right margin `DS:0x87FA`, which is inclusive: before
 each character the text routine measures the next word (`0x9D11`) and breaks
 the line when the cursor plus its length passes the margin (`0x97E8–0x97F7`),
-so a line holds `right − left + 1` characters. The vendor's window
+so a line holds `right − left + 1` characters. When a text continues on a line
+and its first word wraps, that word's first two letters are drawn on the same
+spot, since the first doesn't move the cursor (`0x9E64`). The vendor's window
 (`0:0x8D95`, `0xE39F–0xE3CF`: a frame at column 30, y 8, 30 columns by 128)
 sets margins 32 and 56, 25 characters; the crew's portrait panels at `0xD0CD`
 set column + 11 to column + 36, 26 characters.

@@ -478,13 +478,15 @@ first (`0x244A4–0x244AD`), so a ship left with no crew has health 0.
 Leaving with men in the pool asks “We will dismiss %d men. Is this OK?” (231);
 No continues.
 
-**Wages** (`0x26280` → `0x260C9`) lists the mates. One with Loyalty 80 or
-more answers “You don't have to worry about my wages. I like working for
-you!” (220). Otherwise the Bookkeeper-first spokesman (`0:0x8F3F`,
-`0x26130`) asks the new wage (222, or 221 when it is the spokesman's own)
-from the current wage to 2,000; the mate thanks (223), Loyalty rises by a fifth of the raise, up to 100, and the wage byte
-becomes the amount ÷ 10. Canceling the number pad (`DS:0x8E9E`, `0x26166`)
-restores the window (`0x261FF`) and the mate list opens again (`0x2629F`).
+**Wages** (`0x26280` → `0x260C9`) lists the mates. One with Loyalty 80 or more
+answers “You don't have to worry about my wages. I like working for you!” (220).
+Otherwise the Bookkeeper-first spokesman (`0:0x8F3F`, `0x26130`) asks the new
+wage (222, or 221 when it is the spokesman's own) from the current wage to
+2,000; the mate thanks (223), Loyalty rises by a fifth of the raise, up to 100,
+and the wage byte becomes the amount ÷ 10. A raise from 100 to 109 therefore
+adds 1 Loyalty and costs nothing. Canceling the number pad (`DS:0x8E9E`,
+`0x26166`) restores the window (`0x261FF`) and the mate list opens again
+(`0x2629F`).
 
 **Rations** (`0x26045`) opens a window at (456, 224), 176 × 96, with Water and
 Food at x 472, y 240 and 272, the slider arrows at x 512 and 600, the short

@@ -132,7 +132,8 @@ needed, raw index 547 reports the difference. If the requirement is already
 met, raw index 754 says that a noble person is searching for the protagonist.
 The title portion is omitted for a Pirate. This reading uses the executable's
 ten-value title table, whose Marquis-to-Duke entry is 40,000; it does not use
-the royal-mission eligibility formula's 40,500 boundary.
+the royal-mission eligibility formula's 40,500 boundary. For a Duke it reads the
+word past the table, 63,332 (`0x333FB`).
 
 **Love** reads the local waitress's favor, when an eligible one exists. Its
 exact eligibility test and favor ranges are documented in
@@ -512,6 +513,8 @@ the previous name and ends the command without asking again
 (`0x2E4A7–0x2E4C5`), while raw index 928 confirms a unique name and includes
 it in the response. Selecting the existing
 name is allowed because the current port is excluded from the duplicate scan.
+The routine returns no set value, but the menu reads one as “has sailed”
+(`0x2E54E`), so it can close after a rename or a cancel.
 
 ### Item Shop command dialogue
 
@@ -724,8 +727,11 @@ A failed escape from a hostile Palace reception
 ([Friendship](friendship.md#palace)) cuts the bank balance as well as the
 carried gold. The handler at `0x3080F` adds `trunc(gold × 4 / −5)` to the
 carried gold (`0x308E9–0x30908`) and `trunc(B × 4 / −5)` to the balance
-(`0x3090C–0x30949`). Savings therefore keep a fifth, and a debt is likewise
-reduced to a fifth of what was owed.
+(`0x3090C–0x30949`). This normally leaves a fifth of each, with two
+exceptions. `gold × 4` overflows from 536,870,912 gold on (`0x308F8`), and that
+amount becomes 966,367,641. The balance's remainder is stored as an unsigned
+byte (`0x30949`), so a reduced debt that isn't a round hundred comes out 256 too
+high: a debt of 950 becomes savings of 66.
 
 | Command  | Branch or stage                         |     Raw index | Substitution or continuation                                             |
 | -------- | --------------------------------------- | ------------: | ------------------------------------------------------------------------ |
@@ -1112,6 +1118,9 @@ maximum purchase = min(available, fleet free-crew capacity,
                        floor(on-hand gold / price per sailor))
 ```
 
+Only the low 16 bits of the gold division are kept (`0x2B330`), so gold for
+65,546 sailors counts as gold for 10.
+
 Buying Treat during the same visit can raise `E` before Recruit Crew is
 selected. The three response strings distinguish a pool of at least 20,
 1–19, or zero; they are not a random success/failure roll. The hired sailors
@@ -1275,7 +1284,8 @@ order:
      line follows: raw 131, “It's known for its %s.”, with the port's
      specialty goods (metadata `+0x1C`, names at `DS:0x92A`), or raw 742,
      “You might want to visit there someday.” for a port without one. The
-     port is not marked known. If all ten tries fail, nothing is said.
+     port is not marked known. If all ten tries fail, nothing is said. The hidden
+     bit `0x20` isn't tested, so João can hear about Sakai and Nagasaki early.
 
 This command has no story-script-dispatch call, and it returns to the Pub menu
 afterward.
@@ -1817,6 +1827,11 @@ The delivery capacity check counts both active and construction-pending ships
 in active-fleet slots; a pending ship can therefore still occupy one of the ten
 slots.
 
+By the time crew, guns, and cargo are handed over, the two ships have changed
+slots, and the old ship is passed as both (`0x31756`, `0x31769–0x31776`). It is
+sold with everything aboard. The slots are also closed up first (`0x3175B`), so
+with an earlier reserve slot free, another ship can be sold instead.
+
 **Used Ship** begins at `0x31DE9`; its price-negotiation helper begins at
 `0x317FD`. Before the stock list, the game checks whether another mate can
 captain a ship and whether the fleet has fewer than ten active ships. A full
@@ -1845,6 +1860,12 @@ eight characters. It marks the purchased stock slot empty when that naming
 step completes. Canceling the name input repeats the prompt rather than
 undoing the purchase. The selected stock slot matters when the list contains
 duplicates.
+
+In a trade-in the new ship takes the old one's slot. The transfer clears the gun
+type before copying it from that same slot (`0x31301–0x31310`), so the guns stay
+aboard with type 0, which has no [range](naval-battle.md#guns). The old ship's
+record is never freed, and once all 40 are in use, the next ship overwrites
+record 0 (`0x30C5E–0x30C8D`).
 
 Used Ship feeds the selected model's unmodified catalog base price into the
 same index and negotiation routine; its stored hull material does not change

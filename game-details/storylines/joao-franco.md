@@ -110,8 +110,11 @@ points toward the intended sequence.
 8. In the tutorial, Rocco suggests making Enrico the bookkeeper (a Yes/No
    prompt). **Yes** sets Enrico's duty byte to 4 (Bookkeeper) and, unless
    Rocco already has duty 3, makes Rocco First Mate (`0x0747–0x076A`). **No**
-   leaves the duties unchanged. Either answer sets flag 10, and the tutorial
-   does not replay; neither answer blocks progression.
+   leaves the duties unchanged, but `E9 0B` also clears flags 8 and 9. Until
+   João sails, Father Felippe makes his gold offer again, and the Item Shop
+   writes Marco's rapier into slot 2 again, over whatever is there. Either
+   answer sets flag 10, and the tutorial does not replay; neither answer blocks
+   progression.
 9. Set sail. The first midnight at sea (voyage day 1) advances the opening
    subsection. On voyage day 3, Rocco discovers the stowaway who calls himself
    Domingo; Domingo (sailor 71) joins the roster (`FB 47` at `0x0937`), and

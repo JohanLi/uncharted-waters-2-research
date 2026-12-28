@@ -505,27 +505,27 @@ the 24 × 24 shape at `DATA1.014` 0x2840 (`0x36CBC`), for which the position
 the game reads is the mouse driver's plus 16 on both axes
 ([The pointer](#the-pointer)).
 
-The tile picker (`0x1AEEB`, also used by View at `0x25470`) takes 24 × 24
-cells of 16 pixels from (96, 8) and moves a 2 × 2-tile box over columns and
-rows 0–22, starting on the fleet. The box is the 32 × 32 stencil at
-`DATA1.014` 0x3820, corner brackets and a center cross, in color 7 (blit
-mode 0x407, `0x1AD30–0x1AD6D`). The arrow keys or 8, 2, 4, 6 move it one
-tile, wrapping at the edges. Enter confirms; Esc, 0 or the right button
-cancel. The pointer is confined to the view (`1E5F:0x3218`, `0x1AF69`).
-While the button is held the box follows it, with its top-left cell at
-(pointer − origin − 16) / 16, truncated, on each axis (`0x1AD87`). The
-pointer is therefore in the box's lower-right cell, and with the wheel's
-offset, the box's corner is the cell under the wheel picture's top-left
-corner. Release confirms (`0x1AE4D`).
-Canceling leaves the fleet anchored. The chosen tile becomes fleet `+4/+6`.
-If a port's top-left tile is chosen (`0x20DC2`), the target moves to the
-first of 12 tiles around the port (offsets (0, −2), (0, 2), (2, 0), (−2, 0),
-(−1, −2), (1, −2), (2, −1), (2, 1), (−1, 2), (1, 2), (−2, −1), (−2, 1),
-`0x294E0`) that is water for the fleet's 2 × 2 block and reachable in the
-loaded 72 × 72 area (`0x2957E`, `0x28FE5`). Each try writes its tile to the
-target (`0x29546–0x29553`), so with none the target is left on the last one,
-the port's tile + (−2, 1). The fleet word `+0x0C` becomes `0x6000`, the
-anchor is lifted and bit `0x80` set (`0x36D4A–0x36DB6`).
+The tile picker (`0x1AEEB`, also used by View at `0x25470`) takes 24 × 24 cells
+of 16 pixels from (96, 8) and moves a 2 × 2-tile box over columns and rows 0–22,
+starting on the fleet. The box is the 32 × 32 stencil at `DATA1.014` 0x3820,
+corner brackets and a center cross, in color 7 (blit mode 0x407,
+`0x1AD30–0x1AD6D`). The arrow keys or 8, 2, 4, 6 move it one tile, wrapping at
+the edges. Enter confirms; Esc, 0 or the right button cancel. The pointer is
+confined to the view (`1E5F:0x3218`, `0x1AF69`). While the button is held the
+box follows it, with its top-left cell at (pointer − origin − 16) / 16,
+truncated, on each axis (`0x1AD87`). The pointer is therefore in the box's
+lower-right cell, and with the wheel's offset, the box's corner is the cell
+under the wheel picture's top-left corner. Release confirms (`0x1AE4D`).
+Canceling leaves the fleet anchored. The chosen tile becomes fleet `+4/+6`. If a
+port's top-left tile is chosen (`0x20DC2`), the target moves to the first of 12
+tiles around the port (offsets (0, −2), (0, 2), (2, 0), (−2, 0), (−1, −2), (1,
+−2), (2, −1), (2, 1), (−1, 2), (1, 2), (−2, −1), (−2, 1), `0x294E0`) that is
+water for the fleet's 2 × 2 block and reachable in the loaded 72 × 72 area
+(`0x2957E`, `0x28FE5`). Each try writes its tile to the target
+(`0x29546–0x29553`), so with none the target is left on the last one, the port's
+tile + (−2, 1). A port's other three tiles aren't recognized as the port. The
+fleet word `+0x0C` becomes `0x6000`, the anchor is lifted and bit `0x80` set
+(`0x36D4A–0x36DB6`).
 
 While bit `0x80` is set, the heading is recomputed every tick (`0x371C5`)
 with the computer fleets' routines
@@ -554,24 +554,26 @@ Port Call are disabled (`0x266DD–0x266F0`).
 ### Auto Sail
 
 **Auto Sail** (`0x36DC3`) needs a First Mate with Celestial Navigation;
-otherwise the crew spokesman says message 855 or 856, “To automatically sail
-to a port, you need a first mate who has the skill of Celestial Navigation.”
-It lists the known ports in ID order (`0x1850E`, list type 5 at column 60,
-y 120, 16 columns by 10 rows) and sets the chosen port's position as the
-target, fleet `+0x0C` to `0x4000`, the fleet's objective to 0, lifts the
-anchor and sets bit `0x80`. The fleet then follows a route through the
-622-node navigation graph
-([The world-navigation graph](npc/fleet-navigation.md#the-world-navigation-graph)),
-using the player's copy of the search, which follows links only into nodes
-marked as charted (`0x28C14`). The marks come from a bitmap at save-slot
-offset `0x3A2`, one bit per node (most significant first), set for each node
-whose chart cell is charted (`0x2883E`) at a new game, after each Port
-Call's voyage award, and on entering a village; it is applied to the graph
-when the fleet goes to sea (`0xD88D–0xD8D8`). After the last graph node the
-target becomes exact, and since the port's tile is land, `0x295B8` replaces
-it with a reachable tile beside the port as above. Arrival brings the Port
-Call question; answering No starts destination mode. `DS:0x1189` bit `0x40`
-is tested with `0x80` (`0x371C6`), but nothing in `MAIN.EXE` sets it.
+otherwise the crew spokesman says message 855 or 856, “To automatically sail to
+a port, you need a first mate who has the skill of Celestial Navigation.” It
+lists the known ports in ID order (`0x1850E`, list type 5 at column 60, y 120,
+16 columns by 10 rows) and sets the chosen port's position as the target, fleet
+`+0x0C` to `0x4000`, the fleet's objective to 0, lifts the anchor and sets bit
+`0x80`. The fleet then follows a route through the 622-node navigation graph
+([The world-navigation
+graph](npc/fleet-navigation.md#the-world-navigation-graph)), using the player's
+copy of the search, which follows links only into nodes marked as charted
+(`0x28C14`). If the charted nodes don't connect the fleet to the destination,
+the search runs out, but a route is still built (`0x28DC2`), and the nodes after
+the fleet's own are read from outside the search's list. The marks come from a
+bitmap at save-slot offset `0x3A2`, one bit per node (most significant first),
+set for each node whose chart cell is charted (`0x2883E`) at a new game, after
+each Port Call's voyage award, and on entering a village; it is applied to the
+graph when the fleet goes to sea (`0xD88D–0xD8D8`). After the last graph node
+the target becomes exact, and since the port's tile is land, `0x295B8` replaces
+it with a reachable tile beside the port as above. Arrival brings the Port Call
+question; answering No starts destination mode. `DS:0x1189` bit `0x40` is tested
+with `0x80` (`0x371C6`), but nothing in `MAIN.EXE` sets it.
 
 ### Another fleet's details and pirate disguises
 
@@ -1771,7 +1773,9 @@ instruments (7) at `0x2F75F`, voyager's aids (8) at `0x2F5C9`, emergency
 items (9) at `0x2F6C2`, and maps (`0x0C`) at `0x2F8BC`
 ([Treasure maps](#treasure-maps)). Any other item answers that it cannot be
 used here (`0x2F4E4`). An emergency item (Rat Poison, Balm, Lime Juice) is
-used up whether or not it had anything to do (`0x2F6EF`).
+used up whether or not it had anything to do (`0x2F6EF`). After the last item
+is used up, the menu opens an empty list (`0x2F971–0x2F991`). Enter there picks
+the old list's first entry, so that item can be used again and again.
 
 Every Use line, and Equip's messages 148, 339 and 378, appears in a window
 at column 18, y 48, 28 columns by 96, style 0, opened with its shadow

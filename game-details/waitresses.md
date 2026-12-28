@@ -266,6 +266,9 @@ and while carrying the recovered artifact it comments on that artifact. These
 answers do not select the informant, reveal the exact person or port, advance
 the search, or complete the mission.
 
+For Deliver Letter it says 590, “If you are looking for %s,”, but no port name is
+passed (`0x2CE34`), so the name is left out.
+
 The artifact reaction adds **10 favor**, capped at 100, if day flag `0x40`
 (`DS:0xE34`) is clear, then sets that flag (`0x2CDDE`). It therefore shares
 its once-a-day gate, cleared at midnight, with a nonpreferred story. A

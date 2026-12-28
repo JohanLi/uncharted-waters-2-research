@@ -376,6 +376,13 @@ A stuck fleet is therefore released when the player enters port or when the
 player's movement shifts the loaded area far enough that the fleet falls
 outside it; being off screen alone is not enough.
 
+In port, the town map fills the sea area's buffer (`DS:0x05F6`), but the area
+test (`0x288F0`) doesn't check for that. Fleets in the area are then steered by
+the town's tiles.
+
+When `0x36EC1` finds no way, it returns `0xFFFF`, but the caller tests only for
+8 (`0x2038A`). Heading 255 reads past the direction tables, as two tiles south.
+
 ### Movement and speed of computer fleets
 
 Inside the area, computer fleets move with `0x200D0` at a speed from

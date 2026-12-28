@@ -29,12 +29,12 @@ damage are:
 |    `+0x16` | Boarding factor (below)                                                                                                                                                            |
 |    `+0x17` | Combat share of the crew, in percent: for the player's ships `100 −` the navigation share `−` a misread byte ([below](#combat-share)); for other fleets 25, or 50 on an oared ship |
 
-A player ship's shots are its supply of Shot, written back when the battle
-ends (`0x1466A`, `0x1607E`). A computer ship starts with
-`r + random(r)` shots, where `r` is a fifth of its model's maximum guns, or
-with only `random(r)` if it is an oared ship or belongs to a merchant fleet
-(fleet ID ending in 1–4) (`0x14677–0x146E3`). Each volley uses one shot, however many guns fire
-(`0x13CBD`).
+A player ship's shots are its supply of Shot, written back when the battle ends
+(`0x1466A`, `0x1607E`). A computer ship starts with `r + random(r)` shots, where
+`r` is a fifth of its model's maximum guns, or with only `random(r)` if it is an
+oared ship or belongs to a merchant fleet (fleet ID ending in 1–4, so pirate
+fleets 61–64 too) (`0x14677–0x146E3`). Each volley uses one shot, however many
+guns fire (`0x13CBD`).
 
 ### Combat share
 
@@ -323,25 +323,29 @@ list windows drag as in port; the Plan and Order windows use the grid picker
 | Item    | `0x10BEA` | `FC4:0x335C` returns 0                    |
 | Escape  | `0x10BF2` | the flagship is not on an edge (`0xEFBB`) |
 
-**Move** (`0xFD11`) marks the reachable hexes (`0x12FE1`) and shows message 767. Each pick of a marked neighbor ahead or 60° to either side adds a step,
-picking the course's end removes one, and canceling finishes; after 10 steps,
-or as soon as no hex is left in reach from the course's end (the marker
-routine `0xFB7A` returns 0, `0xFD6D–0xFD74`), it finishes at once. “Is it OK to follow this course?” (768) confirms; No
-starts over. The ship then moves one hex per step, 8 timer units each
-(`0xF76D`). With no steps, “In what direction should we set our sails?” (769)
-lets the ship turn 60° on the spot (`0xFF26`), which empties its turn charge.
-Only the two neighbors on the map are marked (`0x12A8A`), with the targets
-from where the ship lies (`0xFFFE` → `0xFB7A` → `0xF892`); unmarked hexes are
-ignored (`0x10EE6`), and canceling or picking the ship's own hex goes back to
-the menu (`0x10019`). The turned ship is redrawn and the game waits 8 units
-(`0x1002B` → `0x119F6`). The confirmation (768) keeps the last plotting view
-on screen: `0xFEC8` calls `0xFB7A` again, which redraws the marks still in
-the marker array from the last `0x12FE1` pass, the step arrows, and the
-targets from the course's end. When the course finished because nothing was
-left in reach, that pass ran from the course's end, so no reachable or
-next-step marks remain; after a tenth step no pass runs (`0xFEB5` jumps
-straight to `0xFEC8`), so the marks are still those from before that step. The attack prompt follows, and after a move
-or turn the turn ends whether or not a target is chosen.
+**Move** (`0xFD11`) marks the reachable hexes (`0x12FE1`) and shows message 767.
+Each pick of a marked neighbor ahead or 60° to either side adds a step, picking
+the course's end removes one, on screen only (below), and canceling finishes;
+after 10 steps, or as soon as no hex is left in reach from the course's end (the
+marker routine `0xFB7A` returns 0, `0xFD6D–0xFD74`), it finishes at once. “Is it
+OK to follow this course?” (768) confirms; No starts over. The ship then moves
+one hex per step, 8 timer units each (`0xF76D`). A removed step's end mark is
+written after the step instead of over it (`0xFDA5–0xFDAB`), so the ship still
+sails it unless another step replaces it. With no steps, “In what direction
+should we set our sails?” (769) lets the ship turn 60° on the spot (`0xFF26`),
+which empties its turn charge. Only the two neighbors on the map are marked
+(`0x12A8A`), with the targets from where the ship lies (`0xFFFE` → `0xFB7A` →
+`0xF892`); unmarked hexes are ignored (`0x10EE6`), and canceling or picking the
+ship's own hex goes back to the menu (`0x10019`). The turned ship is redrawn and
+the game waits 8 units (`0x1002B` → `0x119F6`). The confirmation (768) keeps the
+last plotting view on screen: `0xFEC8` calls `0xFB7A` again, which redraws the
+marks still in the marker array from the last `0x12FE1` pass, the step arrows,
+and the targets from the course's end. When the course finished because nothing
+was left in reach, that pass ran from the course's end, so no reachable or
+next-step marks remain; after a tenth step no pass runs (`0xFEB5` jumps straight
+to `0xFEC8`), so the marks are still those from before that step. The attack
+prompt follows, and after a move or turn the turn ends whether or not a target
+is chosen.
 
 The battle's questions (768, 770, 775, 776) clear the message box and print
 there in color 7 (`DS:0xA132`); their YES/NO buttons go through `0x11168`,
@@ -458,7 +462,8 @@ canceling the ship pick returns to the menu (`0x10BAA–0x10BBB`):
   the target's unit byte `+0x0D` has bit `0x20` (sides 2 and 3, the assisting
   fleets), Enemy otherwise (`0x109EE`; the Order List's `0x104EA` likewise). Choosing Target without
   one marks the enemies and asks “Select your target.” (774); with one it is
-  cleared.
+  cleared. The pick compares positions only (`0x110D8`), and a lost ship keeps
+  its position, so it can be chosen instead of a ship now on its hex.
 
 ### Animations
 
