@@ -14,8 +14,8 @@ import { FIGUREHEADS } from "../ships/figureheads.js";
 
 // Copies the exporters' output that the wiki uses into the site, which keeps
 // a committed snapshot and never reads this repo. Run the exporters first
-// (`pnpm extract-all`). The site defaults to ../uncharted-waters-2, next to
-// this repo; pass `--site <path>` for another location.
+// (`pnpm extract-all`). The site defaults to uncharted-waters-2, inside this
+// repo; pass `--site <path>` for another location.
 
 const JSON_FILES = [
   "scripts/sailors/output/sailors.json",
@@ -42,7 +42,7 @@ const JSON_FILES = [
 const siteArgument = process.argv.indexOf("--site");
 const site = resolve(
   siteArgument === -1
-    ? join(repoRoot, "..", "uncharted-waters-2")
+    ? join(repoRoot, "uncharted-waters-2")
     : process.argv[siteArgument + 1]!,
 );
 
