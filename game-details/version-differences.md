@@ -135,21 +135,39 @@ The commands are the same, but they are grouped differently:
 
 ### Bugs only the Chinese version has
 
-| Bug                                             | Where                                      | What happens                                                                                                                               |
-| ----------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Catalina's Fame gate                            | `SNR2.DAT` CN `0x24AE`, EN `0x2504`        | The voyage-day-5 route of section 7 starts with `F0`, which advances the story, before testing 30,000 Fame and piracy. It always advances. |
-| Steel for the wrong ship                        | CN `0x30CE4`, EN `0x31A81`                 | The test is for ship type 24 (Kansen), not 22 (Tekkousen).                                                                                 |
-| Discoveries 90–97 missing from **Tell Stories** | CN `0x2BBAB`, EN `0x2C78E`                 | The list stops after 90 records, not 100.                                                                                                  |
-| Allied Ports mission without an upper limit     | `SNR0.DAT` CN `0x220A`, EN `0x23E9–0x241B` | English also accepts 95 allied ports, for a target that is out of reach.                                                                   |
-| Broken picture for the Siamese Buddha           | `COLONY.DAT` record 26                     | The record lacks one byte, so its picture number reads 132 instead of 29, past the end of `KAO.LZW`. What is drawn was not traced.         |
-| João's finale                                   | `SNR1.DAT` CN `0x3C0B`, EN `0x3C80`        | Catalina's fleet 10 is left active. English makes it inactive and clears Catalina's byte `+0x29`.                                          |
-| Pietro names the wrong port                     | `SNR5.DAT` CN `0x0B0D`, EN `0x0BAC`        | He says the fortune teller is in the port of the first Pub (variable 17), not hers (variable 16).                                          |
-| The Sultan's count never changes                | `SNR6.MES` CN 297, EN 306                  | “We have alliances with 16 ports”: the variable number was printed as a number.                                                            |
+| Bug                                             | Where                                      | What happens                                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalina's Fame gate                            | `SNR2.DAT` CN `0x24AE`, EN `0x2504`        | The voyage-day-5 route of section 7 starts with `F0`, which advances the story, before testing 30,000 Fame and piracy. It always advances.                                        |
+| Steel for the wrong ship                        | CN `0x30CE4`, EN `0x31A81`                 | The test is for ship type 24 (Kansen), not 22 (Tekkousen).                                                                                                                        |
+| Discoveries 90–97 missing from **Tell Stories** | CN `0x2BBAB`, EN `0x2C78E`                 | The list stops after 90 records, not 100.                                                                                                                                         |
+| Allied Ports mission without an upper limit     | `SNR0.DAT` CN `0x220A`, EN `0x23E9–0x241B` | English also accepts 95 allied ports, for a target that is out of reach.                                                                                                          |
+| Broken picture for the Siamese Buddha           | `COLONY.DAT` record 26                     | The record lacks two bytes, so its picture number reads 132 instead of 29, past the end of `KAO.LZW`, and its description loses a character ([below](#the-siamese-buddhas-card)). |
+| João's finale                                   | `SNR1.DAT` CN `0x3C0B`, EN `0x3C80`        | Catalina's fleet 10 is left active. English makes it inactive and clears Catalina's byte `+0x29`.                                                                                 |
+| Pietro names the wrong port                     | `SNR5.DAT` CN `0x0B0D`, EN `0x0BAC`        | He says the fortune teller is in the port of the first Pub (variable 17), not hers (variable 16).                                                                                 |
+| The Sultan's count never changes                | `SNR6.MES` CN 297, EN 306                  | “We have alliances with 16 ports”: the variable number was printed as a number.                                                                                                   |
 
 Smaller slips in the Chinese text: João calls Rocco by the butler's name (`SNR1`
 CN 220), Catalina takes João for a Spaniard (`SNR2` CN 278), the fire at Santo
 Domingo is dated April 1 in one place and April 10 in others (`SNR2` CN 709), and
 Aksum is said to have fallen in the 19th century (`SNR5` CN 148).
+
+#### The Siamese Buddha's card
+
+The card has no picture of its own: it shows the picture drawn before it. The
+routine for discovery pictures (CN `0xCF4C`) adds 128 to the number and unpacks
+that `KAO.LZW` record into a buffer shared by many pictures (handle `DS:0x0C8A`),
+without checking that the record exists. The file has 256. For record 260, the
+unpacker (CN `0x3A7BB`) takes the entry from inside the first pictures' data,
+which gives an offset far past the end of the file. The read returns nothing
+(CN `0x3A349–0x3A353`), one byte is written, and the loop ends because the
+unpacked size is negative (CN `0x3A91F–0x3A925`). The rest of the buffer is drawn
+as it was, and the game goes on.
+
+- When the Buddha is found, the buffer holds the portrait of the mate who
+  announces it (CN `0x39C17`, `0xCEDD`). A portrait is 64 pixels wide and the
+  card draws 48, so it comes out as colored stripes.
+- When its card is opened from a list right after another discovery's, that
+  discovery's picture shows again, with its first eight pixels changed.
 
 ### The combat share
 
@@ -547,7 +565,6 @@ markets `0x6C50`, discoveries `0x72E8`, items `0x75A4`. Sailors stay at `0x612`.
 
 ## Open questions
 
-- What the Chinese game draws for discovery 26, and whether it stops there.
 - `END.EXE` and `OPEN.EXE` were run in an emulator and compared for text, art, and
   structure, but their code was not read in full.
 - The Japanese version has not been compared, so it is not known which story details the
