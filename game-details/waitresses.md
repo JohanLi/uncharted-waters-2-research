@@ -222,7 +222,9 @@ Request an immediate rumor. The useful choices are:
 
 - **Job Info**: provides a hint for the current search or quest. It can point
   toward a Guild, Pub, cartographer, or other next lead, but is a hint rather
-  than a replacement for the required quest interaction.
+  than a replacement for the required quest interaction. For goods, it searches
+  the specialties of ports 0–39 only (`0x2CF2E`), then the market lists, so it
+  never knows where Cinnamon, Nutmeg, Tobacco, or Ivory is sold.
 - **Port Info** (`0x2D06C`): gives local trivia about the current port, the
   same line as the Market woman's (raw 642 + port ID), but only when her
   favor is above 80; otherwise she answers raw 403, “Well, that's a secret!”.

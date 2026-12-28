@@ -180,6 +180,10 @@ next midnight. This happens on a new game's first day, for the rest of any
 day in which the game was saved, on a day loaded from a save made partway
 through it, and on the day after a Lodge stay.
 
+On such a day an anomaly is 12 times as likely to be tried, and a Storm's damage
+is applied 12 times as often. Since a Storm can't end on the day it starts, it
+goes on until midnight and can sink a fleet that would normally survive.
+
 ## Movement and speed
 
 ### One step per tick
@@ -572,8 +576,9 @@ each Port Call's voyage award, and on entering a village; it is applied to the
 graph when the fleet goes to sea (`0xD88D–0xD8D8`). After the last graph node
 the target becomes exact, and since the port's tile is land, `0x295B8` replaces
 it with a reachable tile beside the port as above. Arrival brings the Port Call
-question; answering No starts destination mode. `DS:0x1189` bit `0x40` is tested
-with `0x80` (`0x371C6`), but nothing in `MAIN.EXE` sets it.
+question; answering No starts destination mode. A Port Call at another port
+doesn't end Auto Sail; only arriving clears bit `0x80` (`0x371F6`). `DS:0x1189`
+bit `0x40` is tested with `0x80` (`0x371C6`), but nothing in `MAIN.EXE` sets it.
 
 ### Another fleet's details and pirate disguises
 
@@ -1795,9 +1800,11 @@ canceling tries alone (759, 761). An instrument reading prints the latitude
 Using the Quadrant, Sextant, or Theodolite (`0x2F75F`) in port only says,
 “Measure longitude and latitude on the ship.” (message 756). At sea it needs
 Celestial Navigation (skill bit `0x10`): the protagonist's own, or, after
-message 757, a mate with the skill chosen from a list (`0x2F70C`). Without
-one, the protagonist tries anyway (messages 759 and 761), and a single
-`random(100) + 1` is added to both readings (`0x2F7ED`, `0x2F871–0x2F896`).
+message 757, a mate with the skill chosen from a list (`0x2F70C`). With no mates
+the list is empty, and Enter takes the first item's number, left over from the
+item list, as a sailor's (`0x2F728`). Without a mate with the skill, the
+protagonist tries anyway (messages 759 and 761), and a single `random(100) + 1`
+is added to both readings (`0x2F7ED`, `0x2F871–0x2F896`).
 
 The reading is rounded down to a multiple of the instrument's rating byte
 `+0x14`, in degrees (`0x2F82C–0x2F86A`):
@@ -1889,6 +1896,9 @@ When no anomaly is active, the four-hourly re-roll calls `0x1ECD8`:
 | Storm   | `random(7) + 3 ≥ S` and no Balm is in effect | 1 for S ≤ 3, then (10 − S) / 7 |
 | No Wind | `random(6) ≥ S`                              | (6 − S) / 6                    |
 | Fog     | `random(10) = 0`, then `random(6) ≥ S`       | (6 − S) / 60                   |
+
+`random(6)` is at most 5, so No Wind never begins in regions 300, 301, 308, and
+309, where the base wind is 7 all year, nor Fog in region 91, where it is 6.
 
 Low wind makes every anomaly more likely. The re-roll tests the anomaly
 bits again after an active anomaly's effect step, so when that step ends the
@@ -2038,11 +2048,11 @@ type's two lines, `MESSAGE.DAT` entries `510 + 2 × type` and the next one.
 "The last ship" is found by scanning the fleet's slots from 9 down to 0
 (`0x36768`, `0x36828`, `0x3692D`). The Vanishing ship, Phoenix, and Whales
 events do nothing, and show no message, when every active ship is captained by
-the protagonist. The Vanishing ship clears the ship's active status bit
-(`0x10`) and its captain field rather than deleting the ship record, and
-sets the captain's duty to 6, an unassigned mate (`0x367A9–0x367BB`). The
-Whales event recounts the fleet's strength after the halving
-(`0x36971–0x36975` → `0x1D40F`).
+the protagonist. The Vanishing ship clears the ship's active status bit (`0x10`)
+and its captain field rather than deleting the ship record, and sets the
+captain's duty to 6, an unassigned mate (`0x367A9–0x367BB`). The record
+therefore stays in use for good. The Whales event recounts the fleet's strength
+after the halving (`0x36971–0x36975` → `0x1D40F`).
 
 The active entry is cleared and refilled from `MONSTER.DAT` whether or not
 the event applied (`0x36B36–0x36BAC`; queue position byte `DS:0x11C8`), and

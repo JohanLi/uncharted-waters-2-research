@@ -190,7 +190,8 @@ advances to the active subsection. Rejecting (message 21) ends the assignment
      assignment stays active, and the player is ejected;
    - none: “You didn't bring me …” with the time left and a give-up choice
      (messages 39–45); giving up costs 10% of Trade Fame and ends the
-     assignment. The player is ejected either way.
+     assignment, but doesn't take the goods back. The player is ejected either
+     way.
 2. **Origin Market, before delivery** (`0x0AC7`). If the assignment has
    expired, the trader says, “Your deadline has long since passed” (message 35)
    and ends the assignment **without** a Fame penalty. Otherwise he asks
@@ -337,6 +338,9 @@ The Bank chooses a debtor among sailors 79–119 (the
 | No Rank–Squire   | 0–41          | 5 Gold Ingots  |  1 month |  5,000 |              150 each |
 | Knight or higher | 42 and above  | 10 Gold Ingots | 3 months | 20,000 |              500 each |
 
+Only the port byte is tested, so for low ranks the draw can pick a sailor whose
+record is no longer in use, whom no Pub or Lodge lists.
+
 The banker names the debtor and the reward (messages 111–117). Rejecting ends
 the assignment (message 119); accepting starts the deadline. Both eject the
 player.
@@ -351,6 +355,12 @@ ever stay there, the Lodge, whose Meet and Hire run the Pub's routines
 exceeds the protagonist's Luck and `random(3)` is 0, in which case the debtor
 escapes to a random port in the same half of the world. The Pub's Treat can
 also report the debtor's port ([below](#pub-treat-outside-the-idle-state)).
+
+The commands test only that the job is Collect Debt and that the sailor's ID is
+variable 17 (`0x2C193–0x2C1A9`). Before the Bank names the debtor, variable 17
+still holds a port number and 19 the last job's amount. The fleet captain with
+that number then pays 50,000 gold for each unit, up to 7,000,000 after a 140-lot
+delivery.
 
 Back at the Venice Bank (`0x13A0`):
 
@@ -374,6 +384,19 @@ instead of the royal-invitation test. During Collect Debt, or during the royal
 special search once its informant is chosen, a patron names the sought
 sailor's current port (`MESSAGE.DAT` raw 599–600) when
 `sailor ID mod 3 = current port mod 3`.
+
+## Jobs that lock the player in port
+
+In five stages every Harbor in that port turns the player away until a scene in
+one building has played. A job or mission with a route in the same building
+hides that scene (`MAIN.EXE 0x20A32`), so the player has to give it up:
+
+- [Ali](ali-vezas.md) at the Bank in Venice, in sections 3 and 5 (`SNR6 0x1D2A`,
+  `0x2D04`);
+- [Otto](otto-baynes.md) at the Market in section 2 and at London's Guild in
+  section 4 (`SNR3 0x0E83`, `0x1559`); and
+- [Catalina](catalina-erantzo.md) at the Market of Perot's port in section 4
+  (`SNR2 0x1522`).
 
 ## Becoming eligible for a royal mission
 

@@ -572,7 +572,9 @@ fleets 61–69 Catalina engages, and after that first encounter the scene's
 follow-up lines (“How long are you going to try to escape from me?”) replace the
 confrontation. The after-battle route tests only flag 2, which the first pirate
 encounter sets and nothing clears, and that the current opponent's captain no
-longer has a fleet. It does not recheck the fleet ID.[^finale-fleet-code]
+longer has a fleet. It does not recheck the fleet ID.[^finale-fleet-code] So
+after a pirate fleet has got away, beating any fleet at all plays the ending.
+João's script clears his flag after each battle (`SNR1 0x3C9C`).
 
 The ending block detaches the pirate captains, sends fleets 15–19 and João's
 fleet 0 home, deactivates fleet 60, plays Catalina's ending with `F4 01`, and

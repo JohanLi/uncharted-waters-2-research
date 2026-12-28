@@ -173,6 +173,10 @@ Once the subsection has advanced:
   for you.” It also ejects him; and
 - the Palace itself opens normally.
 
+The Palace turns away a character without a title who hasn't been told of an
+invitation (`0x30A28–0x30A5A`). If Ali loses his title at sea just before this
+stage, he can therefore get stuck in Istanbul for good.
+
 Use **Meet Ruler** at the Istanbul Palace. `MAIN.EXE` dispatches protagonist
 context `0x15` from that command unconditionally (`0x3048C`). The Sultan:
 

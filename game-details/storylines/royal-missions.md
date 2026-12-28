@@ -268,7 +268,8 @@ At the clue port, the handler chooses the informant once:
   whose current port byte `+0x25` is 0–41; otherwise one whose port is 42–96;
 - the candidate is `79 + random(41)`, sailors 79–119, the
   [vagabond](../sailors.md#permanent-vagabonds) range, redrawn until the port
-  test passes.
+  test passes. A port of 0–41 can also belong to a sailor whose record is no
+  longer in use, whom no Pub or Lodge lists (`0x32D97–0x32DB9`).
 
 The Guild then names the sailor (raw 596 and 597). Both IDs remain in the
 story script variables, so asking again does not reroll them. The informant's

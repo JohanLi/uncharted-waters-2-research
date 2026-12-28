@@ -479,6 +479,12 @@ roster order as captain. The ship returns with its stored provisions and
 cargo but no crew, and again both records' crew health (supply `+0x1C`) is
 set to 0 (`0x2E140–0x2E145`). Raw index 286 confirms completion.
 
+The search for the free slot skips only ships that are sailing
+(`0x2E10D–0x2E117`), so it also takes the slot of a gift ship not collected yet.
+The gift moves to the reserve, marked as waiting at this port (`0x2E16D`). New
+Ship at its own port then finds no ship and hands over slot 0 instead
+(`0x3167A`).
+
 **Exchange** (`0x2E18A`) replaces a selected active ship with a selected
 ship stored at this port. With no active ship it ends silently (`0x2E192`),
 and with no ship stored here it refuses with raw index 283 (`0x2E19C`). The
@@ -1037,23 +1043,24 @@ categories toward 50 (`0x1CBA2–0x1CBD2`). For every category it draws
 rises by `r`. A rate moved by trading therefore recovers by only 1–5 points
 (3 on average) per month change unless further trading moves it back.
 
-**Market Rate** (`0x2AFA5`) fills the working list with the ten categories
-and opens the “Type of Goods” list window (`FC4:0x5904` type 8, `0x2AFBD`),
-again after each table until it is canceled. A category (`0x2AD01`) brings
-raw index 151 from the vendor with the category name (`DS:0x990`) and its
-rate + 50, without a wait, and draws the parchment. Every goods of the
-category is listed, sold here or not: raw index 379, `Goods / Sells at /
-Buys at`, at column 20, y 144, and each row at column 20, y `168 + 24i`. A
-row is the name as `"%-14s"`, then two columns on what this Market asks, then
-seven columns on `" %5d"` with what it pays (`0x2A78A`). The asking price is
-that of the first listed slot holding the goods, whatever its Economy
-requirement (`0x2ACD7`); failing that, for the port's specialty, `0x29EE3`
-called with the goods number as its slot; otherwise `"---- "`
-(`DS:0xB485`). A category of six goods or more takes two pages: the first
-five rows, a wait (`0x2AED4`), the parchment drawn again, and the rest from
-y 168, whose dash is `" ----"` (`DS:0xB4B7`), one column further right. A
-shorter category, or the second page, gets no wait: the list returns with
-the table still on the parchment.
+**Market Rate** (`0x2AFA5`) fills the working list with the ten categories and
+opens the “Type of Goods” list window (`FC4:0x5904` type 8, `0x2AFBD`), again
+after each table until it is canceled. A category (`0x2AD01`) brings raw index
+151 from the vendor with the category name (`DS:0x990`) and its rate + 50,
+without a wait, and draws the parchment. Every goods of the category is listed,
+sold here or not: raw index 379, `Goods / Sells at / Buys at`, at column 20, y
+144, and each row at column 20, y `168 + 24i`. A row is the name as `"%-14s"`,
+then two columns on what this Market asks, then seven columns on `" %5d"` with
+what it pays (`0x2A78A`). The asking price is that of the first listed slot
+holding the goods, whatever its Economy requirement (`0x2ACD7`); failing that,
+for the port's specialty, `0x29EE3` called with the goods number as its slot;
+otherwise `"---- "` (`DS:0xB485`). The routine takes numbers 0–8 for listed
+goods (`0x29EE9`), so a spice gets another good's price. It's wrong at nine
+ports: Amboa's Nutmeg shows 61 and costs 4. A category of six goods or more
+takes two pages: the first five rows, a wait (`0x2AED4`), the parchment drawn
+again, and the rest from y 168, whose dash is `" ----"` (`DS:0xB4B7`), one
+column further right. A shorter category, or the second page, gets no wait: the
+list returns with the table still on the parchment.
 
 ### Pub command dialogue
 
@@ -1433,7 +1440,8 @@ answer **Treat**, **Gossip**, or **Hire** normally (`0x2C116`, `0x2C283`,
   discovery linked from the map's byte `+0x14`, and deducts 1,000 gold. With a
   full inventory raw index 880 follows 606 and nothing changes. Once the map is
   carried, every command gives raw index 879, “Aren't you done with your
-  business? Good luck.” Treat makes the offer only while shared variable 18 is
+  business? Good luck.” Only the map is looked for (`0x2BF30–0x2BF4E`), so he
+  sells it again once the treasure is dug up. Treat makes the offer only while shared variable 18 is
   nonzero.
 - In Collect Debt (shared variable 6 = 5, shared variable 18 nonzero), the
   patron is the debtor (`0x2C021`). The protagonist opens with raw index 608.
@@ -1823,9 +1831,12 @@ Declining leaves it docked (raw index 265). Accepting activates it if an active
 slot and eligible captain are available. Otherwise raw index 166 identifies a
 missing eligible mate when applicable, raw index 167 begins the swap path, and
 the shared sale sequence frees a slot before the finished ship is activated.
-The delivery capacity check counts both active and construction-pending ships
-in active-fleet slots; a pending ship can therefore still occupy one of the ten
-slots.
+The count of ships leaves out one still waiting to be collected (`0x180CA`),
+although royal aid's ship waits in one of the ten active-fleet slots. With nine
+more ships sailing, the search for a free slot then finds none and still goes
+on: a used ship is written to slot `0xFF`, over the data of ports 3, 4, 46, and
+47 (`0x31642–0x31668`, `0x30C48`), and a captured one past the tenth slot
+(`0x15386–0x153AA`).
 
 By the time crew, guns, and cargo are handed over, the two ships have changed
 slots, and the old ship is passed as both (`0x31756`, `0x31769–0x31776`). It is

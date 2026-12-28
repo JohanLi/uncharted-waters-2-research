@@ -71,9 +71,9 @@ rating = floor((sum of current durability of its active ships + 4) / 5)
 ```
 
 Only durability counts: crew, guns, and the ship types do not. The rating is
-stored in one byte, so a fleet whose ships total more than 1,275 durability
-wraps around to a low rating. Let the side totals be `player strength` and
-`merchant strength`. The merchant offers surrender exactly when:
+stored in one byte, but ten ships at the highest durability, 100, give only 200.
+Let the side totals be `player strength` and `merchant strength`. The merchant
+offers surrender exactly when:
 
 ```text
 player strength > floor(3 × merchant strength / 2)
@@ -84,7 +84,8 @@ merchant refuses. There is no random roll. Damaged or lost merchant ships make s
 more likely only by lowering the merchant's durability total.
 
 Accepting the offer selects battle-result state 2, which is the reduced
-battle-result factor used by the Piracy Fame calculation.
+battle-result factor used by the Piracy Fame calculation. The fleet is left as
+it was, so it can be attacked again at once for the same Fame.
 
 ### Diplomatic factor
 

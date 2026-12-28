@@ -137,23 +137,23 @@ Up to four fleets can take part, one per side number. Bits 6–7 of unit byte
 
 ### Fleets that join a battle
 
-When a battle involving the player starts (`0x163E8`), `0x162CA` offers each side one supporting
-fleet from the active, undocked fleets within 2 tiles of the player's fleet on
-both axes (`0x1843A`, `0x183EC`), excluding the two fleets already fighting. A
-candidate must be a convoy or voyaging fleet (position 5–9 of its block,
-`0x16351`); merchant fleets and protagonist fleets never join. The first
-candidate of the defender's nation supports the defender (message 779,
-“%s %s will support the defending side.”), and the first of the attacker's
-nation supports the attacker (message 780); the two `%s` are the supporting
-commodore's first and last names, shown in the fixed window at (160, 128),
-30 columns × 96, that message 781 uses (`0x16372–0x16382`,
-`0x163AC–0x163BC`). A nation
-here is the commander's fleet ID divided by 10, the protagonist's included
-(`0x16368`, `0x163A2`): Relations and the alliance flag are not read,
-so an allied nation's fleet never joins either side. A candidate of the
-defender's nation found after the defender's support is chosen falls through
-to the attacker's test, so in a battle between two fleets of one nation the
-first such fleet supports the defender and the second the attacker. If the player's
+When a battle involving the player starts (`0x163E8`), `0x162CA` offers each
+side one supporting fleet from the active, undocked fleets within 2 tiles of the
+player's fleet on both axes (`0x1843A`, `0x183EC`), excluding the two fleets
+already fighting. A candidate must be a convoy or voyaging fleet (position 5–9
+of its block, `0x16351`); merchant fleets and protagonist fleets never join. The
+first candidate of the defender's nation supports the defender (message 779, “%s
+%s will support the defending side.”), and the first of the attacker's nation
+supports the attacker (message 780); the two `%s` are the supporting commodore's
+first and last names, shown in the fixed window at (160, 128), 30 columns × 96,
+that message 781 uses (`0x16372–0x16382`, `0x163AC–0x163BC`). A nation here is
+the commander's fleet ID divided by 10, the protagonist's included (`0x16368`,
+`0x163A2`): Relations and the alliance flag are not read, so an allied nation's
+fleet never joins either side. Defect doesn't change the fleet ID, so a defector
+is still supported by the old nation's fleets. A candidate of the defender's
+nation found after the defender's support is chosen falls through to the
+attacker's test, so in a battle between two fleets of one nation the first such
+fleet supports the defender and the second the attacker. If the player's
 affiliation is Piracy, no fleet joins at all (`0x1630C–0x16320`). Pirate
 corsairs and privateers can support a pirate fleet the player attacks.
 
@@ -954,7 +954,8 @@ fleet that took part, on either side. Its captain loses the fleet (`0x15302`)
 when any of these holds:
 
 - the fleet's flagship has sunk, has no crew, or has durability 0;
-- the battle ended in a duel won by the protagonist (code 6); or
+- the battle ended in a duel won by the protagonist (code 6), which includes a
+  fleet that supported the player; or
 - the captain's sailor byte `+0x29` lacks bit `0x20`.
 
 Losing the fleet (`0x1531B–0x15359`) writes:
@@ -1279,10 +1280,11 @@ prevents it.
 `0x154D8` then looks at the defeated side's units (`0x154FA–0x15541`). A unit
 whose durability is not 0 counts toward the surviving ships `T`, and it is a
 candidate when its hex also lies inside the battle view, which is centered on
-the player's flagship (`0:0xBD45`). Ships with no crew are candidates too.
-Only the defeated fleet's own ships are considered, so ships of another fleet
-that fought alongside it can never be captured. With no candidate the routine
-returns at once: no message and no cargo.
+the player's flagship (`0:0xBD45`). Ships with no crew are candidates too. The
+bit for having left the battle isn't tested, so a ship that escaped can still be
+captured. Only the defeated fleet's own ships are considered, so ships of
+another fleet that fought alongside it can never be captured. With no candidate
+the routine returns at once: no message and no cargo.
 
 The number that can be kept is `K = min(10 − active ships, free captains,
 candidates)` (`0x1571B–0x1573A`; `0x18229` lists the free captains, see
