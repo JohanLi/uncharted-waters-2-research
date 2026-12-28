@@ -1281,12 +1281,23 @@ test("resolves Pub Meet and Lodge Gossip sailor hiring", async () => {
     [72, 75, 48, 142, 144],
   );
 
-  const duel = ordinaryBuildingEntry(save, 1, 0x04, true, [], [], data, [
-    "gossip",
-    "Roberto Almanzan",
-    "duel",
+  // The Lodge's menu is Meet and Hire, the Pub's Treat, Gossip, and Hire;
+  // neither shows the Duel label in MENU.DAT.
+  const lodge = (...path: string[]) =>
+    ordinaryBuildingEntry(save, 1, 0x04, true, [], [], data, [
+      "gossip",
+      "Roberto Almanzan",
+      ...path,
+    ]).command;
+  assert.deepEqual(lodge()?.menu, ["Meet", "Hire"]);
+  assert.match(lodge("meet")?.effects[0] ?? "", /nearby port/);
+  for (const absent of ["gossip", "treat", "duel"])
+    assert.equal(lodge(absent)?.disposition, "unavailable");
+  const patron = ordinaryBuildingEntry(save, 1, 0x01, true, [], [], data, [
+    "meet",
+    "Miguel Solis",
   ]);
-  assert.match(duel.command?.effects[0] ?? "", /duel engine/);
+  assert.deepEqual(patron.command?.menu, ["Treat", "Gossip", "Hire"]);
 
   save[miguel + 0x23] = 10;
   save[miguel + 0x27] = save[base + 0x612 + protagonistId * 42 + 0x27]! | 0x10;

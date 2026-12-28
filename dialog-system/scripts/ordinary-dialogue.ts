@@ -942,6 +942,11 @@ function fleetShipType(
   return "ship";
 }
 
+// The menus carry a Duel label in MENU.DAT, but the game never shows it
+// (MAIN.EXE 0x2C631, 0x2EA0E). The Lodge's Meet runs the Pub's Gossip.
+const sailorMenu = (pub: boolean): string[] =>
+  pub ? ["Treat", "Gossip", "Hire"] : ["Meet", "Hire"];
+
 function sailorIntroduction(
   save: Buffer,
   slot: number,
@@ -967,9 +972,7 @@ function sailorIntroduction(
       uncertainties: [
         `The unsaved general RNG selects pirate-captain threat 859 or 860 for ${sailor.name}.`,
       ],
-      menu: pub
-        ? ["Treat", "Gossip", "Hire", "Duel"]
-        : ["Gossip", "Hire", "Duel"],
+      menu: sailorMenu(pub),
     };
 
   const nation =
@@ -995,9 +998,7 @@ function sailorIntroduction(
   return {
     dialogue,
     uncertainties: [],
-    menu: pub
-      ? ["Treat", "Gossip", "Hire", "Duel"]
-      : ["Gossip", "Hire", "Duel"],
+    menu: sailorMenu(pub),
   };
 }
 
@@ -1011,9 +1012,7 @@ function sailorHireCommand(
   choiceIndex: number,
   data: OrdinaryDialogueData,
 ): OrdinaryCommandResult {
-  const selectedMenu = pub
-    ? ["Treat", "Gossip", "Hire", "Duel"]
-    : ["Gossip", "Hire", "Duel"];
+  const selectedMenu = sailorMenu(pub);
   const prompt = line(data, 48, sailorName(save, slot, protagonistId));
   const duty = save[sailor.record + 0x26]!;
   if (duty !== 0)
@@ -2668,6 +2667,7 @@ function patronAssignmentCommand(
   protagonistId: number,
   sailor: LocalSailor,
   action: "treat" | "gossip" | "hire",
+  pub: boolean,
   path: readonly string[],
   data: OrdinaryDialogueData,
 ): OrdinaryCommandResult | undefined {
@@ -2678,7 +2678,7 @@ function patronAssignmentCommand(
   const mission = sharedVariable(6);
   const target = sharedVariable(18);
   if ((sharedVariable(17) & 0xff) !== sailor.id) return undefined;
-  const menu = ["Treat", "Gossip", "Hire", "Duel"];
+  const menu = sailorMenu(pub);
   const protagonist = protagonistNames(save, slot, protagonistId);
   const done = (
     dialogue: OrdinaryDialogueLine[],
@@ -2773,7 +2773,7 @@ function sailorTreatCommand(
   path: readonly string[],
   data: OrdinaryDialogueData,
 ): OrdinaryCommandResult {
-  const menu = ["Treat", "Gossip", "Hire", "Duel"];
+  const menu = sailorMenu(true);
   const specialty = pubSpecialty(save, slot, portId);
   const gold = inspectGold(save, slot);
   if (gold < specialty.price)
@@ -2797,6 +2797,7 @@ function sailorTreatCommand(
     protagonistId,
     sailor,
     "treat",
+    true,
     path,
     data,
   );
@@ -2928,8 +2929,8 @@ function sailorInteractionCommand(
       ],
     });
 
-  const action = path[2] && normalizedCommand(path[2]);
-  if (!action)
+  const command = path[2] && normalizedCommand(path[2]);
+  if (!command)
     return result(path, {
       confidence: introduction.uncertainties.length ? "ambiguous" : "decoded",
       disposition: "shown",
@@ -2939,11 +2940,12 @@ function sailorInteractionCommand(
       uncertainties: introduction.uncertainties,
       notes: [],
     });
-  if (!introduction.menu.some((entry) => normalizedCommand(entry) === action))
+  if (!introduction.menu.some((entry) => normalizedCommand(entry) === command))
     return unavailableCommand(
       path,
       `${path[2]} is not available for ${sailor.name}.`,
     );
+  const action = command === "meet" ? "gossip" : command;
   const assignment =
     action === "hire" || action === "gossip"
       ? patronAssignmentCommand(
@@ -2952,6 +2954,7 @@ function sailorInteractionCommand(
           protagonistId,
           sailor,
           action,
+          pub,
           path,
           data,
         )
@@ -3010,19 +3013,6 @@ function sailorInteractionCommand(
       uncertainties: [
         ...introduction.uncertainties,
         "The navigator rumor uses the unsaved general RNG, so the selected port and raw message 570/571 cannot be recovered from the save.",
-      ],
-      notes: [],
-    });
-  if (action === "duel")
-    return result(path, {
-      confidence: "decoded",
-      disposition: "completed",
-      dialogue: introduction.dialogue,
-      menu: [],
-      effects: [`enter the duel engine against ${sailor.name}`],
-      uncertainties: [
-        ...introduction.uncertainties,
-        "The duel result depends on combat selections and gameplay RNG after this dialogue route.",
       ],
       notes: [],
     });

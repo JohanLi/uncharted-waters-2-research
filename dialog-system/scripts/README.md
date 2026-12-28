@@ -94,8 +94,8 @@ Fortune readings use `life|career|love:yes|no`; Mates additionally accepts a
 one-based employed-mate selector. Palace paths include
 `meet-ruler:sphere-of-influence`, `meet-ruler:letter-of-marque`,
 `meet-ruler:tax-free-permit:yes[:yes|no]`, `defect:yes|no`, `gold`, and
-`ship:NAME`. Pub and Lodge sailor paths use
-`meet|gossip:SAILOR:treat|gossip|hire|duel[:yes|no]`. Pub also supports
+`ship:NAME`. Pub sailor paths use `meet:SAILOR:treat|gossip|hire[:yes|no]`,
+and Lodge sailor paths use `gossip:SAILOR:meet|hire[:yes|no]`. Pub also supports
 `recruit-crew[:yes]:AMOUNT`, `dismiss-crew`, `treat:BOTTLES`,
 `waitress[:COMMAND[:SELECTION]]`, and `gamble:black-jack|dice`. Market paths use
 `buy-goods:GOODS:SHIP:LOTS:yes`, `sell-goods:SHIP:GOODS:LOTS`,

@@ -334,7 +334,7 @@ The following ordinary-building command groups are now traced:
   favor.
 - The Lodge main handler is at `0x2EB43`; its Check In, Gossip, and Port Info
   paths occupy `0x2E846–0x2EB42`. Check In advances to 8:00 AM the next day,
-  Gossip reuses the sailor hire/duel interactions, and Port Info renders the
+  Gossip opens a sailor's `Meet / Hire` menu, and Port Info renders the
   current port's six national-Support fields. The low-Loyalty conversation in
   which a mate asks to remain in town is not a Lodge command: it is Harbor
   preprocessing at `0x2E55F–0x2E766`, before the Harbor menu loop at
@@ -422,8 +422,7 @@ of it per rank (`0x2C58B–0x2C5E0`;
 [Buildings](../../game-details/buildings.md)); the candidate's combined levels
 and best non-Luck ability determine the three-result wage range. Navigator
 Gossip and the exact hiring result remain probabilistic because both consume
-the unsaved general RNG. Duel is resolved up to its transfer into the separate
-combat engine.
+the unsaved general RNG.
 
 Guild command queries read the three saved job selectors from shared variables
 0–2; choosing a row selects the corresponding one of section 0's five entry

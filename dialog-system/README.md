@@ -651,8 +651,8 @@ including their availability checks and nested confirmations. Selecting a
 Guild assignment row also executes the corresponding shared SNR0 offer
 transcript. Pub queries resolve its port specialty, crew recruitment limits,
 Treat, local patrons, waitress interactions, and gambling handoff; Pub Meet
-and Lodge Gossip reconstruct local sailors and resolve their shared Gossip,
-Hire, and Duel paths. Interactive crew distribution, investigations, and the
+and Lodge Gossip reconstruct local sailors and resolve their shared Gossip and
+Hire paths. Interactive crew distribution, investigations, and the
 gambling engines are identified at their handoff rather than simulated.
 Market paths reconstruct local goods, rates, prices, fleet cargo limits,
 purchases, sales, and commercial investment. Shipyard paths resolve New Ship
