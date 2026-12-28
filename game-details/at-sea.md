@@ -455,6 +455,9 @@ as ON/OFF values at x 336 (save byte `0x00` bits `0x01` and `0x04`,
 toggled at `0x26B69` and `0x26B7E`), then Mouse Delay, Scroll Range, and Sail Delay as
 sliders between arrows at x 312 and 400, the labels at x 208 on rows 32
 pixels apart from y 48; the picker moves over the eight value and arrow cells.
+Mouse Delay (save byte `0x04`, 2 in a new game) sets the pointer's speed: INT 33h
+function 0Fh (`0:0x4DF6`) gets `2 × (setting + 2)` mickeys per 8 pixels for both
+axes, at the program's start (`0x1B994`) and after a change (`0x26C50–0x26C5B`).
 Graphics Delay paces the town loop ([Walking in port](port-walking.md#input)).
 The bit is also tested at `0xC848`, where it makes `0:0x721A` windows open
 growing sideways ([Window frames](ports.md#window-frames)), and at `0xCCF2`,

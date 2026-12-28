@@ -36,13 +36,16 @@ The town loop at `0x20BDC` turns input into one of four directions (1 up,
   more than 8, the direction is kept. Otherwise the larger one decides: right
   or left for horizontal motion, down or up for vertical; a tie goes to the
   vertical. The direction (`di`) persists from pass to pass, so the mouse
-  sets a heading that holds until it moves again. Entering the loop clears
-  both: the counters are read and discarded (`0x20C0A`) and the direction
-  starts at none (`0x20BFD`). The loop is entered afresh after every building
-  visit (`0x20930` returning nonzero ends it at `0x20D05`), so leaving a
-  building always shows the plain pointer and walks nowhere until the mouse
-  moves. The side-panel commands and townspeople run inside the loop and keep
-  the direction. The pointer position itself comes from function 3
+  sets a heading that holds until it moves again. The counters are in the
+  driver's own units (mickeys), so how quick a flick the threshold of 8 needs
+  depends on the player's mouse and driver. The game's Mouse Delay setting
+  changes only the pointer's speed ([The sea menu](at-sea.md#the-sea-menu)).
+  Entering the loop clears both: the counters are read and discarded (`0x20C0A`)
+  and the direction starts at none (`0x20BFD`). The loop is entered afresh after
+  every building visit (`0x20930` returning nonzero ends it at `0x20D05`), so
+  leaving a building always shows the plain pointer and walks nowhere until the
+  mouse moves. The side-panel commands and townspeople run inside the loop and
+  keep the direction. The pointer position itself comes from function 3
   (`0:0x4CCE`) and is used only for the click areas below.
 - **Keyboard and click areas** (`0x20B3E`): a table of twelve 9-byte entries at
   `DS:0xA984` holds a screen rectangle and a key code. An entry matches when
@@ -199,5 +202,4 @@ walks into speaks at once.
 
 ## Open questions
 
-- How many mouse-driver units (mickeys) a given hand movement produces,
-  which sets how quick a flick the threshold of 8 per pass needs.
+None remain.
