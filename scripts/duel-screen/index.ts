@@ -322,7 +322,7 @@ export async function run(): Promise<void> {
         first: "Joao",
         last: "Franco",
         portrait: "joao-franco",
-        weapon: "Blue Crescent",
+        weapon: "Claymore",
         armor: "Errol's Plate",
         family: FAMILIES.heavy,
         fencer: 1,
