@@ -653,7 +653,7 @@ the type.
 |   16 | Figurehead      | `0x32101`                                                                                                                                |
 |   17 | Guns            | `0x321DF`                                                                                                                                |
 |   18 | Discovery Item  | Discovery (`0x22451`), the Pub's (`0x2C7AF`) and the Residence's (`0x336D1`) discovery lists                                             |
-|   20 | Region          | the Item Shop (`0x2FD75`)                                                                                                                |
+|   20 | Region          | the Palace's Sphere of Influence (`0x30189` → `0x2FD75`)                                                                                 |
 
 The window (`0x19F6C`) is (columns + 4) × 8 pixels wide and rows × 16 + 40
 tall for the record's full row count, however few rows there are. It is
@@ -785,7 +785,7 @@ ship and fleet cards (`0x2295C`, `0x229FC`). The town loop sets its own palette 
 ### Port music
 
 `0x2062A` picks the port's track from a 13-byte table built on the stack at
-`0x20631–0x2065E`, indexed by the port's Market ID (metadata `+0x21`,
+`0x20631–0x2065E`, indexed by the port's Market ID (metadata `+0x23`,
 `0x2066B–0x20672`): track = table entry + 0x0A. Ports 100 and up get 0x0F
 (`0x20661`, `0x20680`). It runs on entering a town (`0xE226`) and after every
 building visit that ends in port (`0x20B1A–0x20B22`), so the port track

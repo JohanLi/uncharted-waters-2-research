@@ -1253,7 +1253,7 @@ order:
    `S = 200 × bottles ÷ economy` (`0x2BD78–0x2BD87`, the same value that raises
    enthusiasm) as its argument. When `random(1300 − 12 × S)` (the bound taken
    as an unsigned 16-bit number) is at most the port's economy (metadata word
-   `+0x00` through the pointer `DS:0xC776`), the patron gives a goods tip,
+   `+0x02`, read through the pointer `DS:0xC776`), the patron gives a goods tip,
    otherwise a port tip:
    - **Goods tip** (`0x2B91C`): up to 50 draws of a fleet supply record
      (`random(10)`, `0:0x598C`) and one of its five goods slots
@@ -1273,7 +1273,7 @@ order:
      and the latitude, a space, raw 128/129, “.”), for example “By the way,
      have you been to Algiers? It's around 37°N 3°E.” from Lisbon. A second
      line follows: raw 131, “It's known for its %s.”, with the port's
-     specialty goods (metadata `+0x1A`, names at `DS:0x92A`), or raw 742,
+     specialty goods (metadata `+0x1C`, names at `DS:0x92A`), or raw 742,
      “You might want to visit there someday.” for a port without one. The
      port is not marked known. If all ten tries fail, nothing is said.
 
@@ -1389,7 +1389,7 @@ selected sailor's submenu. **Gossip** (`0x2C283`, also the Lodge's) picks a port
 the current one: `p = min(99, port + random(8))`, then `p` minus
 `min(random(4), p)` (`0x2C2D4–0x2C304`). If `p` is the current port, the
 patron asks raw 47, “Do you like this port's %s?”, with the port's Pub drink
-(metadata byte `+0x24`, names at `DS:0x9A4`). Otherwise it takes the first of
+(metadata byte `+0x26`, names at `DS:0x9A4`). Otherwise it takes the first of
 the 120 sailor records whose port byte `+0x25` is `p` and whose `+0x29` has
 the in-use bit `0x20` (`0x2C307–0x2C32D`), and answers raw 570 with that
 sailor's last name and the port, or raw 571 when there is none. Before any of
@@ -2392,10 +2392,12 @@ in the executable image, so the result is always discovery 0.
 The Old Map is not otherwise usable. No story script or executable path
 places item 89 or its treasure, the Treasure Chest (99), in the inventory; the
 only reference to item 89 is the menu test above. The royal special search
-chooses its treasure from items 90–96 only, and the Treasure Chest's discovery
-record (53) carries the `0x80` flag that excludes it from ordinary discovery.
-Its `ITEM.MES` description is the placeholder “Reserve”, shared with the
-Telescope, the Pardon, and several unnamed item slots.
+chooses its treasure from items 90–96 only. A new game hides the Treasure
+Chest in a random unselected record, like the other nine treasures
+(`0x1B9ED–0x1BA30`; [Discovery flags](at-sea.md#discovery-flags)), but it
+can't be dug up because its map is never sold. Its `ITEM.MES` description is
+the placeholder “Reserve”, shared with the Telescope, the
+Pardon, and several unnamed item slots.
 
 Contract state controls the personalized greeting and command mask. An active
 contract changes “May I help you?” to the honorific greeting. At a collector
@@ -2650,8 +2652,8 @@ affects the time shown on the following visit.
 
 The Harbor follows the same rule. If the player chooses Sail, the town loop
 still applies the Harbor visit's returned duration after the interaction; the
-Sail action does not add another tick. Going ashore is separate and advances
-the clock by one 20-minute tick.
+Sail action does not add another tick. Going ashore takes no time
+([Going ashore](at-sea.md#going-ashore)).
 
 This uses the executable's general gameplay RNG at `MAIN.EXE 0x0A198`, not the
 story script RNG used by `EB`. The general generator advances a persistent
@@ -2814,8 +2816,9 @@ from wider routes:
 
 Ernst's and Pietro's other region-wide checks (`SNR4.DAT 0xB09`,
 `SNR5.DAT 0xB23`) sit inside Harbor-only and Pub-only routes and never reach
-a residence. No route reads Timbuktu (64), so its residence always answers,
-“Commodore, this building is locked.”
+a residence. Timbuktu (64) has no route of its own either. It shows only the
+any-port lines above, and otherwise answers, “Commodore, this building is
+locked.”
 
 ## Port availability
 

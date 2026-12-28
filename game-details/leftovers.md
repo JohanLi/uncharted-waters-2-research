@@ -25,7 +25,7 @@ documented" link to the page that covers them in full.
 | A choice of check-out time                                                                | `MESSAGE2.DAT` 137–140                                | No code shows it; Check In has no prompt                                |
 | An offer to sell a port's location                                                        | `MESSAGE2.DAT` 141–145                                | No code shows it                                                        |
 | Journal entries for Guild jobs and royal missions                                         | `MESSAGE2.DAT` 106–125                                | The journal can print them, but nothing adds such an entry              |
-| 325 unused general messages in all, including a tutorial and a hosted title screen        | `MESSAGE.DAT`, `MESSAGE2.DAT`                         | No code shows them; each is listed with its probable place              |
+| 324 unused general messages in all, including a tutorial and a hosted title screen        | `MESSAGE.DAT`, `MESSAGE2.DAT`                         | No code shows them; each is listed with its probable place              |
 | Fragments, greetings, and tips that the Chinese version still shows                       | `MESSAGE.DAT`, 39 lines                               | No code shows them in English                                           |
 | Three hair tonics for Count Morie                                                         | Items 70–72                                           | No source gives them; likely a cut collector errand                     |
 | Expiation, Pardon, a second Balm, and `null`/`Reserve` records                            | Items 28, 45–49, 79                                   | Never obtainable; no handler                                            |
@@ -177,8 +177,8 @@ when it is set (`0x1BD93`, `0x1BDAE`). No other instruction writes the byte
 except the ending routine, which clears bit 1 (`0x1C7E1`). So the first Palace
 command a protagonist completes as a Duke ends the game. Normally this is the **Meet Ruler** that awards the title, because
 promotions are given there on the return from a royal mission
-([Royal missions](storylines/royal-missions.md#shared-lifecycle)). Unless a
-story ending has run first, every protagonist who reaches Duke sees it.
+([Royal missions](storylines/royal-missions.md#shared-lifecycle)). Every
+protagonist who reaches Duke sees it.
 
 End state `0x0F` takes the routine's ordinary branch (high nibble 0) with three
 extra steps:
@@ -248,7 +248,7 @@ In short:
   port's location.
 - **The journal's mission entries** can't appear. It has the text and the code
   to record Guild jobs and royal missions, but nothing ever adds one.
-- **325 of the 1,423 general messages** are never shown, the sets above
+- **324 of the 1,423 general messages** are never shown, the sets above
   included. The rest contain a tutorial spoken by vendors, a title screen on
   which the chosen protagonist speaks, a night visit to a waitress, and a
   debtor who is caught
@@ -334,7 +334,7 @@ the message is a constant, and none of those constants is 241, 1,028, or
 | One of two constants by a flag     | `0x2B023` (0/1), `0x2AC0A`/`0x328E7` (7/8), `0x318A9` (194/256), `0x25414` (211/219), `0x25354`/`0x25414` (219/1,373), `0x2F9F0` (238/242), `0x2FB30` (244/248), `0x2C8A4` (330/331), `0x1EA71` (336/337), `0x1F0CB` (360/361), `0x1F14A` (362/363), `0x1E73F` (442/577), `0x33F7A` (493/494), `0x2A6F3` (762/763), `0x14D63` (810/811), `0x1623A` (831/835)                    | as listed                                                                       |
 | Church message + 712 for a Mosque  | `0x32AB3`–`0x32CBB`                                                                                                                                                                                                                                                                                                                                                             | 91–96, 803–808                                                                  |
 | Base + a byte or a small value     | `0x14CAD` (787 + 0–3), `0x23AA8` (410 + nation), `0x2E7B2` (410 + 0–15), `0x2B902`/`0x2CEDC`/`0x2D000`/`0xDC77` (385 + a byte), `0x2BAEB` (410 + a byte), `0x2FE92`/`0x2FECB`/`0x300CF` (465 + a byte), `0x33367`/`0x334F3`/`0x3350D`/`0x337AB`/`0x337CD` (302, 78, 793, 486, 1,081 + a byte ÷ 25), `0x2BE35`/`0x2E93A` (859 + `random(2)`), `0x2C1D2`/`0x2C1E8` (44/45 or 861) | 44–45, 78–88, 302–312, 385–720, 486–496, 787–790, 793–803, 859–861, 1,081–1,091 |
-| Local tables filled with constants | `0x2C80F` (314–319), `0x2D8B3`/`0x2D95F` (62–65), `0x2E90E` (69–71), `0x1F020`/`0x1EFB0` (358)                                                                                                                                                                                                                                                                                  | as listed                                                                       |
+| Local tables filled with constants | `0x2C80F` (314–320), `0x2D8B3`/`0x2D95F` (62–65), `0x2E90E` (69–71), `0x1F020`/`0x1EFB0` (358)                                                                                                                                                                                                                                                                                  | as listed                                                                       |
 | Data-segment tables                | `0x1B5E1` (`DS:0xA75C`, by protagonist: 50–55), `0x31BB9`/`0x31E83` (`DS:0xB758`: 168–192, one per ship model 0–24), townspeople `0xB946`–`0xB9BF` (bases `DS:0x8EF8–0x8F09`: 578, 616–624, 640–643, 1,264–1,294)                                                                                                                                                               | as listed                                                                       |
 | Values set by the caller           | `0x1C992`/`0x1C9E7` (1,013–1,016), `0x1E139` (572/574), `0x1EC3D` (340–351, from callers passing 340, 344, 348), `0x1F21F` (350–381), `0x2B0F5`/`0x2F89D`/`0x33EF8` (128/129), `0x33EE8` (126/127)                                                                                                                                                                              | as listed                                                                       |
 | Generated lists                    | `0x36A51` (`(selector + 255) × 2 + 0 or 1`, selector a byte: 510–1,021); list renderer 20 of the chooser table at `DS:0xA5E0` (`0x19DF7`: 465 + region)                                                                                                                                                                                                                         | 465–472, 510–1,021                                                              |
@@ -527,7 +527,7 @@ Guild job or royal mission was taken, finished, or failed.
 
 ### Every unused general message
 
-`MESSAGE.DAT` and `MESSAGE2.DAT` hold 1,423 messages. 325 of them can't be shown
+`MESSAGE.DAT` and `MESSAGE2.DAT` hold 1,423 messages. 324 of them can't be shown
 by any code, and another 13 are printed only by journal code that never runs
 ([above](#messages-11061125-journal-entries-for-missions)). The sets with their
 own sections above are included in the count.
@@ -696,9 +696,7 @@ because of 289.
 Four more lines probably belong to the Pub's waitresses: three warm greetings,
 “I'm glad to see you again.” (309), “I was looking forward to seeing you.”
 (310), and “I knew you were coming here.” (311), and “You're the best friend a
-girl ever had!” (1,030), which reads like a reaction to a gift. “I wish I could
-go there, and see that.” (320) follows the working reactions to a discovery
-(314–319) and was probably a seventh.
+girl ever had!” (1,030), which reads like a reaction to a gift.
 
 #### A debtor who doesn't get away
 
@@ -760,7 +758,7 @@ Greetings 623–629 give a hello in seven languages: “Bon dia.”, “Buenos d
 The first six follow the game's order of nations (with German for Holland), and
 the last suits Japan. Tips 630–639 follow them. All seventeen are the
 townspeople's: the Chinese version still uses them, choosing the greeting by the
-port's nation and the tip by the year
+port's nation and the tip by the day
 ([above](#lines-the-chinese-version-still-shows)). The seventh greeting is for
 ports without a nation. The English townspeople use the longer tips 1,264–1,323
 and the port lines 642–741.
@@ -1006,11 +1004,10 @@ Four pieces of English data make sense only next to the
   ([At sea](at-sea.md)).
 - **Navigation node 622** duplicates node 621's position and no node links to
   it ([Fleet navigation](npc/fleet-navigation.md)).
-- **Residences without occupants.** Cairo, Mecca, Goa, Calicut, and Nagasaki
-  have a residence slot but no occupant record and no residence route, so
-  they only say “Commodore, this building is locked” unless a wider story
-  route plays; Timbuktu's is never reached by any route
-  ([Story residences](buildings.md#story-residences)).
+- **Residences without occupants.** Cairo, Mecca, Goa, Calicut, Nagasaki, and
+  Timbuktu have a residence slot but no occupant record and no residence
+  route, so they only say “Commodore, this building is locked” unless a wider
+  story route plays ([Story residences](buildings.md#story-residences)).
 - **Story script leftovers.** Section 0's Palace route repeats the Transport
   Goods offer's port computation and its results are never read
   ([Design notes](storylines/common-quests-and-royal-missions.md#design-notes));
@@ -1060,8 +1057,9 @@ blitting. The main routine `0x3A8` takes the protagonist from `MAIN.EXE`
 (`int 65h`, function `0x301`, stored at `DS:0x37D0`), loads that story's
 sprites from its `EVENTn.DAT` (`0x200`), then opens `ENDGRP.DAT`
 (`0x49E`) for the whole ending sequence `0x996` and closes it (`0x4AF`).
-Inside `0x996`, only `0xF93` switches the handle to an `EVENT` file to
-draw one picture (`0x1442–0x146C`) and switches back.
+Inside `0x996`, only Pietro's scene (`0x134E`) switches the handle to an
+`EVENT` file, to draw record 5 of `EVENT5.DAT` (`0x1442–0x146C`), and switches
+back.
 
 Every `ENDGRP.DAT` record is reached:
 

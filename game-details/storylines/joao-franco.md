@@ -792,8 +792,7 @@ unwinnable. Both routes apply the same mechanical punishment
   the protagonist dispatcher skips every route while the section is `0xFF`
   (`0x391DA`). This disables the remaining João-specific routes and makes his
   ending unreachable. Lisbon's special building consequently falls through to
-  the ordinary cartographer behavior used by the other characters, including
-  the option to sign a discovery-reporting contract.
+  the ordinary collector, Butler Marco, as for the other characters.
 - Catalina and the five Spanish fleets are assigned objective `0` with
   argument 1 (Seville) and flags `0x01`. While still at sea, their Gossip
   response therefore reports that they are returning home. The fleet which
