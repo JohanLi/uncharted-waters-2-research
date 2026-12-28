@@ -107,19 +107,14 @@ The result accounts for all 272 `SNR0.MES` entries: 71 paired lines consume
 ordinary position-0 line consumes the last entry. Noncontiguous sequences
 publish their contributing VM offsets as `presentationInstructionOffsets`.
 
-The save-aware query uses the same presentation state while executing the
-selected `SNR0` route. Its shared environment currently supplies saved
-story script flags and variables, nation records and directed Relations, the
-player fleet record and cargo, inventory, gold, calendar fields, and the
-shared-story-script RNG seed. `E9` forks explicit Yes and No outcomes. The Palace
-invitation path is a two-stage dispatch. At the protagonist's own capital with
-shared flag 17 set, `Meet Ruler` copies the cached mission section from shared
-variable 30 into the shared section byte and resets the subsection
-(`MAIN.EXE 0x30472–0x3047D`). That mission section's Palace route (`0xA305`,
-for example `SNR0.DAT 0x160D–0x1619`) tests and clears flag 17, sets flag 18,
-and executes `F0` and `F8`, advancing to subsection 1; context `0x15` then runs
-the visible audience offer. The model selects the offer, destination-delivery,
-and return transcripts from the mission state.
+The Palace invitation path is a two-stage dispatch. At the protagonist's own
+capital with shared flag 17 set, `Meet Ruler` copies the cached mission section
+from shared variable 30 into the shared section byte and resets the subsection
+(`MAIN.EXE 0x30472–0x3047D`). That mission section's Palace route (`0xA305`, for
+example `SNR0.DAT 0x160D–0x1619`) tests and clears flag 17, sets flag 18, and
+executes `F0` and `F8`, advancing to subsection 1; context `0x15` then runs the
+visible audience offer. The mission state selects the offer,
+destination-delivery, and return transcripts.
 
 `DATA1/DATA1.016` and `.017` both contain the same nine fixed-width title names:
 
@@ -277,9 +272,8 @@ The following ordinary-building command groups are now traced:
   nine purchase base-price words at `+0x5C` (one per listed slot; Buy prices
   use them, `0x29F23`), nine goods IDs at `+0x6E`, and their nine
   minimum-Economy bytes at `+0x77`. Port-metadata offsets in this document are relative to the
-  save table framed at slot-relative `0x5966`, as used by the query code; the
-  executable's current-port pointer (`DS:0x6790 + port × 0x25`, save
-  `0x5968`) makes its own record offsets two smaller. In the save framing,
+  save table framed at slot-relative `0x5966`; the executable's
+  current-port pointer (`DS:0x6790 + port × 0x25`, save `0x5968`) makes its own record offsets two smaller. In the save framing,
   `+0x04` is the accumulated commercial investment, `+0x08` the accumulated
   industrial investment, `+0x10..+0x19` the ten saved category rates, `+0x1A`
   the specialty's base-price word, `+0x1C` the specialty good, `+0x1D` its
@@ -383,56 +377,40 @@ The following ordinary-building command groups are now traced:
   cartographer records in save state and use the same `+0x16` active-contract
   bit; their table begins at save-slot-relative `0x19C2`.
 
-The save-aware query accepts colon-separated ordinary command paths in addition
-to building entry. Every ordinary menu command is dispatched: Market,
-Shipyard, Pub, Palace, Guild, Harbor, Bank, Item Shop, Lodge, Church/Mosque,
-House of Fortune, and the special residences. Supply resolves ship, resource,
-load/dump, and quantity selections. Moor reconstructs local dock membership and
-capacity and resolves Store, Commission, and Exchange selections. Rename Port
-enforces the eight-character and duplicate-name checks. Item Shop reconstructs
-daytime or secret-hour stock, item definitions, inventory, equipment, prices,
-and deterministic transactions; rejecting a sale offer remains probabilistic
-because it uses the unsaved general RNG. Bank reconstructs its signed
-hundreds-plus-remainder balance. Career resolves both experience thresholds and
-the title table; Love reads the local waitress record; Mates reads the selected
-employed sailor's Luck and Loyalty. These resolvers report effects without
-mutating the save. The regular-port Supply price modifiers are saved metadata
-bytes `+0x12` and `+0x19` (executable record offsets `+0x10` and `+0x17`). At a
-supply port, the executable retains its previous regular-port metadata pointer,
-which is process state absent from the save; the query therefore leaves priced
-loading there unresolved while still resolving Water and all dumping.
+Every ordinary menu command is decoded: Market, Shipyard, Pub, Palace, Guild,
+Harbor, Bank, Item Shop, Lodge, Church/Mosque, House of Fortune, and the special
+residences ([Buildings](../../game-details/buildings.md)). The regular-port
+Supply price modifiers are saved metadata bytes `+0x12` and `+0x19` (executable
+record offsets `+0x10` and `+0x17`). At a supply port, the executable retains
+its previous regular-port metadata pointer, which is process state absent from
+the save.
 
-Palace paths derive the visited nation from the capital stored in the six
-nation records rather than assuming that nation-record order matches the
-port-controller order. They resolve the three Meet Ruler choices, inventory
-and Fame gates for national documents, both permit confirmations and its
-rank-based price, all Defect menu predicates and Friendship effects, and the
-cached Gold- and Ship-aid records. The ordinary fifth label, Secret Call, is
-reported as unavailable because the Palace dispatch table contains only four
+The Palace derives the visited nation from the capital stored in the six nation
+records; their order is not the port-controller order. The ordinary fifth label,
+Secret Call, is unavailable because the Palace dispatch table contains only four
 handlers.
 
-Pub Meet and Lodge Gossip share the sailor records and interaction helpers.
-The query follows the collector at `0x182A1`: employed mates, sailors whose
-saved port is the current one, and captains of fleets below 70 docked at the
-port, while personality bit `0x10` (sailor byte `+0x27`) selects Pub versus
-Lodge (`0x18353`, `0x183B3`). It resolves the duty, roster-capacity, and
-Pub-only Loyalty gates for Hire. The offer is reached when
-`random(20) + candidate score` is below the protagonist's score plus a tenth
-of it per rank (`0x2C58B–0x2C5E0`;
+Pub Meet and Lodge Gossip share the sailor records and interaction helpers. The
+collector at `0x182A1` lists employed mates, sailors whose saved port is the
+current one, and captains of fleets below 70 docked at the port, while
+personality bit `0x10` (sailor byte `+0x27`) selects Pub versus Lodge
+(`0x18353`, `0x183B3`). Hire has duty and roster-capacity gates, and a Loyalty
+gate in the Pub only. The offer is reached when `random(20) + candidate score`
+is below the protagonist's score plus a tenth of it per rank (`0x2C58B–0x2C5E0`;
 [Buildings](../../game-details/buildings.md)); the candidate's combined levels
 and best non-Luck ability determine the three-result wage range. Navigator
-Gossip and the exact hiring result remain probabilistic because both consume
-the unsaved general RNG.
+Gossip and the exact hiring result remain probabilistic because both consume the
+unsaved general RNG.
 
-Guild command queries read the three saved job selectors from shared variables
-0–2; choosing a row selects the corresponding one of section 0's five entry
-route tables, so the shared interpreter returns the actual Old Guild Worker
-offer. Country Info reads the cached nation records directly. Special-residence
-queries read collector and cartographer contract records, the 100 seven-byte
-discovery records at slot-relative `0x6E74`, chart counters at `0x036A` and
-`0x036C`, carried treasure maps, protagonist skills and abilities, and the
-teacher lesson-price formula. The ordinary discovery list requires flags
-`!0x80`, `0x20`, and `!0x10`; selling the discovery sets `0x10`.
+The Guild reads the three saved job selectors from shared variables 0–2;
+choosing a row selects the corresponding one of section 0's five entry route
+tables, so the shared interpreter returns the actual Old Guild Worker offer.
+Country Info reads the cached nation records directly. The special residences
+read collector and cartographer contract records, the 100 seven-byte discovery
+records at slot-relative `0x6E74`, chart counters at `0x036A` and `0x036C`,
+carried treasure maps, protagonist skills and abilities, and the teacher
+lesson-price formula. The ordinary discovery list requires flags `!0x80`,
+`0x20`, and `!0x10`; selling the discovery sets `0x10`.
 
 Story script action `EC` is a story-script-RNG checkpoint restore. Its handler at
 `0x38E9E` reads a story-script-variable index and calls `0x37FA3`, which loads that
@@ -496,7 +474,7 @@ Harbor), `0x2E7C8` (regular Harbor), `0x2EB4B` (Lodge), `0x2F14D` (Bank),
 A nonzero shared variable 63 also prevents the
 building-entry dispatcher from matching and dispatching the protagonist route
 at all (`0x20A32`). The before- and after-battle paths test the same pair at
-`0x15121` and `0x161A7`. The save-aware query models this suppression.
+`0x15121` and `0x161A7`.
 
 The executable dispatches after-battle selector `0xA2` after every battle
 except a defeat: battle-result codes 5 and 7 play the defeat music and set game
@@ -509,8 +487,7 @@ section-6 wildcard route `0xA2FF` begins with `D0 00 03 3C 24`, a reference to
 the fleet byte of the sailor in variable 60, the opposing captain, and plays
 the informant scene only when that byte is `0xFF`. After an escape the
 opponent still commands a fleet, so the route ends silently and the
-subsection stays armed. The save-aware query sets variable 60 for battle
-actions and treats the opponent's post-battle fleet byte as unknown.
+subsection stays armed.
 
 The assignment-source selector table has eight entries, `0`–`7`, dispatched
 through `MAIN.EXE 0x387E8`. Selector 0 (`0x387FD`) copies the null-terminated
@@ -577,8 +554,7 @@ result = value % bound
 ```
 
 The seed is rebuilt for each protagonist dispatch, so a fixed save state gives
-a deterministic `EB` result. The query tool reproduces both the seed and
-successive `EB` draws.
+a deterministic `EB` result.
 
 Action opcode `EA <variable>` stores the displayed Gold Ingots component in
 the selected VM variable. Its handler begins at `MAIN.EXE 0x38E7C`, reads
@@ -1108,12 +1084,10 @@ returning to the Pub then produces messages 376–387. Thus the correct sequence
 is Pub → wildcard-routed non-Pub building → Pub, not three consecutive Pub
 visits.
 
-The query now resolves this directly. `DC 00 01 <protagonist> 00` obtains the
+The Fame gate is read indirectly. `DC 00 01 <protagonist> 00` obtains the
 14-byte protagonist Fame-record reference, `4C` advances that reference to the
 required Fame word, and assignment opcode `04` reads the little-endian word.
-The analogous group-3 reference and byte read resolve the sailor affiliation
-check. These reads remove the formerly ambiguous branches from the Catalina
-1,500- and 2,000-Fame queries.
+The analogous group-3 reference and byte read make the sailor affiliation check.
 
 ### Cartography and Ernst's map reports
 
@@ -1449,9 +1423,6 @@ pointer, and arithmetic on the variable moves it.
 |  `11` | `0x7130`          |     22 × 100 | Item definitions                                    |
 |  `12` | none              |    293 × 100 | `COLONY.DAT` text, read into `DS:0xBF90`            |
 |  `13` | none              |       2 × 46 | Goods-name pointers for `$r` text                   |
-
-The save-aware query resolves groups `00`–`11` as save addresses and keeps each
-execution path's writes, so a later read in the same route sees them.
 
 ## General gameplay RNG lifecycle
 

@@ -17,10 +17,10 @@ testing.
 No investigation is open. The remaining gaps are the accepted
 [known limitations](#known-limitations).
 
-All ordinary building command groups have save-aware resolvers, every
-reachable story script opcode is decoded, and every prediction that was checked in
-play matched. Completed building mechanics are documented in
-[buildings](../game-details/buildings.md) and [ships](../game-details/ships.md).
+All ordinary building command groups and every reachable story script opcode are
+decoded, and every prediction that was checked in play matched. Completed
+building mechanics are documented in [buildings](../game-details/buildings.md)
+and [ships](../game-details/ships.md).
 
 ## 1. Ordinary `MESSAGE.DAT` and `MESSAGE2.DAT` dialogue
 
@@ -33,14 +33,9 @@ The entry greeting or access response and the main menu of all twelve building
 types are mapped, as is every ordinary command handler through its prompts,
 branches, and return path.
 
-The save-aware query reports this ordinary dialogue separately from story
-dialogue. It applies building hours, admission and hostile-country gates, story
-routes that suppress entry or the greeting, and the Lodge's `F8` exception. It
-resolves every command of every building type from supplied inputs. It reports
-executable-side random outcomes as probabilities with their exact draws,
-because the general RNG cannot be recovered from a save
+Executable-side random outcomes are known only as probabilities, because the
+general RNG cannot be recovered from a save
 ([General RNG consumption](../game-details/townspeople.md#general-rng-consumption)).
-The query is read-only.
 
 ### Resolved
 
@@ -73,20 +68,12 @@ plates, the Bookkeeper's gold lines, the separate named-speaker panel, Used
 Ship graying, the Market half-price rule, the Guild's “You'll find Venice
 around 45°N 13°E.”, both Locate results and its gold check, the map-selling
 patron, the night-time townspeople, and the fresh-launch supply-port prices
-(Food 31, Lumber 147, Shot 186). The query reproduces all of them.
+(Food 31, Lumber 147, Shot 186).
 
 ### Known limitations
 
 These are accepted and not planned to be solved:
 
-- **Multi-command visits** carry forward the save writes and per-visit state
-  listed in the [dialog-system guide](./README.md#multi-command-visits). Other
-  effects, such as hiring a sailor, crew distribution, ship purchases, Palace
-  commands, and contracts, are noted but not applied to later commands, and a
-  random roll a later command depends on follows its failure branch unless
-  the caller assumes an outcome.
-- **Interactive controls** such as crew assignment, investigation, gambling,
-  and ship design are identified at their handoff rather than simulated.
 - **Supply-port prices** for Food, Lumber, and Shot reuse the last regular
   port's metadata pointer held by the running program, which the save does not
   contain. Before any regular port's town is set up in a run, the prices are
@@ -140,8 +127,6 @@ In brief:
   personal-Friendship changes still apply
   ([Canceled battles](../game-details/naval-battle.md#canceled-battles)).
 
-The save-aware query models all of these. Record references are resolved as
-save addresses with per-path writes, so later branches see earlier writes.
 Play confirmed the `D9` speaker plates, `E4` setting gold, and Catalina's fleet
 being sent to Seville and removed from the sea after Ali's decoy encounter.
 
@@ -165,7 +150,7 @@ The following no longer need entries in this tracker:
 - building-entry precedence, the Lodge `F8` exception, and variable 63;
 - menu-command selectors for `Job Assignment`, `Treat`, and `Meet Ruler`;
 - ordinary building, voyage-day, battle, and Palace-audience route contexts;
-- shared `SNR0` message invocation and save-aware transcript selection;
+- shared `SNR0` message invocation and transcript selection;
 - dialogue-panel positions, portrait lifetime, and `C4`;
 - music IDs and selection through story script action `CA`;
 - event-art selection through story script action `CB`;
@@ -174,8 +159,7 @@ The following no longer need entries in this tracker:
 - the general RNG's initialization, persistence, and unpredictability from a
   save, including the choice prompt that advances it while waiting for input
   (`0x1921F`);
-- townsperson movement and the lines shown when walking into a townsperson;
-- building visits made of several commands.
+- townsperson movement and the lines shown when walking into a townsperson.
 
 Their evidence and implementation details remain in the dialog-system guide,
 reverse-engineering notes, generated analysis, and relevant game-detail pages.

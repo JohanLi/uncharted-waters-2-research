@@ -1815,8 +1815,7 @@ missing eligible mate when applicable, raw index 167 begins the swap path, and
 the shared sale sequence frees a slot before the finished ship is activated.
 The delivery capacity check counts both active and construction-pending ships
 in active-fleet slots; a pending ship can therefore still occupy one of the ten
-slots. The save-aware query follows both the direct-delivery and exchange
-branches.
+slots.
 
 **Used Ship** begins at `0x31DE9`; its price-negotiation helper begins at
 `0x317FD`. Before the stock list, the game checks whether another mate can
@@ -1836,8 +1835,7 @@ selected ship returns to the stock list. Rejecting the listed price opens raw
 below the minimum draws `random(5)` at `0x319AE`: a zero (probability 1/5)
 shows raw 197, sets save byte `0x0C` bit `0x02` (the same-day Shipyard ejection
 flag), and ends the visit; any other result (4/5) shows raw 198 and ends Used
-Ship, back at the Shipyard menu (`0x31EB5`). The query tool follows these as
-`...:<offer>:ejected` or `...:<offer>:refused`. Raw 863 accepts a negotiated
+Ship, back at the Shipyard menu (`0x31EB5`). Raw 863 accepts a negotiated
 price. Insufficient gold produces raw 239 without buying the ship, which also
 ends Used Ship.
 
@@ -1908,17 +1906,16 @@ through the First-Mate-first spokesman (`0:0x8F64`, `0x3156E`, `0x32023`,
 `0x32056`), and raw 210 in the same window after `0:0x7C8F` clears its text
 (`0x31594`).
 
-The save-aware query follows this sequence with colon-separated selectors:
-confirm the chosen ship, confirm any flagship replacement and select the new
-flagship, confirm discarding cargo and dismissing crew when present, then
-accept or decline raw 213's deterministic sale offer. A `No` at any guard
-returns to ship selection without selling. Accepting the final offer removes
-the selected ship, adds the quoted gold, and applies the replacement flagship
-choice when one was required. Sell then starts again (`0x320B0–0x320B4` →
-`0x31FF5`): it counts the ships anew and shows raw 208 once only the flagship
-is left, otherwise the ship list. The quoted value uses the ship's stored hull
-material and the current Shipyard Price Index; it does not depend on current
-durability or crew.
+The prompts come in this order: confirm the chosen ship, confirm any flagship
+replacement and select the new flagship, confirm discarding cargo and dismissing
+crew when present, then accept or decline raw 213's deterministic sale offer. A
+`No` at any guard returns to ship selection without selling. Accepting the final
+offer removes the selected ship, adds the quoted gold, and applies the
+replacement flagship choice when one was required. Sell then starts again
+(`0x320B0–0x320B4` → `0x31FF5`): it counts the ships anew and shows raw 208 once
+only the flagship is left, otherwise the ship list. The quoted value uses the
+ship's stored hull material and the current Shipyard Price Index; it does not
+depend on current durability or crew.
 
 **Remodel** begins at `0x3263D` and opens `Figurehead / Guns / Load Capacity /
 Rename`. The menu (`MENU.DAT` 23) is at column 60, y 104 (`0x32657–0x32668`). Figurehead and Guns begin at `0x32344` and `0x32410`; Load Capacity
@@ -1951,13 +1948,7 @@ the normal Guns list has up to six based on both Economy and Industry. The
 “great selection” line is shown only when a qualifying rare roll expands one
 of these lists; it is not the ordinary Figurehead greeting. A figurehead's
 price is 500 times the square of its one-based menu position;
-see [Ships](./ships.md#figureheads-and-guns). The save-aware query follows
-ship and type selection, gun quantity, price, affordability, and confirmation
-for both Figurehead and Guns with `remodel:figurehead:SHIP:TYPE:yes` and
-`remodel:guns:SHIP:TYPE:QUANTITY:yes`; selectors accept a displayed name or
-one-based position. When the rare-selection conditions are met, it marks the
-raw 266 message and extra menu choices ambiguous because gameplay RNG is not
-stored in the save.
+see [Ships](./ships.md#figureheads-and-guns).
 
 **Invest** begins at `0x328A4`. It applies the same 50,000 cap and message
 thresholds as Market Invest, but tests and changes the Shipyard

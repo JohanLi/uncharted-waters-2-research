@@ -7,9 +7,9 @@ chooses and presents dialog. The practical goal is to answer this question:
 > what will it do, and will the normal building menu remain available?
 
 The repository can already answer much of that question. Building-entry
-precedence and ordinary command dispatch are decoded and modeled by the
-save-aware query, but outcomes driven by the unsaved general gameplay RNG and
-some transient presentation state remain conditional. The boundary between
+precedence and ordinary command dispatch are decoded, but outcomes driven by
+the unsaved general gameplay RNG and some transient presentation state remain
+conditional. The boundary between
 established behavior and inference is therefore important.
 
 ## Evidence labels
@@ -103,8 +103,7 @@ greeting-suppression word. The route matchers zero it each time they are
 called, whether or not a route matches (`0x3908E` shared, `0x391CF`
 protagonist), and a route sets it with `0C 3F 0001`. The ordinary building
 main handlers test the shared and protagonist words and skip the ordinary vendor greeting when either
-is nonzero, while still offering the menu. The save-aware query models both
-this suppression and the shared-to-protagonist gate. Details are in the
+is nonzero, while still offering the menu. Details are in the
 [reverse-engineering notes](./scripts/REVERSE_ENGINEERING.md#mainexe-story-script-vm).
 
 The Lodge is a caller-side exception to the usual `F8` behavior. Its branch at
@@ -603,122 +602,8 @@ Use this procedure for a particular save and building:
    changes, duels/event art, and whether exit/menu behavior is known.
 8. **Apply ordinary fallback.** If no story script route produces an overriding
    interaction—or after a non-blocking story interaction—use the appropriate
-   `MAIN.EXE` building routine and general message bank. The query automates
-   the ordinary entry greeting or access response and main menu; individual
-   menu commands are available where listed below.
-
-### Current query support
-
-The existing tool predicts protagonist-story and shared-story-script paths without
-modifying a save:
-
-```sh
-pnpm run query-dialog -- FILE SLOT pub
-pnpm run query-dialog -- FILE SLOT special-building
-pnpm run query-dialog -- FILE SLOT item-shop:buy:1:yes
-```
-
-`FILE` must be a save made in port; the tracked `raw/KOUKAI2.DAT` template is
-at sea and supports only the `at-sea` action. See the
-[query usage notes](./scripts/README.md#query-a-save) for more actions.
-
-It reads the selected slot's story script state, calendar, clock, port,
-protagonist, fame, mission variables, nation records, fleet cargo, inventory,
-and gold, applies the decoded building schedule, then reports outcomes as
-`confirmed`, `decoded`, `ambiguous`, or `none`. It reconstructs the distinct
-protagonist and shared-story-script RNG seeds, so explicit `EB` draws resolve to
-the same branch the game will select.
-
-For shared `SNR0`, it reports the section, flags, highest-Fame eligibility,
-next-title threshold, cached mission family, matching route, state-specific
-dialogue, choices, and decoded effects. It follows cached royal invitations
-through the Palace initializer into the visible `Meet Ruler` offer and resolves
-dynamic home- and destination-ruler lines from the mission state. A `palace`
-query models that story script audience after admission. For every ordinary
-building action, the query also reports the decoded entry greeting or access
-response and visible main menu after applying story suppression. It identifies
-when a hostile reception may preempt that result, but cannot select the random
-outcome, because the general gameplay RNG is not in the save
-([General RNG consumption](../game-details/townspeople.md#general-rng-consumption)).
-
-Colon-separated paths currently execute every Harbor command, including
-Supply and Moor submenus and supply-port Rename Port; Item Shop Buy/Sell; all
-four Bank commands; Lodge Check In and Port Info; Church/Mosque Pray and
-Donate; all four House of Fortune readings; both Guild commands; and collector,
-cartographer, and skill-teacher interactions. Palace paths cover Sphere of
-Influence, Letter of Marque, Tax Free Permit, Defect, Gold aid, and Ship aid,
-including their availability checks and nested confirmations. Selecting a
-Guild assignment row also executes the corresponding shared SNR0 offer
-transcript. Pub queries resolve its port specialty, crew recruitment limits,
-Treat, local patrons, waitress interactions, and gambling handoff; Pub Meet
-and Lodge Gossip reconstruct local sailors and resolve their shared Gossip and
-Hire paths. Interactive crew distribution, investigations, and the
-gambling engines are identified at their handoff rather than simulated.
-Market paths reconstruct local goods, rates, prices, fleet cargo limits,
-purchases, sales, and commercial investment. Shipyard paths resolve New Ship
-ordering, negotiation, capacity allocation, and delivery; Used Ship purchase,
-exchange, negotiation, and naming; repairs; sales; Remodel; and industrial
-investment. Low-offer refusal versus same-day ejection, the presence of rare
-Figurehead or Gun selections, and other RNG-dependent Shipyard branches remain
-conditional. The tool validates selections and reports effects without
-changing the save. Item Shop counteroffers, sailor rumors and hiring,
-collector Rumor, and other branches driven by the unsaved general RNG remain
-probabilistic.
-
-### Multi-command visits
-
-Further arguments after the action are later commands in the same building
-visit. A later command may repeat the building name:
-
-```sh
-pnpm run query-dialog -- FILE SLOT pub:treat:10 treat:10 recruit-crew:20
-pnpm run query-dialog -- FILE SLOT church:pray@success pray donate:500
-pnpm run query-dialog -- FILE SLOT market:buy-goods:1:1:20:yes sell-goods:1
-pnpm run query-dialog -- FILE SLOT special-building:report report
-```
-
-The first command is resolved exactly as a single command path, including the
-story routes and ordinary entry. The query then copies the save and applies
-the earlier commands' writes before resolving each later command against the
-copy. The save file itself is never changed. Modeled writes include on-hand
-gold, Bank balance, Luck, the Cartography, Celestial Navigation, and Gunnery
-skill bits, Adventure Fame, the unreported-chart counter, consumed
-discoveries, item inventory, Market cargo slots and rates, investment totals, a
-patron's Loyalty after Treat, repaired ship condition, the invitation flag set
-by a Pub Treat, and the same-day Shipyard ejection flag.
-
-The executable also keeps some state only while the player is inside a building.
-The query carries this state between commands:
-
-- **Pub enthusiasm.** Entry sets it to `floor(Charm / 3)`. Each Treat raises it,
-  and Recruit Crew sizes its pool from the current value. If Meet finds nobody
-  worth recruiting, it shows raw message 38 instead of 39 when enthusiasm is at
-  least 50.
-- **Pray's Luck roll.** Only the first Pray in a visit can add Luck.
-- **Cartographer Report.** After one Report, Report is grayed out for the rest
-  of the visit.
-- **The end of the visit.** Sailing, being ejected from the Shipyard, and
-  failing to pay the fortune teller end the visit. No later command can be
-  selected.
-
-A command can depend on the general gameplay RNG, which a save cannot
-reproduce. The query still reports it as a probability. In a sequence, append
-`@success` or `@failure` to that command to choose the outcome that later
-commands see. Otherwise later commands assume the roll failed and changed
-nothing. Each later command notes this dependency and its probability, and the
-overall confidence becomes `ambiguous`. This covers Pray's `random(2)` Luck,
-Donate's `(random(5) + 1) × 100` threshold for 100–499 gold, and the Item Shop
-counteroffer. Rolls that the path already selects are unchanged, such as a
-Shipyard low offer's `ejected` or `refused`.
-
-Some effects are not written to the copy. Each later command lists them as not
-applied, for example crew distribution, sailor hiring, waitress favor,
-collector and cartographer contracts, Lodge Check In's clock change, Supply,
-Moor, ship purchases, sales, remodeling, Palace commands, a Pub Treat's patron
-rumors, and the Support redistribution after an investment. An incomplete
-selection is treated as backing out to the building menu. Programmatic
-callers use `parseQueryVisit` and `queryVisit`; a one-command visit returns
-the same result as `queryStoryScript`.
+   `MAIN.EXE` building routine and general message bank
+   ([Buildings](../game-details/buildings.md)).
 
 ## Worked João examples
 
@@ -744,9 +629,8 @@ earlier visits that displayed no story text.
 
 During João's 2,000-fame departure sequence, entering some non-Harbor buildings
 can show Alberto's “Let me walk you to the port” reminder without ejecting the
-player. Other forced stages show context-specific warnings and return the
-player outside. The story script query now reports the decoded `F8` exit effect on
-those paths instead of inferring behavior from their wording.
+player. Other forced stages show context-specific warnings and return the player
+outside. The `F8` exit effect on a path decides this, not the wording.
 
 ## Research sources
 

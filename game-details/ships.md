@@ -159,13 +159,12 @@ zero timer as a finished ship.
 
 When the timer reaches zero, selecting **New Ship** checks the existing order
 before opening the model list. The vendor announces the finished ship and asks
-whether to add it to the active fleet. The query resolves that handoff using
-the pending ship record, active fleet slots, and the game's employed-mate
-captain-eligibility check. If a slot or captain is missing, it follows the
-shared Shipyard sale sequence and then activates the finished ship in the
-fleet. Capacity checks count pending ships in active-fleet slots as occupied,
-even though they are not yet selectable as active ships. Declining leaves the
-completed vessel docked.
+whether to add it to the active fleet. That handoff uses the pending ship
+record, active fleet slots, and the game's employed-mate captain-eligibility
+check. If a slot or captain is missing, it follows the shared Shipyard sale
+sequence and then activates the finished ship in the fleet. Capacity checks
+count pending ships in active-fleet slots as occupied, even though they are not
+yet selectable as active ships. Declining leaves the completed vessel docked.
 
 ### Shipyard prices and negotiation
 
@@ -416,15 +415,9 @@ asks for at most the free gun spaces (“You can load %d more %s.”, message
 type asks “How many guns?” (271) for up to every gun space and replaces them
 (`0x32219–0x32257`, `0x32314–0x32327`).
 
-The save-aware Shipyard query follows ordinary type selection, cost or quantity
-prompts, affordability checks, and confirmation for both controls. The input
-paths are `remodel:figurehead:SHIP:TYPE:yes` and
-`remodel:guns:SHIP:TYPE:QUANTITY:yes`; ship and equipment selectors accept
-one-based displayed positions or names. When the rare-selection conditions
-hold, the gameplay RNG determines whether raw message 266 appears and whether
-Angel, Goddess, or Carronade is actually available. The query marks that part
-ambiguous while resolving the selected purchase's deterministic price and
-effects.
+When the rare-selection conditions hold, the gameplay RNG determines whether raw
+message 266 appears and whether Angel, Goddess, or Carronade is actually
+available.
 
 ## Storage layout
 
