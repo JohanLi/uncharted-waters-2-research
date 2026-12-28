@@ -231,7 +231,7 @@ The initial hiring test and requested-wage formula are documented under
 requires the unemployed sailor's Loyalty to be above 30; Lodge hiring uses the
 same experience and wage calculation without that Loyalty restriction.
 
-Loyalty has two independently decoded low-value consequences:
+Loyalty has three independently decoded low-value consequences:
 
 - At the start of a naval battle against a side at least 20 strength points
   stronger than the player's (`0x14C3E`; see
@@ -240,6 +240,10 @@ Loyalty has two independently decoded low-value consequences:
   withdraws from the battle and permanently leaves the player's service.
   This check itself is deterministic; the exact farewell line is selected
   from four variants by the mate's personality bits 6–7.
+- After the player flees or surrenders, each of the player's other ships whose
+  captain has Loyalty below **40** is lost with its captain: “Commodore, I
+  don't see [mate]'s ship anywhere.” (`0x15D0F–0x15D5B`; see
+  [After fleeing or surrendering](naval-battle.md#after-fleeing-or-surrendering)).
 - A separate [Harbor-entry event](buildings.md#mate-departure-on-harbor-entry)
   can make a mate with Loyalty below **30** ask to leave the fleet. Persuading
   the mate to remain requires accepting a raise and sets Loyalty to 30.
@@ -257,9 +261,8 @@ The four battle-withdrawal lines are:
 |                    2 | “Sorry, it's not my duty to accompany you in such danger. Good luck!”           |
 |                    3 | “Commodore, you've gotten yourself into a bad spot. I can't help you any more.” |
 
-A later battle-start report can consequently say, “Commodore, I don't see
-[mate]'s ship anywhere.” This is a resignation, not merely a refusal to join
-that battle. During battle setup the game:
+A withdrawal at the start of a battle is a resignation, not merely a refusal
+to join that battle. During battle setup the game:
 
 - removes the mate from the employed-mate roster;
 - sets their fleet assignment to `0xFF` and clears their duty;

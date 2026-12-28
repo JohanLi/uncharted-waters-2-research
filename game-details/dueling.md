@@ -427,7 +427,8 @@ In a naval battle (`0x17FFB`) the opponent is remembered in `DS:0xA0A6`, and
 the balance is reset to 100 only for a new opponent, so a timed-out duel
 resumes. Each battle's setup (`0x15099`) sets the balance back to 100 and the
 remembered opponent to 0 at its end (`0x15142`), so this lasts one battle
-only. The challenger is the attacking ship's captain. Between duels the stored
+only. During a duel the mouse pointer is the plain one (`0x17DFE`;
+[The pointer](at-sea.md#the-pointer)). The challenger is the attacking ship's captain. Between duels the stored
 balance is the protagonist's points: the protagonist's own challenge runs on
 it as it is (`0x100B9`), and an enemy's challenge turns it into
 `200 − balance` before the duel, so that it holds the enemy's points as the
@@ -440,12 +441,10 @@ Battle Level in battle experience, and a loss or time-out 3 ×, through the
 shared level routine (`0x20E14`). If a level is gained, or the opponent's
 Swordplay is at least the protagonist's, the protagonist's Swordplay
 and Courage each gain `random(3)`, capped at 100. A decided duel ends the
-battle (`0x18069–0x180A4`).
+battle, unless the player challenged an assisting commodore. That duel only
+sets the commodore's ship's crew to 0, whichever side won
+(`0x18069–0x180A4`).
 
 A scripted duel (`E8`, `0x37E8E` → `0x17F8A`) makes the protagonist the
 challenger and starts the balance at 100, so the value the scripts read back
 through system selector 6 is the protagonist's points.
-
-## Open questions
-
-- The pointer shape `0x2570` stored in `DS:0x08D8` at `0x17DFE` during the duel.

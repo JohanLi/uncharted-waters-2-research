@@ -278,9 +278,9 @@ The inputs are:
   ship's captain, the sailor in supply byte `+0x1B`.
 
 An **oared** ship is one whose ship-instance byte `+0x12` has bit `0x10`
-clear. These are ship types 19–25: Light Galley, Flemish Galleon, Venetian
-Galeass, La Reale, Tekkousen, Atakabune, and Kansen. They always count at
-least wind speed 3.
+clear. These are ship types 18–24 (zero-based): Light Galley, Flemish Galleon,
+Venetian Galeass, La Reale, Tekkousen, Atakabune, and Kansen. They always count
+at least wind speed 3.
 
 The wind table is:
 

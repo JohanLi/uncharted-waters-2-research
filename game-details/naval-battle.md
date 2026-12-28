@@ -1574,9 +1574,11 @@ if v ≥ value[hex]: value[hex] = v, and the hex records that facing
 Recording a facing writes the hex's whole map byte as the facing plus `0x80`
 (`0x13293–0x1329C`, `0x132C5–0x132CE`). On a hex the search enters, the
 candidate bit `0x10` is set afterwards (`0x133D3`). The starting hex was
-marked before its scoring, so it loses the candidate bit as soon as an
-attack can be scored from it for any of its three facings, and it remains a
-candidate only when none can.
+marked before its scoring, so scoring an attack from it for any of its three
+facings clears its candidate bit, but the search sets it again with the first
+step the ship can take (`0x133CC–0x133D3`). The starting hex therefore loses
+the bit this way only when an attack can be scored from it and the ship can't
+move at all.
 
 The firepower and boarding values are the **enemy's** (`0x13272`, `0x132AD`),
 not the moving ship's own, and `v` is kept in one byte, so 256 or more wraps:
