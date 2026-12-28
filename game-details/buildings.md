@@ -2848,7 +2848,3 @@ Muscat, Quatar, Shiraz, Trebizond, and Tripoli.
   opening ranges without consulting its inventory.
 - `raw/ZA_DAT.DAT` contains 101 maps of twelve coordinate pairs: 100 regular
   ports followed by the shared supply-port map.
-
-## Open questions
-
-None remain.

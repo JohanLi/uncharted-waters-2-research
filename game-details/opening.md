@@ -6,8 +6,8 @@ the panoramas pan. Everything here was checked against a capture of the
 running opening ([Evidence](#evidence)). The scene order and the records each
 scene loads are in [Leftovers](leftovers.md#evidence-openexe). All addresses
 are `OPEN.EXE` file offsets; `DS:` offsets are in its data segment, which
-starts at file offset `0xA5E0`. The extractor is
-[`scripts/opening`](../scripts/opening/index.ts) (`pnpm draw-opening`).
+starts at file offset `0xA5E0`. [`scripts/intro`](../scripts/intro) records the
+running program ([Running the opening](#running-the-opening)).
 
 ## Drawing calls
 
@@ -49,8 +49,7 @@ after the blinking and a wait of 540 units (`0x5EA5`) his text panel is erased
 (`0x5F03`) and he turns away and closes his hand (`0x5F1D`). It holds for 60
 units. Seven scenes animate eye frames over the faces; the two men's glow on
 a black screen before their picture appears. Positions below are on
-the screen; the extractor gives them relative to the picture too, but leaves
-out João's patch.
+the screen.
 
 | Scene       | Routine  | Part | Main          | Patch, at                           | Eye frames, at                                                       |
 | ----------- | -------- | ---: | ------------- | ----------------------------------- | -------------------------------------------------------------------- |
@@ -140,8 +139,7 @@ What moves:
   capture, 9.3 seconds in all. The white title then holds about 1.2
   seconds, of which the code waits only 5 units; the rest is unpacking
   records 2 and 3. The letters fade to black (`0x308`), a step every 3
-  units, and "New Horizons" is drawn. The extractor writes the animation
-  as `uncharted-waters.webp`.
+  units, and "New Horizons" is drawn.
 - **"New Horizons"** fades in to `0x248`, a fiery gradient. The routine
   fades to `0x218` first, but it's the same white as `0x1E8`, so that
   changes nothing.
@@ -227,18 +225,6 @@ driver's timer interrupts after it starts, 226.54 seconds. In the capture's
 timing that is about 14.6 seconds after the last tick of the record below,
 where the title has been up for its two waits of 120.
 
-## Cutouts
-
-The pictures are drawn straight onto black, and the figures use the same
-black for hair, coats, and shadows, with no outline between them and the
-background. The extractor's cutouts of the women and the men (for a light
-page) therefore don't remove every black pixel touching the edge. They take
-a smoothed outline of the colored pixels (a closing with a disc of radius
-12, which bridges the gaps in hair and coats), treat black reachable from
-the picture's open edges around it as background, and keep everything else.
-The bottom edge, and for the men the left one, count as part of the figures,
-which the picture cuts off there.
-
 ## Running the opening
 
 [`scripts/intro`](../scripts/intro) runs `OPEN.EXE` itself in a CPU
@@ -250,26 +236,20 @@ its arguments; every picture `0x48C7` decodes, and where to; and the
 palette; each at its tick. No other code writes video memory. The opening runs
 11,684 ticks, from start-up to the title screen waiting for a key.
 
-A player in [`scripts/intro/player`](../scripts/intro/player) replays that
-record with TypeScript versions of the same routines (`routines.ts`), which
-do the same port writes and memory reads and writes in the same order.
-`pnpm build-intro` writes the player, the record, and the music into one
-page that opens straight from disk, `scripts/intro/output/intro.html`. It
-also writes the record and the pictures to [`opening/`](../opening), which
-is kept in the repository with the music (`render-music.sh`), for the
-remake to play. The replay matches the emulator's
-screen at every one of the 11,684 ticks, pixel for pixel. Its timing comes
+[`scripts/intro/player`](../scripts/intro/player) replays that record with
+TypeScript versions of the same routines (`routines.ts`), which do the same port
+writes and memory reads and writes in the same order. `pnpm build-intro` writes
+the record and the pictures to [`opening/`](../opening), which is kept in the
+repository with the music (`render-music.sh`), for the remake to play. The replay
+matches the emulator's screen at every one of the 11,684 ticks, pixel for pixel
+(`pnpm verify-intro`). Its timing comes
 from the capture: the first capture frame showing each tick's screen gives
 1,065 tick-and-time pairs (`timing.json`). The ticks run at about 60.3 a
 second, except where the game stops to load and decode a part
 (about 2–3 seconds between the KOEI screens and "Uncharted Waters", about a
 second before most scenes). At 319 moments 0.7 seconds apart, 296 replayed
 screens match the capture's in 99% of their values or more; the rest catch
-a screen being drawn. On top of that exact picture, the player smooths three
-things the game does in steps (`smooth.ts`): the panoramas
-glide a pixel at a time between their 8-pixel steps, fades blend between
-palette steps, and the characters' text panels fade in over the ticks of
-their dither dissolve.
+a screen being drawn.
 
 The ticks come from KOEI's sound driver, `FMDRV.COM` ("OPL-II Sound
 Driver Version 3.11", which `KOEI.COM` runs before the game). It sets the
@@ -280,7 +260,7 @@ and counts the game's timer down each time the byte overflows: 291.3 × 53
 then `OPEN.EXE` in the emulator, as `KOEI.COM` does, and records every
 write the driver makes to the FM chip (ports 0x388 and 0x389), with the
 interrupt it follows; `render-music.sh` plays them through Nuked-OPL3, an
-emulator of the chip. That is the player's music. It matches the
+emulator of the chip. It matches the
 capture's sound throughout, loops included (pitch-class profiles in
 1.5-second windows 0.98–1.00 alike), from 16.653 seconds into the capture,
 when the "Uncharted Waters" scene starts it.
@@ -292,7 +272,8 @@ when the "Uncharted Waters" scene starts it.
   frames decoded 0x2A paragraphs apart at `0x6792–0x67DB`, and drawn by
   `0x5CE` at (0x17, 0x68), 7 × 0x18, offset 0x2A0 × frame, at `0x6898`.
 - A capture of the running opening (DOSBox, 640 × 480 at about 60 frames a
-  second, the game's 400 lines starting at line 40) matches the extractor:
+  second, the game's 400 lines starting at line 40) matches scenes put together
+  from the values above:
   - every character scene's still, pixel for pixel wherever the text panel
     doesn't cover it, with the picture at (88, 48), and every text panel's
     lettering at the position above;
@@ -305,5 +286,5 @@ when the "Uncharted Waters" scene starts it.
     picture;
   - the panoramas' pan, measured frame by frame;
   - "Uncharted Waters", frame by frame: every captured frame between two
-    steps matches the extractor's animation pixel for pixel, at the step
+    steps matches an animation built from that code pixel for pixel, at the step
     the code gives for it; the others catch a step being drawn.

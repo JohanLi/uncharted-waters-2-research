@@ -893,10 +893,6 @@ These behaviors are fully decoded; only the designers' intent is unknown.
   value left by an earlier visit, so it completes the wait only in the cases
   described in [Delay, invasion, and battle stages](#delay-invasion-and-battle-stages).
 
-## Open questions
-
-None remain; the last one is answered in [Engine notes](#engine-notes).
-
 [^fixed-slots]:
     João's inventory is empty in the new-game data (twenty `0xFF` slots at
     save slot `0x1DC1`). The tiara always goes to slot 1 (`0x011B`) and Marco's

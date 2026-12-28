@@ -136,7 +136,3 @@ The relevant calculations are located at:
   and `0x24E1`: Ali's direct Trade Fame writes; and
 - `MAIN.EXE` file offset `0x0AF42`: resolve one protagonist's 14-byte Fame record. Its words at `+0`, `+2`, and `+4` are
   Trade, Piracy, and Adventure.
-
-## Open questions
-
-None remain.

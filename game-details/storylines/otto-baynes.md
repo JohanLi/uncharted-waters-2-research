@@ -573,7 +573,3 @@ These executable details, decoded outside the story script program, explain beha
 - **31st-of-month dates.** The 30-day date code gives the 31st the same value
   as the 1st of the next month, so an invitation on the 31st counts as the 1st
   and falls due on the 1st of the month after next.
-
-## Open questions
-
-None remain; the last ones are answered in [Engine notes](#engine-notes).

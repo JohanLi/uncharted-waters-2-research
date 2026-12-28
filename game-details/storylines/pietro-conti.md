@@ -475,7 +475,3 @@ These executable details, decoded outside the story script program, explain beha
   and the data after them, and then wraps to record 0. Nothing in that range
   can hold item 97 or 98 in the `0x80` state, so the game hangs after the
   patron's story and payment, before the map is written.
-
-## Open questions
-
-None remain; the last one is answered in [Engine notes](#engine-notes).

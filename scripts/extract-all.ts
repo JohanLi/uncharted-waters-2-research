@@ -1,5 +1,4 @@
 import { run as extractArt } from "./art/index.js";
-import { run as extractDueling } from "./dueling/index.js";
 import { run as extractPortraitsItemsDiscoveries } from "./portraits-items-discoveries/index.js";
 import { run as extractPorts } from "./ports/index.js";
 import { run as extractShips } from "./ships/index.js";
@@ -33,5 +32,4 @@ await extractStories();
 await exportFaceData();
 await extractArt();
 await extractPortraitsItemsDiscoveries();
-await extractDueling();
 await extractDialog();

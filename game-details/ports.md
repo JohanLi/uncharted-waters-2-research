@@ -889,7 +889,3 @@ construction timer are described under
 [Market command dialogue](buildings.md#market-command-dialogue),
 [Pub command dialogue](buildings.md#pub-command-dialogue), and
 [Construction time](ships.md#construction-time).
-
-## Open questions
-
-None remain.

@@ -688,7 +688,3 @@ These executable details, decoded outside the story script program, explain beha
   longer matches and the story stalls. This is possible from the very start:
   defecting to Spain at the Seville Palace before sailing means the first
   gate, a building outside Seville with Pirate affiliation, never fires.
-
-## Open questions
-
-None remain; the last ones are answered in [Engine notes](#engine-notes).

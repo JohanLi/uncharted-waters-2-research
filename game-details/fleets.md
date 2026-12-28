@@ -505,7 +505,3 @@ ship is template
 ranks 0–4 and the high one for ranks 5–9: Frigate or Carrack, La Reale or
 Venetian Galeass, Frigate or Galleon, Xebec or Carrack. It is filled as a
 refill is (`0x1D3AE` with gun type `1 + random(3)`).
-
-## Open questions
-
-None remain.

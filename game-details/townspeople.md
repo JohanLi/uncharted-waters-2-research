@@ -301,7 +301,3 @@ Ship stock cannot be predicted from a save.
   `DS:0x8EF8–0x8F09`.
 - `MAIN.EXE 0x2E55F–0x2E643`: guard removal on a night-time Harbor entry.
 - `MAIN.EXE 0x0A166–0x0A1B1`: the general generator and `random(n)`.
-
-## Open questions
-
-None remain.

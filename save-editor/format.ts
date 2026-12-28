@@ -42,7 +42,6 @@ export const WALKING_NPC_START = 0x18;
 export const WALKING_NPC_COUNT = 8;
 export const WALKING_NPC_SIZE = 3;
 export const ITEM_INVENTORY = 0x1dc1;
-export const ITEM_INVENTORY_SIZE = 20;
 export const CRUSADERS_ARMOR = 0x4b;
 export const CRUSADERS_SWORD = 0x4c;
 const CRUSADER_EQUIPPED_FLAGS = [0x77b7, 0x77cd] as const;
@@ -50,18 +49,6 @@ const EQUIPPED_MASK = 0x10;
 // Carried gold is a 32-bit value; MAIN.EXE caps it at 600,000,000.
 export const GOLD = 0x60a;
 export const GOLD_MAX = 600_000_000;
-
-export const CARTOGRAPHER_TABLE = 0x1a3a;
-export const CARTOGRAPHER_RECORD_SIZE = 24;
-export const CARTOGRAPHER_COUNT = 5;
-export const COLLECTOR_TABLE =
-  CARTOGRAPHER_TABLE - CARTOGRAPHER_RECORD_SIZE * CARTOGRAPHER_COUNT;
-export const COLLECTOR_RECORD_SIZE = CARTOGRAPHER_RECORD_SIZE;
-export const COLLECTOR_COUNT = 5;
-const CARTOGRAPHER_NAME_SIZE = 19;
-const CARTOGRAPHER_CONTRACT_FLAGS = 0x16;
-const CARTOGRAPHER_PORT = 0x17;
-const ACTIVE_CARTOGRAPHER_CONTRACT = 0x10;
 
 const FLEET_TABLE = 0x1de0;
 const FLEET_RECORD_SIZE = 0x85;
@@ -286,50 +273,9 @@ function cstring(data: Buffer): string {
   return data.subarray(0, end < 0 ? data.length : end).toString("latin1");
 }
 
-export function inspectItems(data: Buffer, slot: number): number[] {
-  validate(data);
-  const start = slotOffset(slot) + ITEM_INVENTORY;
-  return [...data.subarray(start, start + ITEM_INVENTORY_SIZE)];
-}
-
 export function inspectGold(data: Buffer, slot: number): number {
   validate(data);
   return data.readUInt32LE(slotOffset(slot) + GOLD);
-}
-
-export function inspectCartographers(data: Buffer, slot: number) {
-  validate(data);
-  const start = slotOffset(slot) + CARTOGRAPHER_TABLE;
-  return Array.from({ length: CARTOGRAPHER_COUNT }, (_, index) => {
-    const offset = start + index * CARTOGRAPHER_RECORD_SIZE;
-    const flags = data[offset + CARTOGRAPHER_CONTRACT_FLAGS]!;
-    const rewardModifier = flags & 0x03;
-    return {
-      index,
-      name: cstring(data.subarray(offset, offset + CARTOGRAPHER_NAME_SIZE)),
-      portId: data[offset + CARTOGRAPHER_PORT]!,
-      flags,
-      activeContract: (flags & ACTIVE_CARTOGRAPHER_CONTRACT) !== 0,
-      rewardModifier,
-      goldPerChartCell: 20 * (5 - rewardModifier),
-    };
-  });
-}
-
-export function inspectCollectors(data: Buffer, slot: number) {
-  validate(data);
-  const start = slotOffset(slot) + COLLECTOR_TABLE;
-  return Array.from({ length: COLLECTOR_COUNT }, (_, index) => {
-    const offset = start + index * COLLECTOR_RECORD_SIZE;
-    const flags = data[offset + CARTOGRAPHER_CONTRACT_FLAGS]!;
-    return {
-      index,
-      name: cstring(data.subarray(offset, offset + CARTOGRAPHER_NAME_SIZE)),
-      portId: data[offset + CARTOGRAPHER_PORT]!,
-      flags,
-      activeContract: (flags & ACTIVE_CARTOGRAPHER_CONTRACT) !== 0,
-    };
-  });
 }
 
 export function inspectRank(

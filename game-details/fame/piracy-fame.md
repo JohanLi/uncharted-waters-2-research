@@ -222,7 +222,3 @@ The relevant calculations are located at:
 
 The Fame words at offsets `+0`, `+2`, and `+4` are Trade, Piracy, and
 Adventure, respectively.
-
-## Open questions
-
-None remain.

@@ -275,7 +275,3 @@ applying its own gain. The waitress command begins at
 at `0x2CD38–0x2D06B`. See
 [the royal-mission notes](storylines/royal-missions.md#waitress-job-info)
 for the full state flow.
-
-## Open questions
-
-None remain.

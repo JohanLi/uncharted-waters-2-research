@@ -408,7 +408,3 @@ resets the index to 6, no controller, because no nation has 75% Support there
 | After arriving in Zipangu    | Any non-Harbor building in Sakai or Nagasaki                                                                                |
 | The yellow sea               | Buildings in Zeiton, Macao, Hanoi, Changan, Sakai, or Nagasaki until the Huang He clue, then a Harbor in one of those ports |
 | After the yellow-river clue  | Sail to Changan (up the Huang He, whose mouth is at 37°N 120°E) and enter its special building                              |
-
-## Open questions
-
-None remain.

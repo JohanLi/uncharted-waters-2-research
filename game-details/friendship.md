@@ -626,7 +626,3 @@ multiplier.
 - `SNR2.DAT` `0x07C3–0x07D7`: Catalina's section-0 day-one-at-sea route, Spain-Friendship write, and section advance.
 - Story script bytecode `0x1C92–0x1CD1`: document-delivery Relation update.
 - Story script bytecode `0x20B7–0x20F6`: treaty Relation update.
-
-## Open questions
-
-None remain.

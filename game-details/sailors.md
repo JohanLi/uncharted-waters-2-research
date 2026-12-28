@@ -513,7 +513,3 @@ nation `ID mod 6`, until a mate unmasks them; see
 
 At each year end (`0x1B214`, after December) every sailor's age `+0x22`
 rises by 1 (`0x1B23B`), and so does byte `+0x0A` of the 30 waitress records.
-
-## Open questions
-
-None remain.

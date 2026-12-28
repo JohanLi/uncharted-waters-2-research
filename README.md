@@ -12,7 +12,6 @@ Examples of what the scripts extract:
 - all three parts of the world map
 - a visualization of winds and ocean current
 - port and ship data
-- dueling sprites
 
 ## Getting Started
 
@@ -40,7 +39,6 @@ Individual workflows are also available:
     pnpm run extract-event-art
     pnpm run extract-graph-art
     pnpm run extract-portraits-items-discoveries
-    pnpm run extract-dueling
     pnpm run extract-dialog
 
 The two map overlays need `draw-world-map` to have run first.

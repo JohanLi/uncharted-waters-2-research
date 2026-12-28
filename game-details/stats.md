@@ -221,7 +221,3 @@ Charm and Luck never change. The routine also runs for Antonio Khan (sailor 60),
 but reads and raises the levels of sailor 6, Simon Sekeira, in his place, so
 Khan gains only the attribute rises
 ([Rival protagonists](fleets.md#rival-protagonists)).
-
-## Open questions
-
-None remain.

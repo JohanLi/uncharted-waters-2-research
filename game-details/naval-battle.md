@@ -1711,7 +1711,3 @@ of its maximum crew, its durability to 40% or less of its maximum, or it has
 left the battle, the ship switches to **Flee** for the rest of the battle
 (`0xF870`). This applies to the player's escorts too, whenever the player's
 flagship is that badly damaged.
-
-## Open questions
-
-None remain.

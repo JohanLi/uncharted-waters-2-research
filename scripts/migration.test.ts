@@ -5,7 +5,6 @@ import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 import { run as extractArt } from "./art/index.js";
-import { run as extractDueling } from "./dueling/index.js";
 import { run as extractPortraits } from "./portraits-items-discoveries/index.js";
 import { run as extractPorts } from "./ports/index.js";
 import { run as extractShips } from "./ships/index.js";
@@ -35,7 +34,6 @@ test("all migrated domain extractors produce compatible artifacts", async () => 
   await extractShips();
   await extractArt();
   await extractPortraits();
-  await extractDueling();
 
   assert.equal(
     await pixelDigest(output("tilesets", "regular-tileset.png")),
@@ -97,10 +95,6 @@ test("all migrated domain extractors produce compatible artifacts", async () => 
   ];
   for (const [domain, file, expected] of expectedJson)
     assert.equal(await jsonDigest(domain, file), expected, `${domain}/${file}`);
-  assert.equal(
-    (await readdir(join(repoRoot, "scripts/dueling/output"))).length,
-    875,
-  );
   assert.equal(
     (
       await readdir(

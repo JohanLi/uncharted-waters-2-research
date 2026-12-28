@@ -1,20 +1,15 @@
-// The opening as a page of its own: the trace that trace.py records by
-// running OPEN.EXE (every call to its drawing routines, every picture it
-// decodes, its palette, each at its timer tick), packed for the player in
-// player/, with the capture's timing from timing.json, and the music from
-// sound.py and render-music.sh. Run those first (see their docstrings).
-// Writes output/intro.json and output/intro-pictures.bin, then
-// output/intro.html: player/page.html with the player's script and all of
-// that data in it, a single file that opens straight from disk. The trace
-// and the pictures also go to ../../opening, which is kept in the
-// repository for the remake.
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+// Packs the opening's trace for the remake: what trace.py records by running
+// OPEN.EXE (every call to its drawing routines, every picture it decodes, its
+// palette, each at its timer tick), with the capture's timing from
+// timing.json. Run trace.py first (see its docstring). Writes opening.json
+// and opening-pictures.bin.gz to ../../opening, which is kept in the
+// repository with the music (sound.py and render-music.sh).
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
-import { build } from "esbuild";
 import { join } from "node:path";
 
-import { prepareOutput, repoRoot } from "../shared.js";
+import { repoRoot } from "../shared.js";
 
 interface TraceEvent {
   readonly t: number;
@@ -56,7 +51,7 @@ const DIGITS =
 
 export async function run(): Promise<void> {
   const directory = join(repoRoot, "scripts/intro");
-  const output = await prepareOutput("intro");
+  const output = join(directory, "output");
   const trace = JSON.parse(
     await readFile(join(output, "trace.json"), "utf8"),
   ) as { events: TraceEvent[] };
@@ -102,21 +97,8 @@ export async function run(): Promise<void> {
   // Stable, so calls stay in order within a tick.
   events.sort((a, b) => (a[0] as number) - (b[0] as number));
 
-  await writeFile(
-    join(output, "intro.json"),
-    JSON.stringify({
-      ticks,
-      timing,
-      musicStart,
-      chapters,
-      events,
-    }),
-  );
   const picturesBin = Buffer.concat(pictures);
-  await writeFile(join(output, "intro-pictures.bin"), picturesBin);
 
-  // The same two files for the remake (its asset build copies them), kept
-  // in the repository as ../../opening, like the endings' recordings.
   const packed = join(repoRoot, "opening");
   await mkdir(packed, { recursive: true });
   await writeFile(
@@ -128,50 +110,8 @@ export async function run(): Promise<void> {
     gzipSync(picturesBin, { level: 9 }),
   );
 
-  // The page: its script bundled, and the data in script elements it reads.
-  const script = (
-    await build({
-      entryPoints: [join(directory, "player/page.ts")],
-      bundle: true,
-      format: "esm",
-      target: "es2022",
-      minify: true,
-      write: false,
-    })
-  ).outputFiles[0]!.text;
-  const musicFile = join(output, "intro-music.mp3");
-  const music = await access(musicFile).then(
-    () => readFile(musicFile),
-    () => undefined,
-  );
-  if (!music) console.warn("No output/intro-music.mp3: the page has no music");
-  const json = JSON.stringify({ ticks, timing, musicStart, chapters, events });
-  const element = (id: string, type: string, content: string) =>
-    `<script id="${id}" type="${type}">${content}</script>`;
-  const page = (await readFile(join(directory, "player/page.html"), "utf8"))
-    .replace(
-      "<!-- DATA -->",
-      [
-        element(
-          "intro-trace",
-          "application/json",
-          json.replaceAll("</", "<\\/"),
-        ),
-        element(
-          "intro-pictures",
-          "text/plain",
-          gzipSync(picturesBin, { level: 9 }).toString("base64"),
-        ),
-        element("intro-music", "text/plain", music?.toString("base64") ?? ""),
-      ].join("\n    "),
-    )
-    .replace(
-      "<!-- SCRIPT -->",
-      `<script type="module">${script.replaceAll("</script", "<\\/script")}</script>`,
-    );
-  await writeFile(join(output, "intro.html"), page);
   console.log(
-    `Wrote ${events.length} events over ${ticks} ticks and ${picturesLength} bytes of pictures to ${output}`,
+    `Wrote ${events.length} events over ${ticks} ticks and ${picturesLength} bytes of pictures to ${packed}`,
   );
 }
 

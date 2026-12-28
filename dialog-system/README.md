@@ -111,8 +111,7 @@ The Lodge is a caller-side exception to the usual `F8` behavior. Its branch at
 cleared an interaction-control word. Ejecting routes in other eligible
 buildings stop before hostile processing.
 
-Other dialog-system gaps are tracked in
-[open-questions.md](./open-questions.md).
+What a save cannot tell is listed under [Known limitations](#known-limitations).
 
 ## Files involved
 
@@ -632,6 +631,21 @@ can show Alberto's “Let me walk you to the port” reminder without ejecting t
 player. Other forced stages show context-specific warnings and return the player
 outside. The `F8` exit effect on a path decides this, not the wording.
 
+## Known limitations
+
+Two things about a conversation cannot be known from a save. Neither is planned
+to be solved.
+
+- **Supply-port prices** for Food, Lumber, and Shot reuse the last regular
+  port's metadata pointer held by the running program, which the save does not
+  contain. Before any regular port's town is set up in a run, the prices are
+  fixed at Food 31, Lumber 147, and Shot 186
+  ([Harbor](../game-details/buildings.md#harbor-command-dialogue)).
+- **Random outcomes** of the executable stay probabilities. The general RNG is
+  not in the save, and every choice prompt advances it for as long as the player
+  hesitates
+  ([General RNG consumption](../game-details/townspeople.md#general-rng-consumption)).
+
 ## Research sources
 
 - [SNR and VM reverse-engineering notes](./scripts/REVERSE_ENGINEERING.md)
@@ -641,4 +655,3 @@ outside. The `F8` exit effect on a path decides this, not the wording.
 - [Naval battle endings and canceled battles](../game-details/naval-battle.md#how-a-battle-ends)
 - [NPC fleet objectives](../game-details/npc/fleet-objectives.md), which `D1`
   story fleets use
-- [Open dialog-system questions](./open-questions.md)

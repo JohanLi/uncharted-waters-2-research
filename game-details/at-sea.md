@@ -2153,10 +2153,6 @@ and returns 1 only when `y` is divisible by 100 but not by 400; years
 divisible by 4 alone, or by 400, return 0. No year from 1522 to 1553 passes,
 so February always has 28 days within the game's span.
 
-## Open questions
-
-None remain.
-
 ## Evidence
 
 - `MAIN.EXE 0x2052F`, `0x205DF`, `0x1E95E`, `0x1E979`: day loop, midnight, and

@@ -490,7 +490,3 @@ restores the window (`0x261FF`) and the mate list opens again (`0x2629F`).
 Food at x 472, y 240 and 272, the slider arrows at x 512 and 600, the short
 bars at column 66, and “%3d%%” at x 560 below; each arrow moves its share by
 one, from 0 to 100, at once (`DS:0x2BAB`, `0x2BAC`).
-
-## Open questions
-
-None remain.

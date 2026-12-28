@@ -995,7 +995,3 @@ computed from Portugal's Guild Profit for every nation
 - `MAIN.EXE` `0x1CE7A–0x1CEA2`: pirate target from the protagonist's
   Friendship with Piracy; `0x15ED2–0x15F09` and `0x3056B–0x30600`: the
   Friendship writes after a naval victory and on Defect.
-
-## Open questions
-
-None remain.

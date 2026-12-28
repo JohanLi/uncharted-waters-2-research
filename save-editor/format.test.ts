@@ -3,18 +3,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
-  CARTOGRAPHER_RECORD_SIZE,
-  CARTOGRAPHER_TABLE,
-  COLLECTOR_RECORD_SIZE,
-  COLLECTOR_TABLE,
   CURRENT_PORT,
   FILE_SIZE,
   ITEM_INVENTORY,
-  inspectCartographers,
-  inspectCollectors,
   inspectFame,
   inspectGold,
-  inspectItems,
   inspectPort,
   inspectProtagonist,
   inspectRank,
@@ -63,114 +56,6 @@ test("inspects the supported save format", () => {
   assert.equal(inspectSlot(save, 1).portName, "Lisbon");
   assert.equal(inspectSlot(save, 1).rank, 0);
   assert.equal(inspectRank(save, 1, 0), 0);
-});
-
-test("inspects cartographer contracts and chart-report rewards", () => {
-  const save = saveInLisbon();
-  assert.deepEqual(inspectCartographers(save, 1), [
-    {
-      index: 0,
-      name: "Giovanni Verrazano",
-      portId: 13,
-      flags: 0x09,
-      activeContract: false,
-      rewardModifier: 1,
-      goldPerChartCell: 80,
-    },
-    {
-      index: 1,
-      name: "Gerard de Jode",
-      portId: 32,
-      flags: 0x09,
-      activeContract: false,
-      rewardModifier: 1,
-      goldPerChartCell: 80,
-    },
-    {
-      index: 2,
-      name: "Diogo Ribeiro",
-      portId: 3,
-      flags: 0x09,
-      activeContract: false,
-      rewardModifier: 1,
-      goldPerChartCell: 80,
-    },
-    {
-      index: 3,
-      name: "Olives",
-      portId: 12,
-      flags: 0x09,
-      activeContract: false,
-      rewardModifier: 1,
-      goldPerChartCell: 80,
-    },
-    {
-      index: 4,
-      name: "Mercator",
-      portId: 33,
-      flags: 0x09,
-      activeContract: false,
-      rewardModifier: 1,
-      goldPerChartCell: 80,
-    },
-  ]);
-
-  const withMercatorContract = Buffer.from(save);
-  const mercatorFlags =
-    slotOffset(1) + CARTOGRAPHER_TABLE + 4 * CARTOGRAPHER_RECORD_SIZE + 0x16;
-  withMercatorContract[mercatorFlags] =
-    withMercatorContract[mercatorFlags]! | 0x10;
-  assert.equal(
-    inspectCartographers(withMercatorContract, 1)[4]!.activeContract,
-    true,
-  );
-});
-
-test("inspects collector contracts", () => {
-  const save = saveInLisbon();
-  assert.deepEqual(inspectCollectors(save, 1), [
-    {
-      index: 0,
-      name: "Butler Marco",
-      portId: 0,
-      flags: 0x08,
-      activeContract: false,
-    },
-    {
-      index: 1,
-      name: "Count Morie",
-      portId: 34,
-      flags: 0x09,
-      activeContract: false,
-    },
-    {
-      index: 2,
-      name: "Ranajame",
-      portId: 18,
-      flags: 0x09,
-      activeContract: false,
-    },
-    {
-      index: 3,
-      name: "Duke of Modena",
-      portId: 9,
-      flags: 0x0a,
-      activeContract: false,
-    },
-    {
-      index: 4,
-      name: "Professor Mordes",
-      portId: 27,
-      flags: 0x08,
-      activeContract: false,
-    },
-  ]);
-
-  const contracted = Buffer.from(save);
-  const flags =
-    slotOffset(1) + COLLECTOR_TABLE + 4 * COLLECTOR_RECORD_SIZE + 0x16;
-  contracted[flags] = contracted[flags]! | 0x10;
-  assert.equal(inspectCollectors(contracted, 1)[4]!.activeContract, true);
 });
 
 test("changes rank while checking the expected current rank", () => {
@@ -247,12 +132,11 @@ test("applies the fixed equipment and gold changes", () => {
   const equipped = setCrusaderEquipment(save, 1);
   const edited = setGold(equipped, 1, 1_000_000);
 
-  assert.deepEqual(inspectItems(edited, 1), [
-    0x4c,
-    0x4b,
-    0x1d,
-    ...Array.from({ length: 17 }, () => 0xff),
-  ]);
+  const inventory = slotOffset(1) + ITEM_INVENTORY;
+  assert.deepEqual(
+    [...edited.subarray(inventory, inventory + 20)],
+    [0x4c, 0x4b, 0x1d, ...Array.from({ length: 17 }, () => 0xff)],
+  );
   assert.equal(inspectGold(edited, 1), 1_000_000);
   assert.equal(inspectGold(save, 1), 0);
   const maximum = setGold(save, 1, 600_000_000);

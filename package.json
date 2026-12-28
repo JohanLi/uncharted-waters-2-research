@@ -17,7 +17,6 @@
     "draw-navigation-graph": "node --import tsx scripts/fleet-navigation/draw-graph.ts",
     "navigation-route": "node --import tsx scripts/fleet-navigation/index.ts",
     "draw-tilesets": "node --import tsx scripts/tilesets/index.ts",
-    "draw-opening": "node --import tsx scripts/opening/index.ts",
     "build-intro": "node --import tsx scripts/intro/index.ts",
     "verify-intro": "node --import tsx scripts/intro/verify.ts",
     "draw-winds-current-anomalies": "node --import tsx scripts/winds-current-anomalies/index.ts",
@@ -33,7 +32,6 @@
     "extract-event-art": "node --import tsx scripts/art/event-art.ts",
     "extract-graph-art": "node --import tsx scripts/art/graph-art.ts",
     "extract-portraits-items-discoveries": "node --import tsx scripts/portraits-items-discoveries/index.ts",
-    "extract-dueling": "node --import tsx scripts/dueling/index.ts",
     "generate-temporary-sailors": "node --import tsx scripts/temporary-sailors/index.ts",
     "extract-dialog": "node --import tsx dialog-system/scripts/index.ts",
     "extract-all": "node --import tsx scripts/extract-all.ts",
@@ -52,7 +50,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.3.1",
-    "esbuild": "0.28.2",
     "prettier": "^3.9.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"

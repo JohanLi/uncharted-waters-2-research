@@ -488,7 +488,3 @@ are so long.
   `0x203FD` clears the temporary-waypoint flag (see [Recovery](#recovery)).
 - `MAIN.EXE` logical address `2DFF:387C`: terrain predicate used by the local
   movement routines.
-
-## Open questions
-
-None remain.

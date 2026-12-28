@@ -571,7 +571,3 @@ These executable details, decoded outside the story script program, explain beha
   executable writers of a protagonist's byte are **Defect**, which copies a
   3-bit nation (`MAIN.EXE 0x305A8–0x305B9`), and the pirate conversion, which
   writes 6 (`0x15FCF–0x15FD7`); no `SNR6.DAT` instruction writes it.
-
-## Open questions
-
-None remain; the last ones are answered in [Engine notes](#engine-notes).

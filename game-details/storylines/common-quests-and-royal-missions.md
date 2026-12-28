@@ -747,8 +747,3 @@ These behaviors are fully decoded; only the designers' intent is unknown.
   discarded, because every story script run reseeds it from the date
   (`MAIN.EXE 0x39048`). The block therefore has no visible effect and appears
   to be a leftover copy of the offer code.
-
-## Open questions
-
-None remain; the last ones are answered in [Engine notes](#engine-notes) and
-[Design notes](#design-notes).

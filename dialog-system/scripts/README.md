@@ -13,7 +13,6 @@ pnpm run extract-dialog
 
 The command recreates the ignored `output/` directory:
 
-- `messages.json`: legacy flat João message export;
 - `story-scripts.json`: complete structural disassembly of all seven SNR pairs;
 - `main-exe-vm.json`: executable offsets and story-script-VM dispatch evidence;
 - `general-message-call-sites.json`: direct `MAIN.EXE` references to the
@@ -33,7 +32,6 @@ placeholders and its `$dNN` and `$rNN` variable placeholders.
 
 - [Dialog-system overview](../README.md)
 - [Technical research notes](./REVERSE_ENGINEERING.md)
-- [Open questions](../open-questions.md)
 - [Story script guides](../../game-details/storylines/README.md)
 
 ## Verification

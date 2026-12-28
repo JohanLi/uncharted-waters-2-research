@@ -445,7 +445,3 @@ These executable details, decoded outside the story script program, explain beha
   (`0x2BFB9–0x2BFFD`) and digging the artifact up sets `0x10`, and either fails
   the `0x80` test. Once all seven records are out that way, with at least one
   search abandoned, the next special-search audience hangs.
-
-## Open questions
-
-None remain; the last one is answered in [Engine notes](#engine-notes).

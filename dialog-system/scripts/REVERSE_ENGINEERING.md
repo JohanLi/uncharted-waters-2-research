@@ -1440,8 +1440,8 @@ player moves. At night it makes none. The clock advances only through building
 visits (`0x204A5`), arrival (`0x20521`), battles (`0x15227`), and loading, so
 town frames do not trigger time-based world updates. Nevertheless, relaunching
 and entering the same building at night from the same save produced different
-visit lengths in play, so another routine, not yet identified, makes a
-real-time-dependent number of draws first. Building visit lengths,
+visit lengths in play: every choice prompt makes a real-time-dependent number
+of draws while it waits (`0x1921F`). Building visit lengths,
 hostile-building encounters, Used Ship stock, and the other executable-side
 random outcomes therefore depend on the program's history since launch and
 cannot be predicted from a save. See
