@@ -715,9 +715,9 @@ nested table at `0x08A4` contains `0xA003`, whose destination `0x08B0` begins
 the Domingo dialogue. Thus the third-midnight event is not the meaning of
 `0xA001`; day 1 arms the next subsection and day 3 triggers it.
 
-At sea, crossing midnight increments `DS:0x2BAA`; the corresponding handler at
-`MAIN.EXE 0x1E979` executes `FE 06 AA 2B`. Going ashore leaves the counter
-unchanged; choosing Sail clears it to 0 at `MAIN.EXE 0x2D7B4`
+Crossing midnight, in port as well as at sea, increments `DS:0x2BAA`; the
+handler at `MAIN.EXE 0x1E979` executes `FE 06 AA 2B`. Entering a port leaves
+the counter unchanged; choosing Sail clears it to 0 at `MAIN.EXE 0x2D7B4`
 (`C6 06 AA 2B 00`) before the next voyage begins.
 The Harbor uses the ordinary building-duration roll of `2 + random(3)`
 20-minute ticks. Its entry routine returns that duration, and the town loop
@@ -728,8 +728,8 @@ therefore rolled three ticks, or 60 minutes.
 
 A separate uninterrupted at-sea pair moved from April 20 at 23:20 with counter
 0 to April 21 at 00:00 with counter 1. Thus `0xA0` receives the number of
-midnights crossed during the current voyage: it increments at midnight while
-at sea and is reset when the player sets sail, not when the saved state first
+midnights crossed since the player last set sail: it increments at every
+midnight and is reset when the player sets sail, not when the saved state first
 changes from sea to port. Arrival's separate one-tick clock increment is at
 `MAIN.EXE 0x20521`; it is not a departure cost.
 
@@ -778,8 +778,9 @@ building-context behavior of position 0. It writes the selected message into
 the existing upper vendor panel without a story script `CC`; the bartender remains
 visible while the lower Andreas panel persists with cleared text. Position 0
 should therefore be described as using the surrounding building speaker, not
-as displaying portraitless text. Its behavior outside building interactions
-is not yet generalized.
+as displaying portraitless text. It is the vendor's window everywhere, at sea
+and in battle as well
+([Story script windows](../../game-details/ports.md#story-script-windows)).
 
 The same captures distinguish presentation lifetime from the extractor's
 structural `dialogueRun` grouping. João's 1,000-coin reward splits two runs but
@@ -1031,9 +1032,10 @@ the lower panel. A few branches enter the same art form without an immediately
 adjacent `C4`, showing that clearing and drawing are separate operations.
 
 The reachable VM calls do not reference `EVENT0` record 0 or records 2, 3, 0,
-2, 5, and 0 in `EVENT1` through `EVENT6`, respectively. This does not prove
-that the images are unused: executable-side callers and unreachable bytecode
-remain possible.
+2, 5, and 0 in `EVENT1` through `EVENT6`, respectively. The endings
+use all seven: `END.EXE` loads six with each story's pictures
+(`0x207–0x2C6`), and Pietro's ending draws the seventh, `EVENT5` record 5
+(`0x1442–0x1459`).
 
 ## Fame evidence
 

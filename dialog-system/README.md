@@ -363,10 +363,9 @@ Position 0 does not select a story script portrait. In an ordinary Pub, runtime
 observation shows it writing into the already established vendor's upper
 panel: the bartender portrait remains visible while the position-0 text is
 shown. A lower story script panel and its portrait remain present, with their text
-cleared, while the bartender replies. This establishes position 0 as reuse of
-the building-supplied speaker presentation in this context, not as a
-portraitless full-screen message. Whether every non-building use has the same
-presentation still requires a caller-by-caller check.
+cleared, while the bartender replies. Position 0 is the vendor's window
+everywhere, at sea and in battle as well
+([Story script windows](../game-details/ports.md#story-script-windows)).
 
 Shared Guild assignments also use a paired-message form:
 
@@ -527,8 +526,9 @@ Ali's four payment variants all select `EVENT6.DAT` record 1.
 Not every extracted record has a reachable story-script-VM reference. `EVENT0`
 has no `CB` caller in `SNR0`; records 2, 3, 0, 2, 5, and 0 are likewise absent
 from the reachable `CB` calls for `EVENT1` through `EVENT6`, respectively.
-They may be invoked directly by executable code, belong to unreachable paths,
-or be unused content; the `CB` inventory alone cannot distinguish those cases.
+The endings use all seven: `END.EXE` loads six with each story's pictures
+(`0x207–0x2C6`), and Pietro's ending draws the seventh, `EVENT5` record 5
+(`0x1442–0x1459`).
 
 ### Leaving or being ejected from a building
 
@@ -567,10 +567,10 @@ Conditions can also depend on money, rank, items, allied ports, date, choices,
 battle opponents/results, and randomness. Some of these are well understood
 for individual quests without yet having a complete general VM name.
 
-The voyage-day counter is the number of midnights crossed during the current
-voyage. It increments at midnight while at sea. Entering a port takes one
-20-minute tick and leaves the stored value intact while ashore; choosing Sail
-clears it to zero before the next voyage begins.
+The voyage-day counter is the number of midnights crossed since the player
+last chose Sail. It goes up at every midnight, in port as well as at sea
+(`0x1E979`), and choosing Sail clears it to zero. Entering a port takes one
+20-minute tick and leaves the stored value intact.
 
 The story script state is progressive rather than a simple “quest completed”
 number. A section can contain several flag-controlled building stages. Entering

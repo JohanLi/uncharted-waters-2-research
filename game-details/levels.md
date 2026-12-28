@@ -56,8 +56,9 @@ prompt:
 > Commodore, we're going to stop in [port]. Is this OK?
 
 The award uses the current voyage-day counter. This is the number of midnights
-crossed since the fleet most recently chose **Sail**; it is reset when the new
-voyage begins and increments at midnight while at sea.
+crossed since the fleet most recently chose **Sail**. It goes up at every
+midnight, in port as well as at sea (`0x1E979`), and choosing Sail clears it to
+zero.
 
 Let `D` be that counter. Two award formulas are used:
 
